@@ -13,6 +13,12 @@ class StatTile extends StatelessWidget {
   final String label;
   final String? value;
 
+  /// Large numerals for short figures ("25+", "1998"); smaller type for
+  /// text values ("India & International") so tiles stay balanced.
+  @visibleForTesting
+  static double valueFontSize(String? value) =>
+      (value == null || value.length <= 8) ? 36 : 22;
+
   @override
   Widget build(BuildContext context) {
     final tone = SectionTone.of(context);
@@ -33,7 +39,7 @@ class StatTile extends StatelessWidget {
               style: TextStyle(
                 fontFamily: AppTypography.headingFamily,
                 fontWeight: FontWeight.w700,
-                fontSize: 36,
+                fontSize: valueFontSize(value),
                 height: 1.1,
                 color: tone.foreground,
               ),

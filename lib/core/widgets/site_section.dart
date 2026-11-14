@@ -71,6 +71,9 @@ class SiteSection extends StatelessWidget {
 
     return Semantics(
       container: true,
+      // Keep headings, text, images and buttons as separate nodes for
+      // screen readers instead of merging the section into one label.
+      explicitChildNodes: true,
       label: semanticLabel,
       child: ColoredBox(
         color: tone.background,

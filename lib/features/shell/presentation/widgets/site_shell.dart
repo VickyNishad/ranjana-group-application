@@ -50,9 +50,16 @@ class _SiteShellState extends State<SiteShell> {
             onOpenMenu: () => _scaffoldKey.currentState?.openEndDrawer(),
           ),
           Expanded(
-            child: NotificationListener<ScrollUpdateNotification>(
-              onNotification: _onScroll,
-              child: widget.child,
+            // Own semantics container: the nested page route adds a
+            // BlockSemantics barrier that would otherwise hide the header
+            // (painted earlier in the same container) from screen readers.
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: NotificationListener<ScrollUpdateNotification>(
+                onNotification: _onScroll,
+                child: widget.child,
+              ),
             ),
           ),
         ],

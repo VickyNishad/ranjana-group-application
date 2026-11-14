@@ -4,19 +4,22 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import 'site_section.dart';
 
+/// Content for a [FeatureCard]: icon, title, body.
+typedef FeatureItem = ({IconData icon, String title, String body});
+
 /// Icon + title + body card with a hairline border. Adapts to dark tones.
 class FeatureCard extends StatelessWidget {
   const FeatureCard({
     super.key,
     required this.title,
-    required this.body,
+    this.body,
     this.icon,
     this.leading,
     this.footer,
   });
 
   final String title;
-  final String body;
+  final String? body;
   final IconData? icon;
 
   /// Custom leading widget (overrides [icon]), e.g. a step number.
@@ -73,8 +76,10 @@ class FeatureCard extends StatelessWidget {
                 style: text.titleLarge?.copyWith(color: tone.foreground),
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(body, style: text.bodyMedium?.copyWith(color: tone.body)),
+            if (body != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(body!, style: text.bodyMedium?.copyWith(color: tone.body)),
+            ],
             if (footer != null) ...[
               const SizedBox(height: AppSpacing.md),
               footer!,

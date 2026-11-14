@@ -6,29 +6,12 @@ import 'package:ranjana_group/features/products/presentation/widgets/product_car
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/responsive_harness.dart';
+import '../../helpers/scroll_helpers.dart';
 import 'product_test_data.dart';
 
 const _desktop = Size(1280, 1000);
 const _tablet = Size(768, 1024);
 const _mobile = Size(375, 812);
-
-Finder get _pageScrollable => find
-    .descendant(
-      of: find.byType(CustomScrollView),
-      matching: find.byType(Scrollable),
-    )
-    .first;
-
-Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
-  await tester.scrollUntilVisible(
-    finder,
-    250,
-    scrollable: _pageScrollable,
-    maxScrolls: 200,
-  );
-  await Scrollable.ensureVisible(tester.element(finder.first), alignment: 0.5);
-  await tester.pumpAndSettle();
-}
 
 int _cardCount(WidgetTester tester) =>
     find.byType(ProductCard).evaluate().length;
@@ -246,7 +229,7 @@ void main() {
         'Related products',
         'Interested in Demo Product A?',
       ]) {
-        await _scrollTo(tester, find.text(heading));
+        await scrollPageTo(tester, find.text(heading));
         expect(find.text(heading), findsOneWidget, reason: heading);
       }
     });
@@ -259,7 +242,7 @@ void main() {
         buildTestApp(location: '/products/demo-product-a').app,
       );
       await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text('Technical specifications'));
+      await scrollPageTo(tester, find.text('Technical specifications'));
       expect(find.byKey(const Key('spec-table')), findsOneWidget);
       expect(find.text('Pending'), findsWidgets);
 
@@ -268,8 +251,8 @@ void main() {
         buildTestApp(location: '/products/demo-product-a').app,
       );
       await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text('Technical specifications'));
-      await _scrollTo(tester, find.byKey(const Key('spec-cards')));
+      await scrollPageTo(tester, find.text('Technical specifications'));
+      await scrollPageTo(tester, find.byKey(const Key('spec-cards')));
       expect(find.byKey(const Key('spec-table')), findsNothing);
     });
 
@@ -282,7 +265,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('TDS pending'), findsOneWidget); // hero button
-      await _scrollTo(tester, find.text('TDS & SDS documents'));
+      await scrollPageTo(tester, find.text('TDS & SDS documents'));
       final buttons = tester.widgetList<ButtonStyleButton>(
         find.ancestor(
           of: find.textContaining('Download'),
@@ -315,7 +298,7 @@ void main() {
         buildTestApp(location: '/products/demo-product-a').app,
       );
       await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text('Related products'));
+      await scrollPageTo(tester, find.text('Related products'));
       final related = tester
           .widgetList<ProductCard>(find.byType(ProductCard))
           .map((c) => c.product.slug)
@@ -359,8 +342,8 @@ void main() {
       setViewport(tester, _desktop);
       await tester.pumpWidget(buildTestApp().app);
       await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text('Featured products'));
-      await _scrollTo(tester, find.text('Demo Product C'));
+      await scrollPageTo(tester, find.text('Featured products'));
+      await scrollPageTo(tester, find.text('Demo Product C'));
       final slugs = tester
           .widgetList<ProductCard>(find.byType(ProductCard))
           .map((c) => c.product.slug);

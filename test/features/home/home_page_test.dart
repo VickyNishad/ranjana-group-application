@@ -7,27 +7,10 @@ import 'package:ranjana_group/features/home/presentation/content/home_content.da
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/responsive_harness.dart';
+import '../../helpers/scroll_helpers.dart';
 
 const _desktop = Size(1280, 900);
 const _mobile = Size(375, 812);
-
-Finder get _pageScrollable => find
-    .descendant(
-      of: find.byType(CustomScrollView),
-      matching: find.byType(Scrollable),
-    )
-    .first;
-
-Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
-  await tester.scrollUntilVisible(
-    finder,
-    250,
-    scrollable: _pageScrollable,
-    maxScrolls: 200,
-  );
-  await Scrollable.ensureVisible(tester.element(finder.first), alignment: 0.5);
-  await tester.pumpAndSettle();
-}
 
 Future<({GoRouter router})> _pumpHome(WidgetTester tester, Size size) async {
   setViewport(tester, size);
@@ -69,11 +52,11 @@ void main() {
       double? lastY;
       for (final title in titles) {
         final f = find.text(title);
-        await _scrollTo(tester, f);
+        await scrollPageTo(tester, f);
         expect(f, findsOneWidget, reason: title);
         // Absolute document order: y relative to scroll offset.
         final pos = tester
-            .state<ScrollableState>(_pageScrollable)
+            .state<ScrollableState>(pageScrollable)
             .position
             .pixels;
         final y = tester.getTopLeft(f).dy + pos;
@@ -86,15 +69,15 @@ void main() {
       tester,
     ) async {
       await _pumpHome(tester, _desktop);
-      await _scrollTo(tester, find.text(HomeContent.productsTitle));
+      await scrollPageTo(tester, find.text(HomeContent.productsTitle));
       expect(find.text(kDemoDataLabel), findsWidgets);
-      await _scrollTo(tester, find.text(HomeContent.industriesTitle));
+      await scrollPageTo(tester, find.text(HomeContent.industriesTitle));
       expect(find.text(kBusinessDataPlaceholder), findsWidgets);
     });
 
     testWidgets('stat tiles show a dash, never a number', (tester) async {
       await _pumpHome(tester, _desktop);
-      await _scrollTo(tester, find.text(HomeContent.stats.first.label));
+      await scrollPageTo(tester, find.text(HomeContent.stats.first.label));
       expect(find.text('—'), findsNWidgets(HomeContent.stats.length));
     });
   });
@@ -124,7 +107,7 @@ void main() {
     ) async {
       final h = await _pumpHome(tester, _desktop);
       final card = find.text('Demo Product A');
-      await _scrollTo(tester, card);
+      await scrollPageTo(tester, card);
       await tester.tap(card);
       await tester.pumpAndSettle();
       expect(currentPath(h.router), '/products/demo-product-a');
@@ -133,7 +116,7 @@ void main() {
     testWidgets('closing CTA goes to contact', (tester) async {
       final h = await _pumpHome(tester, _desktop);
       final cta = find.text(HomeContent.ctaPrimary);
-      await _scrollTo(tester, cta);
+      await scrollPageTo(tester, cta);
       await tester.tap(cta);
       await tester.pumpAndSettle();
       expect(currentPath(h.router), '/contact');
@@ -151,10 +134,10 @@ void main() {
     testWidgets('hero image stacks below the copy on mobile', (tester) async {
       await _pumpHome(tester, _mobile);
       final copy = tester.getRect(find.text(HomeContent.heroHeadline));
-      await _scrollTo(tester, find.byKey(const Key('hero-image')));
+      await scrollPageTo(tester, find.byKey(const Key('hero-image')));
       final image = tester.getRect(find.byKey(const Key('hero-image')));
       final scrolled = tester
-          .state<ScrollableState>(_pageScrollable)
+          .state<ScrollableState>(pageScrollable)
           .position
           .pixels;
       expect(image.top + scrolled, greaterThan(copy.bottom));
@@ -166,13 +149,13 @@ void main() {
     ) async {
       Future<List<double>> stepTops(Size size) async {
         await _pumpHome(tester, size);
-        await _scrollTo(tester, find.text(HomeContent.processTitle));
+        await scrollPageTo(tester, find.text(HomeContent.processTitle));
         final tops = <double>[];
         for (final s in HomeContent.processSteps.take(2)) {
           final f = find.text(s.title).first;
-          await _scrollTo(tester, f);
+          await scrollPageTo(tester, f);
           final scrolled = tester
-              .state<ScrollableState>(_pageScrollable)
+              .state<ScrollableState>(pageScrollable)
               .position
               .pixels;
           tops.add(tester.getTopLeft(f).dy + scrolled);

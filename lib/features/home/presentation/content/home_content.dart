@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../manufacturing/presentation/content/manufacturing_content.dart';
+
 /// All home-page copy in one place for easy review and replacement.
 ///
 /// CONTENT RULES: no unverified facts. Statements below only restate the
@@ -45,33 +47,7 @@ abstract final class HomeContent {
   static const processIntro =
       'A typical used oil re-refining flow. The exact Ranjana Group process '
       'will be confirmed and detailed on the Manufacturing page.';
-  static const processSteps = <({IconData icon, String title, String body})>[
-    (
-      icon: Icons.local_shipping_outlined,
-      title: 'Collection',
-      body: 'Sourcing and receiving used oil for processing.',
-    ),
-    (
-      icon: Icons.science_outlined,
-      title: 'Testing',
-      body: 'Assessment of incoming material before processing.',
-    ),
-    (
-      icon: Icons.precision_manufacturing_outlined,
-      title: 'Re-refining',
-      body: 'Processing of used oil into refined oil products.',
-    ),
-    (
-      icon: Icons.fact_check_outlined,
-      title: 'Quality Control',
-      body: 'Verification of output against product specifications.',
-    ),
-    (
-      icon: Icons.inventory_2_outlined,
-      title: 'Packaging & Dispatch',
-      body: 'Packing and delivery to domestic and export customers.',
-    ),
-  ];
+  static const processSteps = ManufacturingContent.processSteps;
 
   // ---- Infrastructure ------------------------------------------------------
   static const infraEyebrow = 'Infrastructure';
@@ -80,20 +56,7 @@ abstract final class HomeContent {
       'An overview of the facilities behind our refined oil products.';
 
   /// Facility areas. Details (capacity, equipment) are placeholders.
-  static const infraItems = <({IconData icon, String label, String? detail})>[
-    (
-      icon: Icons.factory_outlined,
-      label: 'Refinery & processing plant',
-      detail: null,
-    ),
-    (icon: Icons.warehouse_outlined, label: 'Storage facilities', detail: null),
-    (icon: Icons.biotech_outlined, label: 'Laboratory', detail: null),
-    (
-      icon: Icons.local_shipping_outlined,
-      label: 'Packaging & dispatch',
-      detail: null,
-    ),
-  ];
+  static const infraItems = ManufacturingContent.facilityAreas;
 
   // ---- Quality -------------------------------------------------------------
   static const qualityEyebrow = 'Quality Assurance';
