@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
+import '../../../../core/widgets/social_media_links.dart';
 import '../nav_items.dart';
 import 'brand_wordmark.dart';
 
@@ -109,6 +110,14 @@ class _DesktopNav extends StatelessWidget {
             ),
             NavGroup() => _HeaderGroup(group: entry, location: location),
           },
+        // Compact social icons only where there is room (>= 1440 px) and
+        // only verified links — never placeholders in the header.
+        if (context.breakpoint >= Breakpoint.desktop)
+          const SocialMediaLinks(
+            compact: true,
+            verifiedOnly: true,
+            padding: EdgeInsets.only(left: AppSpacing.sm),
+          ),
         const SizedBox(width: AppSpacing.md),
         const _QuoteButton(),
       ],

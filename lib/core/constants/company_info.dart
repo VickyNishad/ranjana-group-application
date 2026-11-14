@@ -38,7 +38,7 @@ abstract final class CompanyInfo {
   /// Google Maps search query or place URL for the plant/office.
   static const String? mapsQuery = null;
 
-  static const String? linkedInUrl = null;
+  // Social media profile URLs: see social_links.dart (SocialMediaConfig).
 
   /// Returns [value] or the standard placeholder text.
   static String display(String? value) => value ?? kBusinessDataPlaceholder;

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/social_media_links.dart';
 import '../nav_items.dart';
 import 'brand_wordmark.dart';
 
@@ -83,6 +84,10 @@ class MobileNavDrawer extends StatelessWidget {
                     child: Text(link.label),
                   ),
               ],
+            ),
+            const SocialMediaLinks(
+              title: 'Follow us',
+              padding: EdgeInsets.only(top: AppSpacing.lg),
             ),
           ],
         ),

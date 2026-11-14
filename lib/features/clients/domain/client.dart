@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import '../../../core/constants/app_config.dart';
 
 /// A client organisation that may be named on the website.
 ///
@@ -56,11 +56,9 @@ class Client {
 /// Preview visibility is a design aid only — it is NOT evidence of any
 /// business relationship.
 abstract final class ClientVisibility {
-  static const _previewFlag = bool.fromEnvironment('PREVIEW_UNVERIFIED');
-
   /// True in debug builds or explicit preview builds; false in normal
   /// release (production) builds.
-  static bool get isPreviewBuild => kDebugMode || _previewFlag;
+  static bool get isPreviewBuild => AppConfig.isPreviewBuild;
 
   /// Clients to render for the given build mode.
   static List<Client> visible(List<Client> all, {required bool preview}) =>

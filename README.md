@@ -46,5 +46,17 @@ test/         mirrors lib/; test/helpers/responsive_harness.dart = layout checks
   backgrounds — use `AppColors.goldText`.
 - Typography: Montserrat (headings) + Inter (body), bundled in `assets/fonts`
   (SIL OFL), responsive sizes per breakpoint.
+- Brand icons (social media, WhatsApp): Font Awesome Free, CC BY 4.0 — see
+  `THIRD_PARTY_NOTICES.md`.
 - Breakpoints: xs <375, mobile <600, tablet <1024, laptop <1440,
   desktop <1920, xl ≥1920.
+
+## Social media & WhatsApp configuration
+
+- WhatsApp number: `CompanyInfo.whatsappNumber` (international format,
+  e.g. `+91 …`); default chat message: `lib/core/constants/whatsapp_config.dart`.
+- Social profile URLs: `lib/core/constants/social_links.dart`.
+- Until verified values are entered, production builds hide the floating
+  WhatsApp button and all social icons; preview builds
+  (`--dart-define=PREVIEW_UNVERIFIED=true`) show disabled, labelled
+  placeholders.

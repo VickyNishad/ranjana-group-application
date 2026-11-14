@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'floating_actions_layer.dart';
 import 'mobile_nav_drawer.dart';
 import 'site_header.dart';
 
@@ -50,15 +51,19 @@ class _SiteShellState extends State<SiteShell> {
             onOpenMenu: () => _scaffoldKey.currentState?.openEndDrawer(),
           ),
           Expanded(
-            // Own semantics container: the nested page route adds a
-            // BlockSemantics barrier that would otherwise hide the header
-            // (painted earlier in the same container) from screen readers.
-            child: Semantics(
-              container: true,
-              explicitChildNodes: true,
-              child: NotificationListener<ScrollUpdateNotification>(
-                onNotification: _onScroll,
-                child: widget.child,
+            // Floating controls (WhatsApp) are pinned to this page viewport
+            // and never scroll with the page.
+            child: FloatingActionsLayer(
+              // Own semantics container: the nested page route adds a
+              // BlockSemantics barrier that would otherwise hide the header
+              // (painted earlier in the same container) from screen readers.
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: _onScroll,
+                  child: widget.child,
+                ),
               ),
             ),
           ),

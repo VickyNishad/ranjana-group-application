@@ -32,6 +32,13 @@ abstract final class AppColors {
   /// Light Grey — alternating section backgrounds.
   static const lightGrey = Color(0xFFF3F5F7);
 
+  // ---- Third-party brand ------------------------------------------------
+  /// Official WhatsApp green — floating WhatsApp button only.
+  static const whatsappGreen = Color(0xFF25D366);
+
+  /// Desaturated fill for the disabled (placeholder) WhatsApp button.
+  static const whatsappPlaceholder = Color(0xFF7C8792);
+
   // ---- Neutrals ------------------------------------------------------------
   /// Body text on light backgrounds.
   static const ink = Color(0xFF2B3A4A);

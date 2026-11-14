@@ -6,9 +6,11 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/site_section.dart';
+import '../../../../core/widgets/social_media_links.dart';
 import '../../../contact/presentation/widgets/contact_channels.dart';
 import '../nav_items.dart';
 import 'brand_wordmark.dart';
+import 'floating_actions_layer.dart';
 
 /// Site-wide footer. Contact details come from [CompanyInfo]; unknown values
 /// show the standard placeholder and are not rendered as links.
@@ -28,6 +30,9 @@ class SiteFooter extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.only(
             top: AppSpacing.sectionVertical.resolve(bp) * 0.75,
+            // Keeps the last footer line clear of the floating WhatsApp
+            // button when scrolled to the very end.
+            bottom: FloatingActionsScope.reservedBottomOf(context),
           ),
           child: ContentContainer(
             child: Column(
@@ -108,6 +113,10 @@ class _BrandColumn extends StatelessWidget {
         Text(
           'Used oil re-refining and refined oil products manufacturing.',
           style: text.bodySmall?.copyWith(color: AppColors.onNavyMuted),
+        ),
+        const SocialMediaLinks(
+          title: 'Follow us',
+          padding: EdgeInsets.only(top: AppSpacing.lg),
         ),
       ],
     );

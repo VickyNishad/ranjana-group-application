@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Deployment-level configuration, supplied at build time:
 ///
 /// ```
@@ -5,6 +7,7 @@
 /// ```
 abstract final class AppConfig {
   static const _siteUrl = String.fromEnvironment('SITE_URL');
+  static const _previewFlag = bool.fromEnvironment('PREVIEW_UNVERIFIED');
 
   /// Public site origin without trailing slash.
   ///
@@ -17,4 +20,10 @@ abstract final class AppConfig {
         ? _siteUrl.substring(0, _siteUrl.length - 1)
         : _siteUrl;
   }
+
+  /// True in debug builds and in explicit preview builds
+  /// (`--dart-define=PREVIEW_UNVERIFIED=true`); false in normal release
+  /// (production) builds. Preview builds may show clearly labelled
+  /// placeholder states that production builds hide.
+  static bool get isPreviewBuild => kDebugMode || _previewFlag;
 }
