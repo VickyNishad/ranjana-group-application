@@ -42,6 +42,7 @@ abstract final class ProductJson {
     ],
     isFeatured: json['featured'] == true,
     isDemo: json['demo'] == true,
+    isContentPending: json['contentPending'] == true,
   );
 
   static String _string(Map<String, dynamic> json, String key) {

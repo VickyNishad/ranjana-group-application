@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/widgets/reveal.dart';
 import 'package:ranjana_group/features/home/presentation/content/home_content.dart';
+import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/responsive_harness.dart';
@@ -65,12 +66,15 @@ void main() {
       }
     });
 
-    testWidgets('demo and placeholder content is visibly labelled', (
+    testWidgets('pending and placeholder content is visibly labelled', (
       tester,
     ) async {
       await _pumpHome(tester, _desktop);
       await scrollPageTo(tester, find.text(HomeContent.productsTitle));
-      expect(find.text(kDemoDataLabel), findsWidgets);
+      // Product categories are real names with pending details.
+      expect(find.text(ProductCard.pendingTag), findsWidgets);
+      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
+      expect(find.text(kDemoDataLabel), findsNothing);
       await scrollPageTo(tester, find.text(HomeContent.industriesTitle));
       expect(find.text(kBusinessDataPlaceholder), findsWidgets);
     });
@@ -106,11 +110,11 @@ void main() {
       tester,
     ) async {
       final h = await _pumpHome(tester, _desktop);
-      final card = find.text('Demo Product A');
+      final card = find.text('Base Oil');
       await scrollPageTo(tester, card);
       await tester.tap(card);
       await tester.pumpAndSettle();
-      expect(currentPath(h.router), '/products/demo-product-a');
+      expect(currentPath(h.router), '/products/base-oil');
     });
 
     testWidgets('closing CTA goes to contact', (tester) async {

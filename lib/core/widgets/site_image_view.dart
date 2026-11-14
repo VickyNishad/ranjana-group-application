@@ -56,17 +56,27 @@ class SiteImageView extends StatelessWidget {
           children: [
             ColoredBox(
               color: AppColors.placeholderFill,
-              child: isNetwork
-                  ? Image.network(
-                      img.asset,
-                      fit: BoxFit.cover,
-                      errorBuilder: errorFallback,
-                    )
-                  : Image.asset(
-                      img.asset,
-                      fit: BoxFit.cover,
-                      errorBuilder: errorFallback,
-                    ),
+              // Pick the standard or high-resolution variant for the
+              // actual rendered size, so large screens stay sharp and
+              // phones don't download oversized files.
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final src = img.assetFor(
+                    c.maxWidth * MediaQuery.devicePixelRatioOf(context),
+                  );
+                  return isNetwork
+                      ? Image.network(
+                          src,
+                          fit: BoxFit.cover,
+                          errorBuilder: errorFallback,
+                        )
+                      : Image.asset(
+                          src,
+                          fit: BoxFit.cover,
+                          errorBuilder: errorFallback,
+                        );
+                },
+              ),
             ),
             if (img.isSample)
               const Positioned(left: 0, bottom: 0, child: _SampleTag()),

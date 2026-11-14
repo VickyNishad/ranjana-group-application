@@ -35,7 +35,9 @@ void main() {
           .whereType<File>()
           .map((f) => f.uri.pathSegments.last)
           .where((n) => n.endsWith('.jpg'));
-      final registered = SiteImages.all.map((i) => i.asset.split('/').last);
+      final registered = SiteImages.all
+          .expand((i) => i.files)
+          .map((path) => path.split('/').last);
       expect(files.toSet(), registered.toSet());
     });
   });

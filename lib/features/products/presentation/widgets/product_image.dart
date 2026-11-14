@@ -4,8 +4,11 @@ import '../../../../core/constants/site_images.dart';
 import '../../../../core/widgets/site_image_view.dart';
 import '../../domain/entities/product.dart';
 
-/// Product photo with alt text. Demo products' photos are tagged as sample
-/// images; products without a photo show the labelled placeholder.
+/// Product photo with alt text.
+///
+/// Images registered in [SiteImages] keep their own alt text and SAMPLE
+/// status (stock photos stay tagged even for real product categories).
+/// Products without a photo show the labelled placeholder.
 class ProductImage extends StatelessWidget {
   const ProductImage({
     super.key,
@@ -25,11 +28,12 @@ class ProductImage extends StatelessWidget {
       aspectRatio: aspectRatio,
       image: url == null
           ? null
-          : SiteImage(
-              url,
-              alt: product.imageAlt ?? '${product.name} product image',
-              isSample: product.isDemo,
-            ),
+          : SiteImages.byAsset(url) ??
+                SiteImage(
+                  url,
+                  alt: product.imageAlt ?? '${product.name} product image',
+                  isSample: product.isDemo,
+                ),
     );
   }
 }

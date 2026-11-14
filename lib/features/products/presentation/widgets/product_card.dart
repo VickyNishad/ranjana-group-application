@@ -7,6 +7,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/usecases/catalogue_rules.dart';
 import '../providers/product_providers.dart';
 import 'grade_chips.dart';
 import 'product_image.dart';
@@ -18,10 +19,16 @@ class ProductCard extends ConsumerWidget {
 
   final Product product;
 
+  /// Shown on real products whose details are not yet supplied.
+  static const pendingTag = 'DETAILS PENDING';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    final category = ref.watch(categoryNameProvider(product.categorySlug));
+    final category = CatalogueRules.distinctCategoryLabel(
+      product,
+      ref.watch(categoryNameProvider(product.categorySlug)),
+    );
     final detailsPath = AppRoutes.productPath(product.slug);
 
     return Card(
@@ -50,8 +57,13 @@ class ProductCard extends ConsumerWidget {
                         runSpacing: AppSpacing.xxs,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(category.toUpperCase(), style: text.labelSmall),
-                          if (product.isDemo) const _DemoTag(),
+                          Text(
+                            (category ?? 'Product category').toUpperCase(),
+                            style: text.labelSmall,
+                          ),
+                          if (product.isDemo) const _Tag(kDemoDataLabel),
+                          if (product.isContentPending)
+                            const _Tag(ProductCard.pendingTag),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -116,8 +128,10 @@ class ProductCard extends ConsumerWidget {
   }
 }
 
-class _DemoTag extends StatelessWidget {
-  const _DemoTag();
+class _Tag extends StatelessWidget {
+  const _Tag(this.label);
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +139,7 @@ class _DemoTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       color: AppColors.noticeBg,
       child: Text(
-        kDemoDataLabel,
+        label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: AppColors.noticeText,
           letterSpacing: 0.8,

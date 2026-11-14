@@ -19,6 +19,7 @@ import '../../../../core/widgets/split_layout.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../shell/presentation/widgets/site_page.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/usecases/catalogue_rules.dart';
 import '../providers/product_providers.dart';
 import '../widgets/grade_chips.dart';
 import '../widgets/product_card.dart';
@@ -139,9 +140,11 @@ class _ProductView extends ConsumerWidget {
                 SectionHeading(
                   eyebrow: 'Technical Data',
                   title: 'Technical specifications',
-                  intro:
-                      '"${SpecificationsTable.pending}" marks values awaiting '
-                      'verified data sheets.',
+                  // Only explain "Pending" when a table is actually shown.
+                  intro: product.specifications.isEmpty
+                      ? null
+                      : '"${SpecificationsTable.pending}" marks values '
+                            'awaiting verified data sheets.',
                   trailing: product.isDemo
                       ? const PlaceholderNotice.demo()
                       : null,
@@ -235,7 +238,10 @@ class _ProductHero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    final category = ref.watch(categoryNameProvider(product.categorySlug));
+    final category = CatalogueRules.distinctCategoryLabel(
+      product,
+      ref.watch(categoryNameProvider(product.categorySlug)),
+    );
     final tds = product.documents
         .where((d) => d.type == DocumentType.tds)
         .firstOrNull;
@@ -252,10 +258,12 @@ class _ProductHero extends ConsumerWidget {
             crumbs: [
               Crumb('Home', AppRoutes.home.path),
               Crumb('Products', AppRoutes.products.path),
-              Crumb(
-                category,
-                AppRoutes.productsPath({'category': product.categorySlug}),
-              ),
+              // Skip the category crumb when it would repeat the name.
+              if (category != null)
+                Crumb(
+                  category,
+                  AppRoutes.productsPath({'category': product.categorySlug}),
+                ),
               Crumb(product.name),
             ],
           ),
@@ -274,8 +282,12 @@ class _ProductHero extends ConsumerWidget {
                   runSpacing: AppSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(category.toUpperCase(), style: text.labelSmall),
+                    Text(
+                      (category ?? 'Product category').toUpperCase(),
+                      style: text.labelSmall,
+                    ),
                     if (product.isDemo) const PlaceholderNotice.demo(),
+                    if (product.isContentPending) const PlaceholderNotice(),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -290,6 +302,15 @@ class _ProductHero extends ConsumerWidget {
                   Text('AVAILABLE GRADES', style: text.labelSmall),
                   const SizedBox(height: AppSpacing.xs),
                   GradeChips(grades: product.grades),
+                ] else if (product.isContentPending) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('AVAILABLE GRADES', style: text.labelSmall),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Grades to be supplied by Ranjana Group.',
+                    key: const Key('grades-pending'),
+                    style: text.bodyMedium,
+                  ),
                 ],
                 const SizedBox(height: AppSpacing.xl),
                 Wrap(

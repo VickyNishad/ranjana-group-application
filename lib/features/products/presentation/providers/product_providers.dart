@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/datasources/demo_product_data_source.dart';
+import '../../data/datasources/catalogue_data_source.dart';
 import '../../data/datasources/product_data_source.dart';
 import '../../data/repositories/product_repository_impl.dart';
 import '../../domain/entities/product.dart';
@@ -8,10 +8,10 @@ import '../../domain/entities/product_query.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../../domain/usecases/catalogue_rules.dart';
 
-/// Data source binding. Swap `DemoProductDataSource` for an API source here
+/// Data source binding. Swap `CatalogueProductDataSource` for an API source here
 /// (single line) when the backend exists.
 final productDataSourceProvider = Provider<ProductDataSource>(
-  (ref) => const DemoProductDataSource(),
+  (ref) => const CatalogueProductDataSource(),
 );
 
 final productRepositoryProvider = Provider<ProductRepository>(

@@ -14,6 +14,7 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../shell/presentation/widgets/site_page.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_query.dart';
+import '../../domain/usecases/catalogue_rules.dart';
 import '../providers/product_providers.dart';
 import '../widgets/catalogue_filters.dart';
 import '../widgets/product_card.dart';
@@ -94,6 +95,12 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     final query = _currentQuery;
     final results = ref.watch(filteredProductsProvider(query));
     final categories = ref.watch(categoriesProvider).value ?? const [];
+    final allProducts = ref.watch(productsProvider).value ?? const <Product>[];
+    // Hide the category filter while it would only duplicate the list (each
+    // category = one entry), unless a category is already selected via URL.
+    final showFilter =
+        CatalogueRules.hasMultiProductCategory(allProducts) ||
+        query.categorySlug != null;
     final bp = context.breakpoint;
 
     final searchField = ProductSearchField(
@@ -130,12 +137,14 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           searchField,
-                          const SizedBox(height: AppSpacing.xl),
-                          CategoryFilter.sidebar(
-                            categories: categories,
-                            selected: query.categorySlug,
-                            onSelected: _onCategory,
-                          ),
+                          if (showFilter) ...[
+                            const SizedBox(height: AppSpacing.xl),
+                            CategoryFilter.sidebar(
+                              categories: categories,
+                              selected: query.categorySlug,
+                              onSelected: _onCategory,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -147,21 +156,23 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     searchField,
-                    const SizedBox(height: AppSpacing.md),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: bp.isTablet
-                          ? CategoryFilter.chips(
-                              categories: categories,
-                              selected: query.categorySlug,
-                              onSelected: _onCategory,
-                            )
-                          : CategoryFilter.sheet(
-                              categories: categories,
-                              selected: query.categorySlug,
-                              onSelected: _onCategory,
-                            ),
-                    ),
+                    if (showFilter) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: bp.isTablet
+                            ? CategoryFilter.chips(
+                                categories: categories,
+                                selected: query.categorySlug,
+                                onSelected: _onCategory,
+                              )
+                            : CategoryFilter.sheet(
+                                categories: categories,
+                                selected: query.categorySlug,
+                                onSelected: _onCategory,
+                              ),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.xl),
                     resultsView,
                   ],
@@ -214,11 +225,13 @@ class _Results extends StatelessWidget {
                 liveRegion: true,
                 child: Text(
                   'Showing ${value.length} '
-                  '${value.length == 1 ? 'product' : 'products'}',
+                  '${value.length == 1 ? 'result' : 'results'}',
                   style: text.bodyMedium,
                 ),
               ),
               if (value.any((p) => p.isDemo)) const PlaceholderNotice.demo(),
+              if (value.any((p) => p.isContentPending))
+                const PlaceholderNotice(),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),

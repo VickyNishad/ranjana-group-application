@@ -55,6 +55,24 @@ abstract final class CatalogueRules {
     return [...sameCategory, ...rest].take(limit).toList();
   }
 
+  /// Whether category filtering is useful: true only when at least one
+  /// category holds more than one product. (While each supplied category
+  /// is a single entry, a filter would just duplicate the product list.)
+  static bool hasMultiProductCategory(List<Product> products) {
+    final counts = <String, int>{};
+    for (final p in products) {
+      counts[p.categorySlug] = (counts[p.categorySlug] ?? 0) + 1;
+    }
+    return counts.values.any((c) => c > 1);
+  }
+
+  /// Category label to show for [product], or null when it would only
+  /// repeat the product name (e.g. category "Grease" / product "Grease").
+  static String? distinctCategoryLabel(Product product, String categoryName) =>
+      categoryName.trim().toLowerCase() == product.name.trim().toLowerCase()
+      ? null
+      : categoryName;
+
   /// Featured products, falling back to the first items if none flagged.
   static List<Product> featured(List<Product> products, {int limit = 3}) {
     final flagged = products.where((p) => p.isFeatured).toList();

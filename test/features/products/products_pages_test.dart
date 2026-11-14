@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/seo/seo_page.dart';
 import 'package:ranjana_group/features/products/presentation/providers/product_providers.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
@@ -10,6 +12,7 @@ import '../../helpers/scroll_helpers.dart';
 import 'product_test_data.dart';
 
 const _desktop = Size(1280, 1000);
+const _tall = Size(1280, 3000);
 const _tablet = Size(768, 1024);
 const _mobile = Size(375, 812);
 
@@ -19,144 +22,148 @@ int _cardCount(WidgetTester tester) =>
 SeoPage _seo(WidgetTester tester) =>
     tester.widget<SeoPage>(find.byType(SeoPage).last);
 
+/// Test-only catalogue with a multi-product category and full spec rows,
+/// used to exercise filtering and the specification table.
+final _fixtureSource = FakeProductDataSource(
+  categories: [
+    {'slug': 'cat-x', 'name': 'Category X'},
+    {'slug': 'cat-y', 'name': 'Category Y'},
+  ],
+  products: [
+    {
+      ...productJson('item-one', category: 'cat-x'),
+      'name': 'Item One',
+      'specifications': [
+        {'property': 'Property P'},
+      ],
+    },
+    {...productJson('item-two', category: 'cat-x'), 'name': 'Item Two'},
+    {...productJson('item-three', category: 'cat-y'), 'name': 'Item Three'},
+  ],
+);
+
+Future<void> _open(
+  WidgetTester tester,
+  String location, {
+  Size size = _tall,
+  List<Override> overrides = const [],
+}) async {
+  setViewport(tester, size);
+  await tester.pumpWidget(
+    buildTestApp(location: location, overrides: overrides).app,
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  group('products listing', () {
-    testWidgets('shows all demo products with count and DEMO label', (
+  group('products listing (Ranjana Group catalogue)', () {
+    testWidgets('shows the three categories with pending markers', (
       tester,
     ) async {
-      setViewport(tester, const Size(1280, 3000));
-      await tester.pumpWidget(buildTestApp(location: '/products').app);
-      await tester.pumpAndSettle();
-      expect(find.text('Showing 5 products'), findsOneWidget);
-      expect(_cardCount(tester), 5);
-      expect(find.text('DEMO DATA'), findsWidgets);
+      await _open(tester, '/products');
+      expect(find.text('Showing 3 results'), findsOneWidget);
+      expect(_cardCount(tester), 3);
+      for (final name in ['Base Oil', 'Lubricants', 'Grease']) {
+        expect(find.text(name), findsOneWidget);
+      }
+      expect(find.text(ProductCard.pendingTag), findsNWidgets(3));
+      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
+      expect(find.text('DEMO DATA'), findsNothing);
     });
 
-    testWidgets('category in URL pre-filters results', (tester) async {
-      setViewport(tester, const Size(1280, 3000));
-      await tester.pumpWidget(
-        buildTestApp(location: '/products?category=demo-category-2').app,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Showing 2 products'), findsOneWidget);
-    });
-
-    testWidgets('desktop sidebar selection updates URL and results', (
+    testWidgets('no redundant category filter (one entry per category)', (
       tester,
     ) async {
-      setViewport(tester, const Size(1280, 3000));
-      final t = buildTestApp(location: '/products');
+      await _open(tester, '/products');
+      expect(find.text('CATEGORIES'), findsNothing);
+      await _open(tester, '/products', size: _tablet);
+      expect(find.byType(ChoiceChip), findsNothing);
+      await _open(tester, '/products', size: _mobile);
+      expect(find.byKey(const Key('category-sheet-button')), findsNothing);
+    });
+
+    testWidgets('category in URL still filters and offers a way back', (
+      tester,
+    ) async {
+      final t = buildTestApp(location: '/products?category=grease');
+      setViewport(tester, _tall);
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Demo Category 1').first);
-      await tester.pumpAndSettle();
-      expect(
-        currentUri(t.router).queryParameters['category'],
-        'demo-category-1',
-      );
-      expect(find.text('Showing 3 products'), findsOneWidget);
-
+      expect(find.text('Showing 1 result'), findsOneWidget);
       await tester.tap(find.text('All products'));
       await tester.pumpAndSettle();
       expect(currentUri(t.router).queryParameters, isEmpty);
-      expect(find.text('Showing 5 products'), findsOneWidget);
+      expect(find.text('Showing 3 results'), findsOneWidget);
     });
 
     testWidgets('search filters live, then syncs to URL keeping focus', (
       tester,
     ) async {
-      setViewport(tester, const Size(1280, 3000));
+      setViewport(tester, _tall);
       final t = buildTestApp(location: '/products');
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
 
       final field = find.byKey(const Key('product-search'));
-      await tester.enterText(field, 'product e');
+      await tester.enterText(field, 'lubri');
       await tester.pump();
-      expect(find.text('Showing 1 product'), findsOneWidget);
+      expect(find.text('Showing 1 result'), findsOneWidget);
       expect(currentUri(t.router).queryParameters['q'], isNull);
 
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
-      expect(currentUri(t.router).queryParameters['q'], 'product e');
-      // Same page instance: text and focus preserved after URL sync.
-      expect(find.text('Showing 1 product'), findsOneWidget);
+      expect(currentUri(t.router).queryParameters['q'], 'lubri');
       final editable = tester.widget<EditableText>(
         find.descendant(of: field, matching: find.byType(EditableText)),
       );
-      expect(editable.controller.text, 'product e');
+      expect(editable.controller.text, 'lubri');
       expect(editable.focusNode.hasFocus, isTrue);
     });
 
     testWidgets('no matches shows empty state; clear filters resets', (
       tester,
     ) async {
-      setViewport(tester, const Size(1280, 3000));
+      setViewport(tester, _tall);
       final t = buildTestApp(location: '/products?q=no-such-product');
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
       expect(find.text('No products found'), findsOneWidget);
-      expect(
-        tester
-            .widget<EditableText>(find.byType(EditableText).first)
-            .controller
-            .text,
-        'no-such-product',
-      );
-
       await tester.tap(find.text('Clear filters'));
       await tester.pumpAndSettle();
       expect(currentUri(t.router).toString(), '/products');
-      expect(find.text('Showing 5 products'), findsOneWidget);
+      expect(find.text('Showing 3 results'), findsOneWidget);
     });
 
-    testWidgets('tablet uses category chips', (tester) async {
-      setViewport(tester, _tablet);
-      final t = buildTestApp(location: '/products');
+    testWidgets('card actions go to details and to a product-specific quote', (
+      tester,
+    ) async {
+      setViewport(tester, _tall);
+      var t = buildTestApp(location: '/products');
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
-      final chip = find.widgetWithText(ChoiceChip, 'Demo Category 2');
-      expect(chip, findsOneWidget);
-      await tester.tap(chip);
+      await tester.tap(find.text('View Details').first);
       await tester.pumpAndSettle();
-      expect(
-        currentUri(t.router).queryParameters['category'],
-        'demo-category-2',
-      );
-    });
+      expect(currentPath(t.router), '/products/base-oil');
 
-    testWidgets('mobile uses a bottom-sheet category picker', (tester) async {
-      setViewport(tester, _mobile);
-      final t = buildTestApp(location: '/products');
+      t = buildTestApp(location: '/products');
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
-      expect(find.byType(ChoiceChip), findsNothing);
-
-      await tester.tap(find.byKey(const Key('category-sheet-button')));
+      await tester.tap(find.text('Request Quote').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, 'Demo Category 1'));
-      await tester.pumpAndSettle();
-      expect(
-        currentUri(t.router).queryParameters['category'],
-        'demo-category-1',
-      );
-      expect(find.text('Category: Demo Category 1'), findsOneWidget);
+      expect(currentUri(t.router).toString(), '/contact?product=base-oil');
     });
 
     testWidgets('error state offers retry that recovers', (tester) async {
-      setViewport(tester, _desktop);
       final source = FakeProductDataSource(
         products: [productJson('ok-1')],
         error: connectionError(),
       );
-      await tester.pumpWidget(
-        buildTestApp(
-          location: '/products',
-          overrides: [productDataSourceProvider.overrideWithValue(source)],
-        ).app,
+      await _open(
+        tester,
+        '/products',
+        size: _desktop,
+        overrides: [productDataSourceProvider.overrideWithValue(source)],
       );
-      await tester.pumpAndSettle();
       expect(find.text('Unable to load content'), findsOneWidget);
       expect(find.textContaining('internet connection'), findsOneWidget);
 
@@ -164,7 +171,7 @@ void main() {
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(find.text('Unable to load content'), findsNothing);
-      expect(find.text('Showing 1 product'), findsOneWidget);
+      expect(find.text('Showing 1 result'), findsOneWidget);
     });
 
     testWidgets('loading state is shown while data is pending', (tester) async {
@@ -182,29 +189,40 @@ void main() {
       pending.complete([productJson('late')]);
       await tester.pumpAndSettle();
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('Showing 1 product'), findsOneWidget);
+      expect(find.text('Showing 1 result'), findsOneWidget);
+    });
+  });
+
+  group('category filter (when a category holds several products)', () {
+    final overrides = [
+      productDataSourceProvider.overrideWithValue(_fixtureSource),
+    ];
+
+    testWidgets('desktop sidebar filters and updates the URL', (tester) async {
+      setViewport(tester, _tall);
+      final t = buildTestApp(location: '/products', overrides: overrides);
+      await tester.pumpWidget(t.app);
+      await tester.pumpAndSettle();
+      expect(find.text('CATEGORIES'), findsOneWidget);
+      await tester.tap(find.text('Category X').first);
+      await tester.pumpAndSettle();
+      expect(currentUri(t.router).queryParameters['category'], 'cat-x');
+      expect(find.text('Showing 2 results'), findsOneWidget);
     });
 
-    testWidgets('card actions go to details and to a product-specific quote', (
-      tester,
-    ) async {
-      setViewport(tester, const Size(1280, 3000));
-      var t = buildTestApp(location: '/products');
-      await tester.pumpWidget(t.app);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('View Details').first);
-      await tester.pumpAndSettle();
-      expect(currentPath(t.router), '/products/demo-product-a');
+    testWidgets('tablet chips and mobile sheet are available', (tester) async {
+      await _open(tester, '/products', size: _tablet, overrides: overrides);
+      expect(find.widgetWithText(ChoiceChip, 'Category Y'), findsOneWidget);
 
-      t = buildTestApp(location: '/products');
+      setViewport(tester, _mobile);
+      final t = buildTestApp(location: '/products', overrides: overrides);
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Request Quote').first);
+      await tester.tap(find.byKey(const Key('category-sheet-button')));
       await tester.pumpAndSettle();
-      expect(
-        currentUri(t.router).toString(),
-        '/contact?product=demo-product-a',
-      );
+      await tester.tap(find.widgetWithText(ListTile, 'Category Y'));
+      await tester.pumpAndSettle();
+      expect(currentUri(t.router).queryParameters['category'], 'cat-y');
     });
   });
 
@@ -212,14 +230,11 @@ void main() {
     testWidgets('renders all sections with product-specific metadata', (
       tester,
     ) async {
-      setViewport(tester, _desktop);
-      await tester.pumpWidget(
-        buildTestApp(location: '/products/demo-product-a').app,
-      );
-      await tester.pumpAndSettle();
-
-      expect(_seo(tester).meta.documentTitle, 'Demo Product A | Ranjana Group');
+      await _open(tester, '/products/base-oil', size: _desktop);
+      expect(_seo(tester).meta.documentTitle, 'Base Oil | Ranjana Group');
       expect(_seo(tester).meta.noIndex, isFalse);
+      expect(find.byKey(const Key('grades-pending')), findsOneWidget);
+      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
       for (final heading in [
         'Product description',
         'Technical specifications',
@@ -227,43 +242,83 @@ void main() {
         'Packaging options',
         'TDS & SDS documents',
         'Related products',
-        'Interested in Demo Product A?',
+        'Interested in Base Oil?',
       ]) {
         await scrollPageTo(tester, find.text(heading));
         expect(find.text(heading), findsOneWidget, reason: heading);
       }
     });
 
+    testWidgets('no invented specifications, applications or packaging', (
+      tester,
+    ) async {
+      await _open(tester, '/products/grease', size: _desktop);
+      await scrollPageTo(tester, find.text('Technical specifications'));
+      expect(find.byKey(const Key('spec-table')), findsNothing);
+      expect(
+        find.text(
+          'Specifications will be published once verified data is available.',
+        ),
+        findsOneWidget,
+      );
+      await scrollPageTo(tester, find.text('Packaging options'));
+      expect(find.text('To be confirmed.'), findsNWidgets(2));
+    });
+
+    testWidgets('breadcrumb does not repeat the category name', (tester) async {
+      await _open(tester, '/products/lubricants', size: _desktop);
+      // Breadcrumb (current page) + H1 only — no duplicate category crumb.
+      expect(find.text('Lubricants'), findsNWidgets(2));
+      expect(find.text('PRODUCT CATEGORY'), findsOneWidget);
+    });
+
     testWidgets('spec table on desktop, stacked cards on mobile', (
       tester,
     ) async {
-      setViewport(tester, _desktop);
-      await tester.pumpWidget(
-        buildTestApp(location: '/products/demo-product-a').app,
+      final overrides = [
+        productDataSourceProvider.overrideWithValue(_fixtureSource),
+      ];
+      await _open(
+        tester,
+        '/products/item-one',
+        size: _desktop,
+        overrides: overrides,
       );
-      await tester.pumpAndSettle();
       await scrollPageTo(tester, find.text('Technical specifications'));
       expect(find.byKey(const Key('spec-table')), findsOneWidget);
       expect(find.text('Pending'), findsWidgets);
 
-      setViewport(tester, _mobile);
-      await tester.pumpWidget(
-        buildTestApp(location: '/products/demo-product-a').app,
+      await _open(
+        tester,
+        '/products/item-one',
+        size: _mobile,
+        overrides: overrides,
       );
-      await tester.pumpAndSettle();
-      await scrollPageTo(tester, find.text('Technical specifications'));
       await scrollPageTo(tester, find.byKey(const Key('spec-cards')));
       expect(find.byKey(const Key('spec-table')), findsNothing);
+    });
+
+    testWidgets('breadcrumb category link filters the catalogue', (
+      tester,
+    ) async {
+      setViewport(tester, _desktop);
+      final t = buildTestApp(
+        location: '/products/item-three',
+        overrides: [
+          productDataSourceProvider.overrideWithValue(_fixtureSource),
+        ],
+      );
+      await tester.pumpWidget(t.app);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Category Y').first);
+      await tester.pumpAndSettle();
+      expect(currentUri(t.router).toString(), '/products?category=cat-y');
     });
 
     testWidgets('documents without files are disabled, never linked', (
       tester,
     ) async {
-      setViewport(tester, _desktop);
-      await tester.pumpWidget(
-        buildTestApp(location: '/products/demo-product-a').app,
-      );
-      await tester.pumpAndSettle();
+      await _open(tester, '/products/base-oil', size: _desktop);
       expect(find.text('TDS pending'), findsOneWidget); // hero button
       await scrollPageTo(tester, find.text('TDS & SDS documents'));
       final buttons = tester.widgetList<ButtonStyleButton>(
@@ -279,75 +334,52 @@ void main() {
 
     testWidgets('quote button carries the product slug', (tester) async {
       setViewport(tester, _desktop);
-      final t = buildTestApp(location: '/products/demo-product-b');
+      final t = buildTestApp(location: '/products/lubricants');
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
       await tester.tap(
         find.widgetWithText(FilledButton, 'Request a Quote').first,
       );
       await tester.pumpAndSettle();
-      expect(
-        currentUri(t.router).toString(),
-        '/contact?product=demo-product-b',
-      );
+      expect(currentUri(t.router).toString(), '/contact?product=lubricants');
     });
 
-    testWidgets('related products exclude the current product', (tester) async {
-      setViewport(tester, _desktop);
-      await tester.pumpWidget(
-        buildTestApp(location: '/products/demo-product-a').app,
-      );
-      await tester.pumpAndSettle();
+    testWidgets('related products are the other categories', (tester) async {
+      await _open(tester, '/products/base-oil', size: _desktop);
       await scrollPageTo(tester, find.text('Related products'));
       final related = tester
           .widgetList<ProductCard>(find.byType(ProductCard))
           .map((c) => c.product.slug)
           .toList();
-      expect(related, isNot(contains('demo-product-a')));
-      expect(related.length, 3);
+      expect(related, ['lubricants', 'grease']);
     });
 
-    testWidgets('breadcrumb category link filters the catalogue', (
+    testWidgets('old demo URLs and unknown products show not-found (noindex)', (
       tester,
     ) async {
-      setViewport(tester, _desktop);
-      final t = buildTestApp(location: '/products/demo-product-c');
-      await tester.pumpWidget(t.app);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Demo Category 2').first);
-      await tester.pumpAndSettle();
-      expect(
-        currentUri(t.router).toString(),
-        '/products?category=demo-category-2',
-      );
-    });
-
-    testWidgets('unknown product shows not-found, marked noindex', (
-      tester,
-    ) async {
-      setViewport(tester, _desktop);
-      final t = buildTestApp(location: '/products/not-a-real-product');
-      await tester.pumpWidget(t.app);
-      await tester.pumpAndSettle();
-      expect(find.text('Product not found'), findsOneWidget);
-      expect(_seo(tester).meta.noIndex, isTrue);
-      await tester.tap(find.text('View All Products'));
-      await tester.pumpAndSettle();
-      expect(currentPath(t.router), '/products');
+      for (final path in ['/products/demo-product-a', '/products/unknown']) {
+        setViewport(tester, _desktop);
+        final t = buildTestApp(location: path);
+        await tester.pumpWidget(t.app);
+        await tester.pumpAndSettle();
+        expect(find.text('Product not found'), findsOneWidget, reason: path);
+        expect(_seo(tester).meta.noIndex, isTrue);
+        await tester.tap(find.text('View All Products'));
+        await tester.pumpAndSettle();
+        expect(currentPath(t.router), '/products');
+      }
     });
   });
 
   group('home featured products', () {
-    testWidgets('come from the catalogue (featured flag)', (tester) async {
-      setViewport(tester, _desktop);
-      await tester.pumpWidget(buildTestApp().app);
-      await tester.pumpAndSettle();
+    testWidgets('show the three supplied categories', (tester) async {
+      await _open(tester, '/', size: _desktop);
       await scrollPageTo(tester, find.text('Featured products'));
-      await scrollPageTo(tester, find.text('Demo Product C'));
+      await scrollPageTo(tester, find.text('Grease'));
       final slugs = tester
           .widgetList<ProductCard>(find.byType(ProductCard))
           .map((c) => c.product.slug);
-      expect(slugs, ['demo-product-a', 'demo-product-b', 'demo-product-c']);
+      expect(slugs, ['base-oil', 'lubricants', 'grease']);
     });
   });
 }

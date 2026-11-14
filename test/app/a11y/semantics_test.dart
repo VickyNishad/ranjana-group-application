@@ -13,7 +13,7 @@ import '../../helpers/responsive_harness.dart';
 void main() {
   final locations = [
     for (final r in AppRoutes.all.where((r) => !r.isDynamic)) r.path,
-    AppRoutes.productPath('demo-product-a'),
+    AppRoutes.productPath('base-oil'),
   ];
 
   for (final location in locations) {

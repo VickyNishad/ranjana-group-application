@@ -56,11 +56,11 @@ void main() {
     testWidgets('product detail URL resolves the slug', (tester) async {
       setViewport(tester, _desktop);
       await tester.pumpWidget(
-        buildTestApp(location: '/products/demo-product-b').app,
+        buildTestApp(location: '/products/lubricants').app,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Demo Product B'), findsWidgets);
-      expect(_seo(tester).meta.documentTitle, 'Demo Product B | Ranjana Group');
+      expect(find.text('Lubricants'), findsWidgets);
+      expect(_seo(tester).meta.documentTitle, 'Lubricants | Ranjana Group');
     });
 
     testWidgets('news article URL resolves the slug', (tester) async {

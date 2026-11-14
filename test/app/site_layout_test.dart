@@ -12,13 +12,13 @@ void main() {
 
   final locations = [
     for (final r in AppRoutes.all.where((r) => !r.isDynamic)) r.path,
-    AppRoutes.productPath('demo-product-a'),
+    AppRoutes.productPath('base-oil'),
     AppRoutes.productPath('unknown-product-slug'),
-    AppRoutes.productsPath({'category': 'demo-category-1'}),
+    AppRoutes.productsPath({'category': 'lubricants'}),
     AppRoutes.productsPath({'q': 'no-match-term'}),
     AppRoutes.newsArticlePath('demo-article-company-update'),
     AppRoutes.newsArticlePath('unknown-article-slug'),
-    AppRoutes.contactPath(product: 'demo-product-a'),
+    AppRoutes.contactPath(product: 'base-oil'),
     '/missing-page',
   ];
 

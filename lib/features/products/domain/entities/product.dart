@@ -73,6 +73,7 @@ class Product {
     this.documents = const [],
     this.isFeatured = false,
     this.isDemo = false,
+    this.isContentPending = false,
   });
 
   /// URL-safe identifier used in `/products/<slug>`.
@@ -96,6 +97,11 @@ class Product {
 
   /// True for sample catalogue entries; UI must label them DEMO DATA.
   final bool isDemo;
+
+  /// Real product/category whose details (description, grades,
+  /// specifications, applications, packaging) are not yet supplied. The UI
+  /// marks those details as placeholders.
+  final bool isContentPending;
 
   @override
   bool operator ==(Object other) => other is Product && other.slug == slug;

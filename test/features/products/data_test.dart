@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ranjana_group/core/constants/site_images.dart';
 import 'package:ranjana_group/core/errors/failure.dart';
 import 'package:ranjana_group/core/errors/result.dart';
-import 'package:ranjana_group/features/products/data/datasources/demo_product_data_source.dart';
+import 'package:ranjana_group/features/achievements/presentation/content/achievements_content.dart';
+import 'package:ranjana_group/features/products/data/datasources/catalogue_data_source.dart';
 import 'package:ranjana_group/features/products/data/models/product_models.dart';
 import 'package:ranjana_group/features/products/data/repositories/product_repository_impl.dart';
 import 'package:ranjana_group/features/products/domain/entities/product.dart';
@@ -124,53 +126,52 @@ void main() {
     });
   });
 
-  group('DEMO catalogue content rules', () {
+  group('Ranjana Group catalogue content rules', () {
     late List<Product> products;
     late List<ProductCategory> categories;
 
     setUpAll(() async {
-      final repo = ProductRepositoryImpl(const DemoProductDataSource());
+      final repo = ProductRepositoryImpl(const CatalogueProductDataSource());
       products = (await repo.getProducts()).getOrThrow();
       categories = (await repo.getCategories()).getOrThrow();
     });
 
-    test('loads without errors and has unique slugs', () {
-      expect(products, isNotEmpty);
-      expect(products.map((p) => p.slug).toSet().length, products.length);
+    test('exactly the three supplied categories, in order', () {
+      expect(products.map((p) => p.name), ['Base Oil', 'Lubricants', 'Grease']);
+      expect(products.map((p) => p.slug), ['base-oil', 'lubricants', 'grease']);
+      expect(categories.map((c) => c.name), [
+        'Base Oil',
+        'Lubricants',
+        'Grease',
+      ]);
     });
 
-    test('every product is flagged demo with a generic name', () {
+    test('achievement count matches the supplied categories', () {
+      expect(categories.length, AchievementsContent.productCategoriesCount);
+    });
+
+    test('no demo entries remain', () {
+      expect(products.any((p) => p.isDemo), isFalse);
+      expect(products.any((p) => p.name.startsWith('Demo')), isFalse);
+    });
+
+    test('details are pending — nothing technical is invented', () {
       for (final p in products) {
-        expect(p.isDemo, isTrue, reason: p.slug);
-        expect(p.name, startsWith('Demo '), reason: p.slug);
-        expect(p.slug, matches(RegExp(r'^[a-z0-9-]+$')), reason: p.slug);
+        expect(p.isContentPending, isTrue, reason: p.slug);
+        expect(p.grades, isEmpty, reason: p.slug);
+        expect(p.specifications, isEmpty, reason: p.slug);
+        expect(p.applications, isEmpty, reason: p.slug);
+        expect(p.packaging, isEmpty, reason: p.slug);
+        expect(p.documents.every((d) => !d.isAvailable), isTrue);
+        expect(p.shortDescription, contains('to be supplied'));
       }
     });
 
-    test('no specification values, units or methods are invented', () {
+    test('images are registered sample photos (tagged SAMPLE in the UI)', () {
       for (final p in products) {
-        for (final row in p.specifications) {
-          expect(row.typicalValue, isNull, reason: '${p.slug} ${row.property}');
-          expect(row.unit, isNull, reason: '${p.slug} ${row.property}');
-          expect(row.testMethod, isNull, reason: '${p.slug} ${row.property}');
-        }
-      }
-    });
-
-    test('demo product photos are sample images with alt text', () {
-      for (final p in products) {
-        expect(p.imageUrl, startsWith('assets/images/sample/'), reason: p.slug);
-        expect(p.imageAlt, isNotNull, reason: p.slug);
-      }
-    });
-
-    test('no document links are invented', () {
-      for (final p in products) {
-        expect(
-          p.documents.every((d) => !d.isAvailable),
-          isTrue,
-          reason: p.slug,
-        );
+        final image = SiteImages.byAsset(p.imageUrl!);
+        expect(image, isNotNull, reason: p.slug);
+        expect(image!.isSample, isTrue, reason: p.slug);
       }
     });
 

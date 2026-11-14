@@ -161,21 +161,22 @@ void main() {
       final repo = _RecordingRepository();
       await _open(
         tester,
-        location: '/contact?product=demo-product-b',
+        location: '/contact?product=lubricants',
         overrides: [enquiryRepositoryProvider.overrideWithValue(repo)],
       );
       expect(
         find.descendant(
           of: find.byType(DropdownButtonFormField<String>).first,
-          matching: find.text('Demo Product B'),
+          matching: find.text('Lubricants'),
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('Available: Grade placeholder 1'), findsOne);
+      // Grades not yet supplied: no grade hint is invented.
+      expect(find.textContaining('Available:'), findsNothing);
       await _fillValid(tester);
       await _submit(tester);
-      expect(repo.last!.productSlug, 'demo-product-b');
-      expect(repo.last!.productName, 'Demo Product B');
+      expect(repo.last!.productSlug, 'lubricants');
+      expect(repo.last!.productName, 'Lubricants');
     });
 
     testWidgets('unknown product in URL is ignored safely', (tester) async {

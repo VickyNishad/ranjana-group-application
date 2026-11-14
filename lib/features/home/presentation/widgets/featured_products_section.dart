@@ -21,7 +21,9 @@ class FeaturedProductsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final featured = ref.watch(featuredProductsProvider);
-    final isDemo = featured.value?.any((p) => p.isDemo) ?? false;
+    final items = featured.value ?? const [];
+    final isDemo = items.any((p) => p.isDemo);
+    final isPending = items.any((p) => p.isContentPending);
 
     return SiteSection(
       tone: SectionTone.grey,
@@ -33,7 +35,9 @@ class FeaturedProductsSection extends ConsumerWidget {
             eyebrow: HomeContent.productsEyebrow,
             title: HomeContent.productsTitle,
             intro: HomeContent.productsIntro,
-            trailing: isDemo ? const PlaceholderNotice.demo() : null,
+            trailing: isDemo
+                ? const PlaceholderNotice.demo()
+                : (isPending ? const PlaceholderNotice() : null),
           ),
           const SizedBox(height: AppSpacing.xl),
           switch (featured) {
