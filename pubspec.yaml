@@ -1,0 +1,64 @@
+name: ranjana_group
+description: "Ranjana Group corporate website (Flutter Web)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Path-based URL strategy (/products/x instead of /#/products/x).
+  flutter_web_plugins:
+    sdk: flutter
+
+  # State management + dependency injection (manual providers, no codegen).
+  flutter_riverpod: ^3.3.2
+  # Declarative routing with path-based, SEO-friendly URLs.
+  go_router: ^17.5.0
+  # HTTP client for the future enquiry / content API (not called yet).
+  dio: ^5.11.1
+  # WhatsApp, email, phone, maps and document links.
+  url_launcher: ^6.3.3
+  # Browser DOM access for runtime <title>/<meta> updates.
+  web: ^1.1.1
+  # Date formatting for News & Insights.
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  # Bundled locally (SIL Open Font License, see assets/fonts/OFL-*.txt)
+  # so the site never depends on a runtime font CDN request.
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-500.ttf
+          weight: 500
+        - asset: assets/fonts/Montserrat-600.ttf
+          weight: 600
+        - asset: assets/fonts/Montserrat-700.ttf
+          weight: 700
+        - asset: assets/fonts/Montserrat-800.ttf
+          weight: 800
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
