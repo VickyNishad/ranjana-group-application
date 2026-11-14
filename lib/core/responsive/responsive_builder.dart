@@ -5,8 +5,11 @@ import 'responsive_value.dart';
 
 /// Builds based on the breakpoint of the **parent constraints**.
 ///
-/// Prefer this inside sections/components so they adapt to the space they
-/// are actually given (e.g. a card in a sidebar), not the whole window.
+/// Use only for component-internal decisions that depend on the space a
+/// widget is actually given (e.g. a card placed in a sidebar). Page/section
+/// layout choices (columns, stacking) must use the viewport breakpoint
+/// (`context.breakpoint`) so they match the site-wide breakpoint table —
+/// container widths are always smaller than the viewport because of gutters.
 class ResponsiveBuilder extends StatelessWidget {
   const ResponsiveBuilder({super.key, required this.builder});
 

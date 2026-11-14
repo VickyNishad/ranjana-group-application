@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_spacing.dart';
+import '../responsive/responsive.dart';
+import 'reveal.dart';
+
+/// Background tone of a page section. Child widgets (headings, cards,
+/// links) read it via [SectionTone.of] and adapt their colours.
+enum SectionTone {
+  white(AppColors.white),
+  grey(AppColors.lightGrey),
+  navy(AppColors.navy);
+
+  const SectionTone(this.background);
+  final Color background;
+
+  bool get isDark => this == SectionTone.navy;
+
+  /// Primary text colour on this tone.
+  Color get foreground => isDark ? AppColors.white : AppColors.navy;
+
+  /// Body text colour on this tone.
+  Color get body => isDark ? AppColors.onNavyMuted : AppColors.ink;
+
+  /// Eyebrow / accent text colour on this tone (contrast-safe).
+  Color get accent => isDark ? AppColors.gold : AppColors.goldText;
+
+  static SectionTone of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SectionToneScope>()?.tone ??
+      SectionTone.white;
+}
+
+class _SectionToneScope extends InheritedWidget {
+  const _SectionToneScope({required this.tone, required super.child});
+  final SectionTone tone;
+
+  @override
+  bool updateShouldNotify(_SectionToneScope oldWidget) =>
+      tone != oldWidget.tone;
+}
+
+/// Full-bleed page section: background, responsive vertical rhythm,
+/// centred content column and a one-time reveal animation.
+class SiteSection extends StatelessWidget {
+  const SiteSection({
+    super.key,
+    required this.child,
+    this.tone = SectionTone.white,
+    this.verticalScale = 1,
+    this.reveal = true,
+    this.semanticLabel,
+  });
+
+  final Widget child;
+  final SectionTone tone;
+
+  /// Multiplier for the standard section padding (e.g. 1.25 for a hero).
+  final double verticalScale;
+  final bool reveal;
+
+  /// Optional landmark label for screen readers.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final pad =
+        AppSpacing.sectionVertical.resolve(context.breakpoint) * verticalScale;
+    Widget content = ContentContainer(child: child);
+    if (reveal) content = Reveal(child: content);
+
+    return Semantics(
+      container: true,
+      label: semanticLabel,
+      child: ColoredBox(
+        color: tone.background,
+        child: _SectionToneScope(
+          tone: tone,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: pad),
+            child: content,
+          ),
+        ),
+      ),
+    );
+  }
+}

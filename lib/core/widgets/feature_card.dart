@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_spacing.dart';
+import 'site_section.dart';
+
+/// Icon + title + body card with a hairline border. Adapts to dark tones.
+class FeatureCard extends StatelessWidget {
+  const FeatureCard({
+    super.key,
+    required this.title,
+    required this.body,
+    this.icon,
+    this.leading,
+    this.footer,
+  });
+
+  final String title;
+  final String body;
+  final IconData? icon;
+
+  /// Custom leading widget (overrides [icon]), e.g. a step number.
+  final Widget? leading;
+
+  /// Optional widget at the bottom (e.g. a placeholder notice or link).
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = SectionTone.of(context);
+    final text = Theme.of(context).textTheme;
+    final dark = tone.isDark;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark
+            ? AppColors.navyLight.withValues(alpha: 0.35)
+            : (tone == SectionTone.grey
+                  ? AppColors.white
+                  : AppColors.lightGrey),
+        border: Border(
+          top: const BorderSide(color: AppColors.gold, width: 2),
+          left: BorderSide(
+            color: dark ? AppColors.navyLight : AppColors.border,
+          ),
+          right: BorderSide(
+            color: dark ? AppColors.navyLight : AppColors.border,
+          ),
+          bottom: BorderSide(
+            color: dark ? AppColors.navyLight : AppColors.border,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (leading != null)
+              leading!
+            else if (icon != null)
+              Icon(
+                icon,
+                size: 32,
+                color: dark ? AppColors.gold : AppColors.goldText,
+              ),
+            if (leading != null || icon != null)
+              const SizedBox(height: AppSpacing.md),
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: text.titleLarge?.copyWith(color: tone.foreground),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(body, style: text.bodyMedium?.copyWith(color: tone.body)),
+            if (footer != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              footer!,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
