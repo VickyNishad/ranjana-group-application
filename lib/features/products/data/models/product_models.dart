@@ -20,6 +20,7 @@ abstract final class ProductJson {
     shortDescription: _optString(json, 'shortDescription') ?? '',
     fullDescription: _optString(json, 'fullDescription') ?? '',
     imageUrl: _optString(json, 'image'),
+    imageAlt: _optString(json, 'imageAlt'),
     grades: _stringList(json, 'grades'),
     applications: _stringList(json, 'applications'),
     packaging: _stringList(json, 'packaging'),

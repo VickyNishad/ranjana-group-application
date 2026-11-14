@@ -65,6 +65,7 @@ class Product {
     required this.shortDescription,
     required this.fullDescription,
     this.imageUrl,
+    this.imageAlt,
     this.grades = const [],
     this.specifications = const [],
     this.applications = const [],
@@ -83,6 +84,9 @@ class Product {
 
   /// Asset path or URL. Null renders a labelled image placeholder.
   final String? imageUrl;
+
+  /// Alt text describing what the image actually shows.
+  final String? imageAlt;
   final List<String> grades;
   final List<SpecRow> specifications;
   final List<String> applications;

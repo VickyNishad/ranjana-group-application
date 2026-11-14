@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/image_placeholder.dart';
+import '../../../../core/constants/site_images.dart';
+import '../../../../core/widgets/site_image_view.dart';
 import '../../domain/entities/product.dart';
 
-/// Product photo with alt text; labelled placeholder when no image exists
-/// or the image fails to load.
+/// Product photo with alt text. Demo products' photos are tagged as sample
+/// images; products without a photo show the labelled placeholder.
 class ProductImage extends StatelessWidget {
   const ProductImage({
     super.key,
@@ -17,29 +18,17 @@ class ProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = ImagePlaceholder(
+    final url = product.imageUrl;
+    return SiteImageView(
       semanticLabel: '${product.name} product image',
       icon: Icons.oil_barrel_outlined,
       aspectRatio: aspectRatio,
-    );
-    final url = product.imageUrl;
-    if (url == null) return placeholder;
-
-    final isNetwork = url.startsWith('http');
-    return AspectRatio(
-      aspectRatio: aspectRatio,
-      child: isNetwork
-          ? Image.network(
+      image: url == null
+          ? null
+          : SiteImage(
               url,
-              fit: BoxFit.cover,
-              semanticLabel: '${product.name} product image',
-              errorBuilder: (_, _, _) => placeholder,
-            )
-          : Image.asset(
-              url,
-              fit: BoxFit.cover,
-              semanticLabel: '${product.name} product image',
-              errorBuilder: (_, _, _) => placeholder,
+              alt: product.imageAlt ?? '${product.name} product image',
+              isSample: product.isDemo,
             ),
     );
   }

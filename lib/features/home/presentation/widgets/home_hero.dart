@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/image_placeholder.dart';
+import '../../../../core/constants/site_images.dart';
+import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../content/home_content.dart';
@@ -64,9 +65,10 @@ class HomeHero extends StatelessWidget {
             ),
           ],
         ),
-        end: const ImagePlaceholder(
+        end: const SiteImageView(
           key: Key('hero-image'),
           semanticLabel: 'Ranjana Group refinery plant',
+          image: SiteImages.refinery,
           icon: Icons.factory_outlined,
           aspectRatio: 4 / 3,
         ),

@@ -13,6 +13,7 @@ import 'product_data_source.dart';
 /// * Specification rows list common test-parameter NAMES only; every unit,
 ///   method and value is null and renders as a placeholder.
 /// * Document URLs are null ("Document pending").
+/// * Images are SAMPLE stock photos, tagged as such on screen.
 ///
 /// Replace this file's data (or swap in an API data source) when real
 /// catalogue data is available.
@@ -57,11 +58,19 @@ class DemoProductDataSource implements ProductDataSource {
     String letter,
     String category, {
     bool featured = false,
+    bool tanksPhoto = false,
   }) => {
     'slug': 'demo-product-${letter.toLowerCase()}',
     'name': 'Demo Product $letter',
     'category': category,
     'demo': true,
+    // SAMPLE stock photos (see assets/images/sample/CREDITS.md).
+    'image': tanksPhoto
+        ? 'assets/images/sample/steel-tanks.jpg'
+        : 'assets/images/sample/used-drums.jpg',
+    'imageAlt': tanksPhoto
+        ? 'Stainless steel process tanks with railings'
+        : 'Stacked used oil drums',
     'featured': featured,
     'shortDescription':
         'Sample product card. Real product name and description pending.',
@@ -85,9 +94,9 @@ class DemoProductDataSource implements ProductDataSource {
 
   static final _products = <Map<String, dynamic>>[
     _product('A', 'demo-category-1', featured: true),
-    _product('B', 'demo-category-1', featured: true),
+    _product('B', 'demo-category-1', featured: true, tanksPhoto: true),
     _product('C', 'demo-category-2', featured: true),
-    _product('D', 'demo-category-2'),
+    _product('D', 'demo-category-2', tanksPhoto: true),
     _product('E', 'demo-category-1'),
   ];
 }

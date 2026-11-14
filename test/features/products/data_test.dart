@@ -157,6 +157,13 @@ void main() {
       }
     });
 
+    test('demo product photos are sample images with alt text', () {
+      for (final p in products) {
+        expect(p.imageUrl, startsWith('assets/images/sample/'), reason: p.slug);
+        expect(p.imageAlt, isNotNull, reason: p.slug);
+      }
+    });
+
     test('no document links are invented', () {
       for (final p in products) {
         expect(

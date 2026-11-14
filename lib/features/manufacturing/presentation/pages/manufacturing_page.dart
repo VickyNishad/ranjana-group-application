@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/cta_band.dart';
 import '../../../../core/widgets/feature_card.dart';
-import '../../../../core/widgets/image_placeholder.dart';
 import '../../../../core/widgets/key_figures.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
+import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../../../shell/presentation/widgets/site_page.dart';
@@ -44,8 +45,9 @@ class ManufacturingPage extends StatelessWidget {
                   title: ManufacturingContent.overviewTitle,
                   intro: ManufacturingContent.overviewBody,
                 ),
-                end: ImagePlaceholder(
+                end: SiteImageView(
                   semanticLabel: 'Ranjana Group refinery',
+                  image: SiteImages.refinery,
                   icon: Icons.factory_outlined,
                 ),
               ),
@@ -104,8 +106,9 @@ class ManufacturingPage extends StatelessWidget {
             startFlex: 5,
             endFlex: 6,
             endFirstWhenStacked: true,
-            start: ImagePlaceholder(
+            start: SiteImageView(
               semanticLabel: 'Ranjana Group production facilities',
+              image: SiteImages.productionLine,
               icon: Icons.precision_manufacturing_outlined,
             ),
             end: Column(
@@ -135,8 +138,9 @@ class ManufacturingPage extends StatelessWidget {
                   title: ManufacturingContent.storageTitle,
                   intro: ManufacturingContent.storageBody,
                 ),
-                end: ImagePlaceholder(
+                end: SiteImageView(
                   semanticLabel: 'Ranjana Group storage tanks',
+                  image: SiteImages.storageTanks,
                   icon: Icons.warehouse_outlined,
                 ),
               ),

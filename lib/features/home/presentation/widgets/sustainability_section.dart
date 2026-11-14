@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/arrow_link.dart';
-import '../../../../core/widgets/image_placeholder.dart';
 import '../../../../core/widgets/section_heading.dart';
+import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../content/home_content.dart';
@@ -59,8 +60,9 @@ class SustainabilitySection extends StatelessWidget {
             ),
           ],
         ),
-        end: const ImagePlaceholder(
+        end: const SiteImageView(
           semanticLabel: 'Used oil re-refining and resource recovery',
+          image: SiteImages.sustainability,
           icon: Icons.recycling,
         ),
       ),

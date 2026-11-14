@@ -4,14 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../core/widgets/cta_band.dart';
 import '../../../../core/widgets/feature_card.dart';
-import '../../../../core/widgets/image_placeholder.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
+import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../../../manufacturing/presentation/widgets/process_steps_view.dart';
@@ -43,8 +44,9 @@ class QualityPage extends StatelessWidget {
               intro: QualityContent.qaBody,
               trailing: PlaceholderNotice(),
             ),
-            end: ImagePlaceholder(
+            end: SiteImageView(
               semanticLabel: 'Ranjana Group quality laboratory',
+              image: SiteImages.laboratory,
               icon: Icons.biotech_outlined,
             ),
           ),

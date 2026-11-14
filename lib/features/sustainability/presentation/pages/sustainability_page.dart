@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/cta_band.dart';
 import '../../../../core/widgets/feature_card.dart';
-import '../../../../core/widgets/image_placeholder.dart';
 import '../../../../core/widgets/key_figures.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
+import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../../../shell/presentation/widgets/site_page.dart';
@@ -37,8 +38,9 @@ class SustainabilityPage extends StatelessWidget {
               title: SustainabilityContent.introTitle,
               intro: SustainabilityContent.introBody,
             ),
-            end: ImagePlaceholder(
+            end: SiteImageView(
               semanticLabel: 'Used oil re-refining at Ranjana Group',
+              image: SiteImages.usedOilDrums,
               icon: Icons.recycling,
             ),
           ),

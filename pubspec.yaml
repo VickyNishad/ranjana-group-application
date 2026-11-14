@@ -38,6 +38,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/sample/
 
   # Bundled locally (SIL Open Font License, see assets/fonts/OFL-*.txt)
   # so the site never depends on a runtime font CDN request.

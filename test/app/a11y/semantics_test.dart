@@ -68,7 +68,9 @@ void main() {
     expect(
       tester.getSemantics(find.byKey(const Key('hero-image'))),
       isSemantics(
-        label: 'Ranjana Group refinery plant (image pending)',
+        label:
+            'Refinery distillation columns against a blue sky '
+            '(sample stock image)',
         isImage: true,
       ),
     );
