@@ -63,13 +63,21 @@ void main() {
       expect(_seo(tester).meta.documentTitle, 'Demo Product B | Ranjana Group');
     });
 
-    testWidgets('news article URL passes slug', (tester) async {
+    testWidgets('news article URL resolves the slug', (tester) async {
       setViewport(tester, _desktop);
       await tester.pumpWidget(
-        buildTestApp(location: '/news/sample-article').app,
+        buildTestApp(location: '/news/demo-article-company-update').app,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Article: sample-article'), findsOneWidget);
+      // Breadcrumb + H1.
+      expect(
+        find.text('Demo Article: Sample Company Update'),
+        findsNWidgets(2),
+      );
+      expect(
+        _seo(tester).meta.documentTitle,
+        'Demo Article: Sample Company Update | Ranjana Group',
+      );
     });
 
     testWidgets('unknown URL shows 404 inside the site shell, marked noindex', (

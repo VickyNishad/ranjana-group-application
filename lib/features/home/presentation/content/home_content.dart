@@ -88,9 +88,6 @@ abstract final class HomeContent {
   static const industriesIntro =
       'Refined oil products for business customers across industrial sectors.';
 
-  /// Number of sector tiles to show until real sectors are supplied.
-  static const industryPlaceholderCount = 6;
-
   // ---- Sustainability -----------------------------------------------------
   static const sustainabilityEyebrow = 'Sustainability';
   static const sustainabilityTitle = 'Giving used oil a second life';

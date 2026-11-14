@@ -16,7 +16,9 @@ void main() {
     AppRoutes.productPath('unknown-product-slug'),
     AppRoutes.productsPath({'category': 'demo-category-1'}),
     AppRoutes.productsPath({'q': 'no-match-term'}),
-    AppRoutes.newsArticlePath('sample-article-slug'),
+    AppRoutes.newsArticlePath('demo-article-company-update'),
+    AppRoutes.newsArticlePath('unknown-article-slug'),
+    AppRoutes.contactPath(product: 'demo-product-a'),
     '/missing-page',
   ];
 

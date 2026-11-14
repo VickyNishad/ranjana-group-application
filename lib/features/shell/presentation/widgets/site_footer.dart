@@ -5,6 +5,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/responsive/responsive.dart';
+import '../../../../core/widgets/site_section.dart';
+import '../../../contact/presentation/widgets/contact_channels.dart';
 import '../nav_items.dart';
 import 'brand_wordmark.dart';
 
@@ -186,50 +188,15 @@ class _ContactColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _ColumnTitle('Contact'),
-        SizedBox(height: AppSpacing.sm),
-        _ContactRow(label: 'Address', value: CompanyInfo.registeredAddress),
-        _ContactRow(label: 'Phone', value: CompanyInfo.businessPhone),
-        _ContactRow(label: 'Email', value: CompanyInfo.enquiryEmail),
-        _ContactRow(label: 'WhatsApp', value: CompanyInfo.whatsappNumber),
-      ],
-    );
-  }
-}
-
-/// Label + value. Placeholder values are visibly marked. (Real values
-/// become tappable tel:/mailto:/wa.me links in Phase 6.)
-class _ContactRow extends StatelessWidget {
-  const _ContactRow({required this.label, required this.value});
-
-  final String label;
-  final String? value;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final missing = value == null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    // Same channel logic as the Contact page: links only for real values.
+    return const SectionToneScope(
+      tone: SectionTone.navy,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: text.bodySmall?.copyWith(color: AppColors.onNavyMuted),
-          ),
-          Text(
-            CompanyInfo.display(value),
-            style: missing
-                ? text.labelMedium?.copyWith(
-                    color: AppColors.gold,
-                    fontWeight: FontWeight.w600,
-                  )
-                : text.bodyMedium?.copyWith(color: AppColors.white),
-          ),
+          _ColumnTitle('Contact'),
+          SizedBox(height: AppSpacing.sm),
+          ContactChannelList(compact: true),
         ],
       ),
     );

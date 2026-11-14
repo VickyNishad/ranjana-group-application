@@ -70,7 +70,10 @@ GoRouter createAppRouter({String initialLocation = '/'}) {
             AppRoutes.newsArticle,
             (s) => NewsArticlePage(slug: s.pathParameters['slug']!),
           ),
-          _route(AppRoutes.contact, (_) => const ContactPage()),
+          _route(
+            AppRoutes.contact,
+            (s) => ContactPage(productSlug: s.uri.queryParameters['product']),
+          ),
           _route(AppRoutes.privacy, (_) => const PrivacyPolicyPage()),
           _route(AppRoutes.terms, (_) => const TermsPage()),
         ],

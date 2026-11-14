@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/company_info.dart';
+import '../../../../core/utils/contact_links.dart';
+import '../../../../core/utils/link_launcher.dart';
+import '../../../../core/widgets/site_section.dart';
+import '../../domain/contact_details.dart';
+import '../providers/contact_details_provider.dart';
+
+/// One contact method: label, value and (only for real values) a link.
+class ContactChannel {
+  const ContactChannel({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.link,
+    this.linkLabel,
+  });
+
+  final IconData icon;
+  final String label;
+
+  /// Null = not yet supplied (renders the placeholder, no link).
+  final String? value;
+  final Uri? link;
+
+  /// Accessible description of the link action.
+  final String? linkLabel;
+
+  /// Builds the channel list from [details]; links exist only for values
+  /// that are actually present.
+  static List<ContactChannel> fromDetails(ContactDetails details) => [
+    ContactChannel(
+      icon: Icons.mail_outline,
+      label: 'Email',
+      value: details.email,
+      link: details.email == null
+          ? null
+          : ContactLinks.mailto(details.email!, subject: 'Product enquiry'),
+      linkLabel: 'Send an email',
+    ),
+    ContactChannel(
+      icon: Icons.phone_outlined,
+      label: 'Phone',
+      value: details.phone,
+      link: details.phone == null ? null : ContactLinks.tel(details.phone!),
+      linkLabel: 'Call',
+    ),
+    ContactChannel(
+      icon: Icons.chat_outlined,
+      label: 'WhatsApp',
+      value: details.whatsapp,
+      link: details.whatsapp == null
+          ? null
+          : ContactLinks.whatsapp(
+              details.whatsapp!,
+              text: 'Hello Ranjana Group, I would like a quotation.',
+            ),
+      linkLabel: 'Chat on WhatsApp',
+    ),
+    ContactChannel(
+      icon: Icons.location_on_outlined,
+      label: 'Address',
+      value: details.address,
+    ),
+    ContactChannel(
+      icon: Icons.schedule_outlined,
+      label: 'Office hours',
+      value: details.officeHours,
+    ),
+  ];
+}
+
+/// Vertical list of contact channels. Adapts to the section tone.
+class ContactChannelList extends ConsumerWidget {
+  const ContactChannelList({super.key, this.compact = false});
+
+  /// Smaller variant for the footer.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final channels = ContactChannel.fromDetails(
+      ref.watch(contactDetailsProvider),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final c in channels)
+          if (!compact || c.label != 'Office hours')
+            _ChannelRow(channel: c, compact: compact),
+      ],
+    );
+  }
+}
+
+class _ChannelRow extends StatelessWidget {
+  const _ChannelRow({required this.channel, required this.compact});
+
+  final ContactChannel channel;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = SectionTone.of(context);
+    final text = Theme.of(context).textTheme;
+    final missing = channel.value == null;
+    final valueStyle = missing
+        ? text.labelMedium?.copyWith(
+            color: tone.accent,
+            fontWeight: FontWeight.w600,
+          )
+        : text.bodyMedium?.copyWith(
+            color: tone.foreground,
+            fontWeight: channel.link != null ? FontWeight.w600 : null,
+            decoration: channel.link != null ? TextDecoration.underline : null,
+            decorationColor: tone.accent,
+          );
+
+    final valueText = Text(
+      CompanyInfo.display(channel.value),
+      key: Key('contact-${channel.label}'),
+      style: valueStyle,
+    );
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: compact ? AppSpacing.sm : AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!compact) ...[
+            Icon(channel.icon, color: tone.accent),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  channel.label,
+                  style: text.bodySmall?.copyWith(color: tone.body),
+                ),
+                if (channel.link == null)
+                  valueText
+                else
+                  Semantics(
+                    link: true,
+                    label: '${channel.linkLabel}: ${channel.value}',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      onTap: () => openExternalUrl(channel.link.toString()),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 32),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: 1,
+                          child: valueText,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

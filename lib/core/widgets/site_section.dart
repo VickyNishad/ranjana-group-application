@@ -27,17 +27,18 @@ enum SectionTone {
   Color get accent => isDark ? AppColors.gold : AppColors.goldText;
 
   static SectionTone of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_SectionToneScope>()?.tone ??
+      context.dependOnInheritedWidgetOfExactType<SectionToneScope>()?.tone ??
       SectionTone.white;
 }
 
-class _SectionToneScope extends InheritedWidget {
-  const _SectionToneScope({required this.tone, required super.child});
+/// Provides a [SectionTone] to descendants (used by [SiteSection]; also for
+/// dark panels inside light sections).
+class SectionToneScope extends InheritedWidget {
+  const SectionToneScope({super.key, required this.tone, required super.child});
   final SectionTone tone;
 
   @override
-  bool updateShouldNotify(_SectionToneScope oldWidget) =>
-      tone != oldWidget.tone;
+  bool updateShouldNotify(SectionToneScope oldWidget) => tone != oldWidget.tone;
 }
 
 /// Full-bleed page section: background, responsive vertical rhythm,
@@ -77,7 +78,7 @@ class SiteSection extends StatelessWidget {
       label: semanticLabel,
       child: ColoredBox(
         color: tone.background,
-        child: _SectionToneScope(
+        child: SectionToneScope(
           tone: tone,
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: pad),
