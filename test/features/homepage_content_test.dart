@@ -31,6 +31,30 @@ void main() {
       }
     });
 
+    test(
+      'public profiles are neutral: no relationship or endorsement claims',
+      () {
+        const banned = [
+          'ranjana',
+          'client',
+          'customer',
+          'partner',
+          'supplier',
+          'supplies',
+          'trusted',
+          'works with',
+        ];
+        for (final c in ClientsContent.clients) {
+          expect(c.legalName, isNotNull, reason: c.name);
+          expect(c.profile, isNotNull, reason: c.name);
+          final p = c.profile!.toLowerCase();
+          for (final word in banned) {
+            expect(p, isNot(contains(word)), reason: '${c.name}: "$word"');
+          }
+        }
+      },
+    );
+
     test('production hides every unverified client', () {
       expect(
         ClientVisibility.visible(ClientsContent.clients, preview: false),

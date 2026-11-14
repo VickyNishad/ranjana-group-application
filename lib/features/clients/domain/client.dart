@@ -9,17 +9,32 @@ import 'package:flutter/foundation.dart';
 class Client {
   const Client({
     required this.name,
+    this.legalName,
+    this.profile,
     this.verified = false,
     this.logoAsset,
     this.description,
     this.website,
   });
 
+  /// Short display name, e.g. "BPCL".
   final String name;
+
+  /// Full company name from public sources.
+  final String? legalName;
+
+  /// Neutral PUBLIC company profile (who the company is), from public
+  /// information. Must NOT describe any relationship with Ranjana Group.
+  final String? profile;
 
   /// Relationship confirmed AND public disclosure permitted.
   final bool verified;
+
+  /// Logo file — only with written permission from the trademark owner.
   final String? logoAsset;
+
+  /// Relationship description (what Ranjana Group supplies, since when…).
+  /// Shown only for verified clients.
   final String? description;
   final String? website;
 

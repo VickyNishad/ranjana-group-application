@@ -41,15 +41,9 @@ class ClientsSection extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           ResponsiveGrid(
-            columns: const ResponsiveValue(
-              xs: 2,
-              mobile: 2,
-              tablet: 3,
-              laptop: 5,
-            ),
-            minItemWidth: 120,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.md,
+            // Larger cards: 1 per row on phones, 2 on tablets, 3 on desktops.
+            columns: const ResponsiveValue(mobile: 1, tablet: 2, laptop: 3),
+            minItemWidth: 260,
             alignment: WrapAlignment.center,
             children: [for (final c in clients) ClientCard(client: c)],
           ),
