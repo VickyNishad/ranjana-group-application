@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ranjana_group/app/router/app_routes.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
-import 'package:ranjana_group/core/widgets/cta_band.dart';
 import 'package:ranjana_group/core/widgets/reveal.dart';
 import 'package:ranjana_group/features/achievements/presentation/content/achievements_content.dart';
+import 'package:ranjana_group/features/achievements/presentation/widgets/achievements_section.dart';
+import 'package:ranjana_group/features/clients/presentation/widgets/clients_section.dart';
 import 'package:ranjana_group/features/home/presentation/content/hero_slides.dart';
 import 'package:ranjana_group/features/home/presentation/content/home_content.dart';
+import 'package:ranjana_group/features/home/presentation/pages/home_page.dart';
+import 'package:ranjana_group/features/home/presentation/widgets/hero_carousel_section.dart';
+import 'package:ranjana_group/features/home/presentation/widgets/home_enquiry_section.dart';
+import 'package:ranjana_group/features/home/presentation/widgets/intro_section.dart';
+import 'package:ranjana_group/features/home/presentation/widgets/manufacturing_quality_section.dart';
+import 'package:ranjana_group/features/home/presentation/widgets/products_section.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
+import 'package:ranjana_group/features/shell/presentation/widgets/site_page.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/responsive_harness.dart';
@@ -24,41 +33,53 @@ Future<({GoRouter router})> _pumpHome(WidgetTester tester, Size size) async {
   return (router: t.router);
 }
 
-void main() {
-  group('content rules', () {
-    test('infrastructure details are not invented', () {
-      for (final i in HomeContent.infraItems) {
-        expect(i.detail, isNull, reason: i.label);
-      }
-    });
-  });
+/// Absolute document y of [f] (scrolls it into view first).
+Future<double> _docY(WidgetTester tester, Finder f) async {
+  await scrollPageTo(tester, f);
+  final pos = tester.state<ScrollableState>(pageScrollable).position.pixels;
+  return tester.getTopLeft(f).dy + pos;
+}
 
+void main() {
   group('sections', () {
+    testWidgets('homepage is composed of exactly the agreed sections', (
+      tester,
+    ) async {
+      await _pumpHome(tester, _desktop);
+      final page = tester.widget<SitePage>(
+        find.descendant(
+          of: find.byType(HomePage),
+          matching: find.byType(SitePage),
+        ),
+      );
+      expect(page.sections.map((s) => s.runtimeType).toList(), [
+        HeroCarouselSection,
+        IntroSection,
+        ProductsSection,
+        ClientsSection,
+        AchievementsSection,
+        ManufacturingQualitySection,
+        HomeEnquirySection,
+      ]);
+    });
+
     testWidgets('all home sections render in order', (tester) async {
       await _pumpHome(tester, _desktop);
-      final titles = [
-        HeroSlides.slides.first.headline,
-        HomeContent.introTitle,
-        HomeContent.productsTitle,
-        HomeContent.processTitle,
-        HomeContent.infraTitle,
-        HomeContent.qualityTitle,
-        HomeContent.industriesTitle,
-        HomeContent.sustainabilityTitle,
-        HomeContent.ctaTitle,
+      final finders = [
+        find.text(HeroSlides.slides.first.headline),
+        find.text(HomeContent.introTitle),
+        find.text(HomeContent.productsTitle),
+        find.byKey(const Key('clients-section')), // debug = preview build
+        find.text(AchievementsContent.title),
+        find.text(HomeContent.processTitle),
+        find.text(HomeContent.qualityTitle),
+        find.byKey(const Key('home-enquiry-section')),
       ];
       double? lastY;
-      for (final title in titles) {
-        final f = find.text(title);
-        await scrollPageTo(tester, f);
-        expect(f, findsOneWidget, reason: title);
-        // Absolute document order: y relative to scroll offset.
-        final pos = tester
-            .state<ScrollableState>(pageScrollable)
-            .position
-            .pixels;
-        final y = tester.getTopLeft(f).dy + pos;
-        if (lastY != null) expect(y, greaterThan(lastY), reason: title);
+      for (final f in finders) {
+        final y = await _docY(tester, f);
+        expect(f, findsOneWidget, reason: '$f');
+        if (lastY != null) expect(y, greaterThan(lastY), reason: '$f');
         lastY = y;
       }
     });
@@ -72,7 +93,7 @@ void main() {
       expect(find.text(ProductCard.pendingTag), findsWidgets);
       expect(find.text(kBusinessDataPlaceholder), findsWidgets);
       expect(find.text(kDemoDataLabel), findsNothing);
-      await scrollPageTo(tester, find.text(HomeContent.industriesTitle));
+      await scrollPageTo(tester, find.text(AchievementsContent.title));
       expect(find.text(kBusinessDataPlaceholder), findsWidgets);
     });
 
@@ -118,17 +139,54 @@ void main() {
       expect(currentPath(h.router), '/products/base-oil');
     });
 
-    testWidgets('closing CTA goes to contact', (tester) async {
+    testWidgets('manufacturing & quality links open their pages', (
+      tester,
+    ) async {
+      for (final (label, route) in [
+        ('Manufacturing & Infrastructure', AppRoutes.manufacturing),
+        ('Quality & Certifications', AppRoutes.quality),
+      ]) {
+        final h = await _pumpHome(tester, _desktop);
+        final link = find.descendant(
+          of: find.byKey(const Key('manufacturing-quality-section')),
+          matching: find.text(label),
+        );
+        await scrollPageTo(tester, link);
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(currentPath(h.router), route.path, reason: label);
+      }
+    });
+
+    testWidgets('enquiry section links to the full quotation form', (
+      tester,
+    ) async {
       final h = await _pumpHome(tester, _desktop);
-      final cta = find.descendant(
-        of: find.byType(CtaBand),
-        matching: find.text(HomeContent.ctaPrimary),
-      );
-      await scrollPageTo(tester, find.text(HomeContent.ctaTitle));
-      await tester.tap(cta);
+      final link = find.text('Full quotation form');
+      await scrollPageTo(tester, link);
+      await tester.tap(link);
       await tester.pumpAndSettle();
       expect(currentPath(h.router), '/contact');
     });
+  });
+
+  group('retired homepage sections keep their own pages', () {
+    for (final route in [
+      AppRoutes.manufacturing,
+      AppRoutes.industries,
+      AppRoutes.sustainability,
+      AppRoutes.contact,
+    ]) {
+      testWidgets('${route.path} still renders', (tester) async {
+        setViewport(tester, _desktop);
+        final t = buildTestApp(location: route.path);
+        await tester.pumpWidget(t.app);
+        await tester.pumpAndSettle();
+        expect(currentPath(t.router), route.path);
+        expect(find.byType(HomePage), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('responsive layout', () {
@@ -148,17 +206,10 @@ void main() {
       Future<List<double>> stepTops(Size size) async {
         await _pumpHome(tester, size);
         await scrollPageTo(tester, find.text(HomeContent.processTitle));
-        final tops = <double>[];
-        for (final s in HomeContent.processSteps.take(2)) {
-          final f = find.text(s.title).first;
-          await scrollPageTo(tester, f);
-          final scrolled = tester
-              .state<ScrollableState>(pageScrollable)
-              .position
-              .pixels;
-          tops.add(tester.getTopLeft(f).dy + scrolled);
-        }
-        return tops;
+        return [
+          for (final s in HomeContent.processSteps.take(2))
+            await _docY(tester, find.text(s.title).first),
+        ];
       }
 
       final desktop = await stepTops(_desktop);

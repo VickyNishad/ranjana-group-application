@@ -8,24 +8,36 @@ import '../../../../core/widgets/arrow_link.dart';
 import '../../../../core/widgets/feature_card.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
+import '../../../manufacturing/presentation/widgets/process_steps_view.dart';
 import '../content/home_content.dart';
 
-class QualitySection extends StatelessWidget {
-  const QualitySection({super.key});
+/// Homepage "Manufacturing & Quality": the (to-be-confirmed) re-refining
+/// process followed by the quality pillars, linking to both full pages.
+class ManufacturingQualitySection extends StatelessWidget {
+  const ManufacturingQualitySection({super.key});
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return SiteSection(
-      semanticLabel: 'Quality assurance',
+      key: const Key('manufacturing-quality-section'),
+      semanticLabel: 'Manufacturing and quality',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeading(
-            eyebrow: HomeContent.qualityEyebrow,
-            title: HomeContent.qualityTitle,
+            eyebrow: HomeContent.manufacturingQualityEyebrow,
+            title: HomeContent.processTitle,
+            intro: HomeContent.processIntro,
           ),
           const SizedBox(height: AppSpacing.xl),
+          const ProcessStepsView(steps: HomeContent.processSteps),
+          const SizedBox(height: AppSpacing.xxl),
+          Semantics(
+            header: true,
+            child: Text(HomeContent.qualityTitle, style: text.headlineSmall),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           ResponsiveGrid(
             columns: GridPresets.features,
             children: [
@@ -51,10 +63,19 @@ class QualitySection extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          ArrowLink(
-            label: 'Quality & Certifications',
-            path: AppRoutes.quality.path,
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xl,
+            children: [
+              ArrowLink(
+                label: 'Manufacturing & Infrastructure',
+                path: AppRoutes.manufacturing.path,
+              ),
+              ArrowLink(
+                label: 'Quality & Certifications',
+                path: AppRoutes.quality.path,
+              ),
+            ],
           ),
         ],
       ),

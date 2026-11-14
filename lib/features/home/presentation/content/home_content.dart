@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/feature_card.dart';
 import '../../../manufacturing/presentation/content/manufacturing_content.dart';
 
 /// All home-page copy in one place for easy review and replacement.
+/// (Carousel slides: hero_slides.dart. Clients, achievements and products
+/// have their own content files.)
 ///
 /// CONTENT RULES: no unverified facts. Statements below only restate the
 /// business description from the project brief (used oil refining; refined
@@ -18,34 +21,23 @@ abstract final class HomeContent {
       'and selling of refined oil products for business customers in India '
       'and international markets.';
 
-  // ---- Featured products ---------------------------------------------------
+  // ---- Products ------------------------------------------------------------
   static const productsEyebrow = 'Products';
   static const productsTitle = 'Our products';
   static const productsIntro =
       'Base oil, lubricants and grease. Grades, technical specifications '
       'and TDS/SDS documents will be published for each product.';
 
-  // ---- Manufacturing capabilities -----------------------------------------
-  static const processEyebrow = 'Manufacturing Capabilities';
+  // ---- Manufacturing & Quality ---------------------------------------------
+  static const manufacturingQualityEyebrow = 'Manufacturing & Quality';
   static const processTitle = 'From used oil to refined product';
   static const processIntro =
       'A typical used oil re-refining flow. The exact Ranjana Group process '
       'will be confirmed and detailed on the Manufacturing page.';
   static const processSteps = ManufacturingContent.processSteps;
 
-  // ---- Infrastructure ------------------------------------------------------
-  static const infraEyebrow = 'Infrastructure';
-  static const infraTitle = 'Production infrastructure';
-  static const infraIntro =
-      'An overview of the facilities behind our refined oil products.';
-
-  /// Facility areas. Details (capacity, equipment) are placeholders.
-  static const infraItems = ManufacturingContent.facilityAreas;
-
-  // ---- Quality -------------------------------------------------------------
-  static const qualityEyebrow = 'Quality Assurance';
   static const qualityTitle = 'Quality at every stage';
-  static const qualityCards = <({IconData icon, String title, String body})>[
+  static const qualityCards = <FeatureItem>[
     (
       icon: Icons.verified_outlined,
       title: 'Quality Assurance',
@@ -65,31 +57,4 @@ abstract final class HomeContent {
   static const certificationsNote =
       'Certifications will be listed here only once verified documents are '
       'provided.';
-
-  // ---- Industries ----------------------------------------------------------
-  static const industriesEyebrow = 'Industries We Serve';
-  static const industriesTitle = 'Serving industrial customers';
-  static const industriesIntro =
-      'Refined oil products for business customers across industrial sectors.';
-
-  // ---- Sustainability -----------------------------------------------------
-  static const sustainabilityEyebrow = 'Sustainability';
-  static const sustainabilityTitle = 'Giving used oil a second life';
-  static const sustainabilityIntro =
-      'Re-refining returns used oil to productive use instead of treating it '
-      'as waste.';
-  static const sustainabilityPillars = <({IconData icon, String title})>[
-    (icon: Icons.autorenew, title: 'Used Oil Re-refining'),
-    (icon: Icons.recycling, title: 'Resource Recovery'),
-    (icon: Icons.delete_outline, title: 'Waste Reduction'),
-    (icon: Icons.eco_outlined, title: 'Environmental Responsibility'),
-  ];
-
-  // ---- Enquiry CTA ---------------------------------------------------------
-  static const ctaTitle = 'Looking for bulk supply?';
-  static const ctaBody =
-      'Share your product, grade, quantity and delivery location. Enquiries '
-      'are welcome from buyers in India and international markets.';
-  static const ctaPrimary = 'Request a Quote';
-  static const ctaSecondary = 'View Products';
 }
