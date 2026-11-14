@@ -10,14 +10,6 @@ import '../../../manufacturing/presentation/content/manufacturing_content.dart';
 /// describe page purpose. Everything company-specific that has not been
 /// supplied is null / marked as a placeholder.
 abstract final class HomeContent {
-  // ---- Hero (copy supplied in the brief) ----------------------------------
-  static const heroHeadline = 'Transforming Used Oil Into Refined Value.';
-  static const heroSupporting =
-      'Delivering quality-focused refined oil products through responsible '
-      'processing and reliable manufacturing.';
-  static const heroPrimaryCta = 'Explore Our Products';
-  static const heroSecondaryCta = 'Get a Quote';
-
   // ---- Introduction --------------------------------------------------------
   static const introEyebrow = 'Who We Are';
   static const introTitle = 'Used oil refining and refined oil products';

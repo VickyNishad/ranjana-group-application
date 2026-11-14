@@ -5,7 +5,8 @@ import '../../app/theme/app_spacing.dart';
 import '../constants/site_images.dart';
 import 'image_placeholder.dart';
 
-/// Displays a [SiteImage] at a fixed aspect ratio with alt text.
+/// Displays a [SiteImage] at a fixed aspect ratio (or filling its parent)
+/// with alt text.
 ///
 /// * Sample (stock) photos carry a visible "SAMPLE IMAGE" tag.
 /// * With no image, or if loading fails, the branded [ImagePlaceholder]
@@ -17,7 +18,17 @@ class SiteImageView extends StatelessWidget {
     this.image,
     this.icon = Icons.factory_outlined,
     this.aspectRatio = 4 / 3,
+    this.sampleTagAlignment = Alignment.bottomLeft,
   });
+
+  /// Fills its parent (no aspect ratio), e.g. a full-bleed background.
+  const SiteImageView.fill({
+    super.key,
+    required this.semanticLabel,
+    this.image,
+    this.icon = Icons.factory_outlined,
+    this.sampleTagAlignment = Alignment.topRight,
+  }) : aspectRatio = null;
 
   /// Alt text for the placeholder shown when there is no image (describes
   /// the intended photo). A real [image] uses its own [SiteImage.alt].
@@ -26,16 +37,24 @@ class SiteImageView extends StatelessWidget {
 
   /// Icon for the fallback placeholder.
   final IconData icon;
-  final double aspectRatio;
+
+  /// Null = fill the parent's constraints.
+  final double? aspectRatio;
+
+  /// Where the SAMPLE IMAGE tag sits (keep clear of overlaid controls).
+  final AlignmentGeometry sampleTagAlignment;
 
   static const sampleTag = 'SAMPLE IMAGE';
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = ImagePlaceholder(
-      semanticLabel: semanticLabel,
-      icon: icon,
+    final placeholder = _Sized(
       aspectRatio: aspectRatio,
+      child: ImagePlaceholder(
+        semanticLabel: semanticLabel,
+        icon: icon,
+        aspectRatio: aspectRatio ?? 16 / 9,
+      ),
     );
     final img = image;
     if (img == null) return placeholder;
@@ -49,7 +68,7 @@ class SiteImageView extends StatelessWidget {
       image: true,
       label: label,
       excludeSemantics: true,
-      child: AspectRatio(
+      child: _Sized(
         aspectRatio: aspectRatio,
         child: Stack(
           fit: StackFit.expand,
@@ -79,12 +98,25 @@ class SiteImageView extends StatelessWidget {
               ),
             ),
             if (img.isSample)
-              const Positioned(left: 0, bottom: 0, child: _SampleTag()),
+              Align(alignment: sampleTagAlignment, child: const _SampleTag()),
           ],
         ),
       ),
     );
   }
+}
+
+/// Fixed aspect ratio, or fill the parent when [aspectRatio] is null.
+class _Sized extends StatelessWidget {
+  const _Sized({required this.aspectRatio, required this.child});
+
+  final double? aspectRatio;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => aspectRatio == null
+      ? SizedBox.expand(child: child)
+      : AspectRatio(aspectRatio: aspectRatio!, child: child);
 }
 
 class _SampleTag extends StatelessWidget {

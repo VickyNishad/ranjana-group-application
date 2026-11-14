@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
+import 'package:ranjana_group/core/widgets/cta_band.dart';
 import 'package:ranjana_group/core/widgets/reveal.dart';
+import 'package:ranjana_group/features/home/presentation/content/hero_slides.dart';
 import 'package:ranjana_group/features/home/presentation/content/home_content.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
 
@@ -39,8 +41,8 @@ void main() {
   group('sections', () {
     testWidgets('all home sections render in order', (tester) async {
       await _pumpHome(tester, _desktop);
-      const titles = [
-        HomeContent.heroHeadline,
+      final titles = [
+        HeroSlides.slides.first.headline,
         HomeContent.introTitle,
         HomeContent.productsTitle,
         HomeContent.processTitle,
@@ -90,18 +92,18 @@ void main() {
     testWidgets('hero buttons navigate to products and contact', (
       tester,
     ) async {
+      Finder activeSlide(String label) => find.descendant(
+        of: find.byKey(const Key('hero-slide-0')),
+        matching: find.text(label),
+      );
+
       var h = await _pumpHome(tester, _desktop);
-      await tester.tap(find.text(HomeContent.heroPrimaryCta));
+      await tester.tap(activeSlide('Explore Products'));
       await tester.pumpAndSettle();
       expect(currentPath(h.router), '/products');
 
       h = await _pumpHome(tester, _desktop);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(Scrollable),
-          matching: find.widgetWithText(OutlinedButton, 'Get a Quote'),
-        ),
-      );
+      await tester.tap(activeSlide('Request a Quote'));
       await tester.pumpAndSettle();
       expect(currentPath(h.router), '/contact');
     });
@@ -119,8 +121,11 @@ void main() {
 
     testWidgets('closing CTA goes to contact', (tester) async {
       final h = await _pumpHome(tester, _desktop);
-      final cta = find.text(HomeContent.ctaPrimary);
-      await scrollPageTo(tester, cta);
+      final cta = find.descendant(
+        of: find.byType(CtaBand),
+        matching: find.text(HomeContent.ctaPrimary),
+      );
+      await scrollPageTo(tester, find.text(HomeContent.ctaTitle));
       await tester.tap(cta);
       await tester.pumpAndSettle();
       expect(currentPath(h.router), '/contact');
@@ -128,25 +133,15 @@ void main() {
   });
 
   group('responsive layout', () {
-    testWidgets('hero image sits beside the copy on desktop', (tester) async {
-      await _pumpHome(tester, _desktop);
-      final copy = tester.getRect(find.text(HomeContent.heroHeadline));
-      final image = tester.getRect(find.byKey(const Key('hero-image')));
-      expect(image.left, greaterThan(copy.right));
-    });
-
-    testWidgets('hero image stacks below the copy on mobile', (tester) async {
-      await _pumpHome(tester, _mobile);
-      final copy = tester.getRect(find.text(HomeContent.heroHeadline));
-      await scrollPageTo(tester, find.byKey(const Key('hero-image')));
-      final image = tester.getRect(find.byKey(const Key('hero-image')));
-      final scrolled = tester
-          .state<ScrollableState>(pageScrollable)
-          .position
-          .pixels;
-      expect(image.top + scrolled, greaterThan(copy.bottom));
-      expect(image.width, greaterThan(300)); // full content width
-    });
+    for (final size in [_desktop, _mobile]) {
+      testWidgets('hero carousel spans the full viewport width '
+          '(${size.width.toInt()}px)', (tester) async {
+        await _pumpHome(tester, size);
+        final rect = tester.getRect(find.byKey(const Key('hero-carousel')));
+        expect(rect.left, 0);
+        expect(rect.width, size.width);
+      });
+    }
 
     testWidgets('process steps are a row on desktop, a timeline on mobile', (
       tester,

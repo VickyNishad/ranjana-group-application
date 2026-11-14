@@ -4,7 +4,7 @@ import '../../../shell/presentation/widgets/site_page.dart';
 import '../widgets/capabilities_section.dart';
 import '../widgets/enquiry_cta_section.dart';
 import '../widgets/featured_products_section.dart';
-import '../widgets/home_hero.dart';
+import '../widgets/hero_carousel_section.dart';
 import '../widgets/industries_section.dart';
 import '../widgets/infrastructure_section.dart';
 import '../widgets/intro_section.dart';
@@ -19,7 +19,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const SitePage(
       sections: [
-        HomeHero(),
+        HeroCarouselSection(),
         IntroSection(),
         FeaturedProductsSection(),
         CapabilitiesSection(),

@@ -1,32 +1,6 @@
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/constants/site_images.dart';
-
-/// A call-to-action button on a slide.
-class SlideAction {
-  const SlideAction(this.label, this.path);
-  final String label;
-  final String path;
-}
-
-/// One hero carousel slide. Content is configurable: replace text and
-/// images here when Ranjana Group supplies final copy and photography.
-class HeroSlide {
-  const HeroSlide({
-    required this.headline,
-    required this.body,
-    required this.image,
-    required this.primary,
-    this.secondary,
-  });
-
-  final String headline;
-  final String body;
-
-  /// Background photo (sample stock photos are tagged SAMPLE IMAGE).
-  final SiteImage image;
-  final SlideAction primary;
-  final SlideAction? secondary;
-}
+import '../../../../core/widgets/hero_carousel.dart';
 
 /// Homepage carousel slides.
 ///
@@ -49,7 +23,7 @@ abstract final class HeroSlides {
       secondary: _quote,
     ),
     HeroSlide(
-      headline: 'Responsible Used Oil Re-refining',
+      headline: 'Giving Used Oil a Second Life',
       body:
           'Returning used oil to productive use through re-refining and '
           'responsible processing.',

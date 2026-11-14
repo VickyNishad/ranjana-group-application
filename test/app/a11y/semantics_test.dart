@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/app/router/app_routes.dart';
+import 'package:ranjana_group/core/widgets/site_image_view.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/brand_wordmark.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/site_header.dart';
 
@@ -65,8 +66,16 @@ void main() {
     await tester.pumpWidget(buildTestApp().app);
     await tester.pumpAndSettle();
 
+    // Active carousel slide background (slide 1).
     expect(
-      tester.getSemantics(find.byKey(const Key('hero-image'))),
+      tester.getSemantics(
+        find
+            .descendant(
+              of: find.byKey(const Key('hero-carousel')),
+              matching: find.byType(SiteImageView),
+            )
+            .first,
+      ),
       isSemantics(
         label:
             'Refinery distillation columns against a blue sky '
