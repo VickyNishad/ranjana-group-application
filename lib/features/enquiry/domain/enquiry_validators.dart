@@ -34,6 +34,24 @@ abstract final class EnquiryValidators {
     return null;
   }
 
+  /// International or national phone number for the quick-enquiry form:
+  /// optional leading +, digits with spaces/hyphens/brackets, 7–15 digits
+  /// (the E.164 maximum).
+  static String? contactNumber(String? value) {
+    final req = required(value, 'a contact number');
+    if (req != null) return req;
+    final v = value!.trim();
+    if (!RegExp(r'^\+?[\d\s\-()]+$').hasMatch(v)) {
+      return 'Use digits only, optionally starting with + and the country '
+          'code (e.g. +91 98765 43210).';
+    }
+    final digits = v.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 7 || digits.length > 15) {
+      return 'Please enter a valid phone number (7–15 digits).';
+    }
+    return null;
+  }
+
   static String? quantity(String? value) {
     final req = required(value, 'the required quantity');
     if (req != null) return req;

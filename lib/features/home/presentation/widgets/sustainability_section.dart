@@ -35,6 +35,9 @@ class SustainabilitySection extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl),
             ResponsiveGrid(
               columns: const ResponsiveValue(xs: 1, mobile: 2),
+              // Long labels ("Environmental Responsibility") must never break
+              // mid-word: drop to one column when items get narrow.
+              minItemWidth: 220,
               spacing: AppSpacing.md,
               runSpacing: AppSpacing.md,
               children: [

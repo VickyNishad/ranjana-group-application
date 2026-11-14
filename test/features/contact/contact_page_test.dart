@@ -8,6 +8,7 @@ import 'package:ranjana_group/core/errors/result.dart';
 import 'package:ranjana_group/features/contact/domain/contact_details.dart';
 import 'package:ranjana_group/features/contact/presentation/providers/contact_details_provider.dart';
 import 'package:ranjana_group/features/enquiry/domain/enquiry.dart';
+import 'package:ranjana_group/features/enquiry/domain/quick_enquiry.dart';
 import 'package:ranjana_group/features/enquiry/presentation/enquiry_controller.dart';
 import 'package:ranjana_group/features/enquiry/presentation/widgets/enquiry_result_view.dart';
 
@@ -17,6 +18,10 @@ import '../../helpers/responsive_harness.dart';
 class _FailingRepository implements EnquiryRepository {
   @override
   Future<Result<EnquirySubmission>> submit(Enquiry enquiry) async =>
+      const Err(NetworkFailure());
+
+  @override
+  Future<Result<EnquirySubmission>> submitQuickEnquiry(QuickEnquiry e) async =>
       const Err(NetworkFailure());
 }
 
@@ -28,6 +33,10 @@ class _RecordingRepository implements EnquiryRepository {
     last = enquiry;
     return const Ok(EnquirySubmission(delivered: false));
   }
+
+  @override
+  Future<Result<EnquirySubmission>> submitQuickEnquiry(QuickEnquiry e) async =>
+      const Ok(EnquirySubmission(delivered: false));
 }
 
 Finder _field(String label) => find.widgetWithText(TextFormField, label);

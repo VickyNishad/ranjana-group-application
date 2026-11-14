@@ -1,5 +1,6 @@
 import '../../../core/errors/result.dart';
 import '../domain/enquiry.dart';
+import '../domain/quick_enquiry.dart';
 
 /// DEMO MODE enquiry "submission".
 ///
@@ -13,4 +14,9 @@ class MockEnquiryRepository implements EnquiryRepository {
   @override
   Future<Result<EnquirySubmission>> submit(Enquiry enquiry) async =>
       const Ok(EnquirySubmission(delivered: false));
+
+  @override
+  Future<Result<EnquirySubmission>> submitQuickEnquiry(
+    QuickEnquiry enquiry,
+  ) async => const Ok(EnquirySubmission(delivered: false));
 }

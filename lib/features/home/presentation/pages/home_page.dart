@@ -6,6 +6,7 @@ import '../../../shell/presentation/widgets/site_page.dart';
 import '../widgets/capabilities_section.dart';
 import '../widgets/enquiry_cta_section.dart';
 import '../widgets/hero_carousel_section.dart';
+import '../widgets/home_enquiry_section.dart';
 import '../widgets/industries_section.dart';
 import '../widgets/infrastructure_section.dart';
 import '../widgets/intro_section.dart';
@@ -31,6 +32,7 @@ class HomePage extends StatelessWidget {
         QualitySection(),
         IndustriesSection(),
         SustainabilitySection(),
+        HomeEnquirySection(),
         EnquiryCtaSection(),
       ],
     );

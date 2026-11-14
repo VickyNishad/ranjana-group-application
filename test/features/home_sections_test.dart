@@ -173,6 +173,13 @@ void main() {
         reason: 'no logos without permission',
       );
       expect(find.text('Visit website'), findsNothing);
+      expect(
+        find.text(ClientCard.logoPendingLabel),
+        findsNWidgets(5),
+        reason: 'fixed-size logo frame awaiting permission',
+      );
+      expect(find.byKey(const Key('client-profile')), findsNWidgets(5));
+      expect(find.text('Bharat Petroleum Corporation Limited'), findsOneWidget);
     });
 
     testWidgets('production build: the section is not rendered at all', (

@@ -1,5 +1,6 @@
 import '../../../core/constants/countries.dart';
 import '../../../core/errors/result.dart';
+import 'quick_enquiry.dart';
 
 /// A B2B purchase / quotation enquiry (domestic or international).
 class Enquiry {
@@ -55,5 +56,9 @@ class EnquirySubmission {
 /// Enquiry submission contract; the mock implementation is replaced by a
 /// real backend integration later without UI changes.
 abstract interface class EnquiryRepository {
+  /// Detailed B2B quotation enquiry (Contact page).
   Future<Result<EnquirySubmission>> submit(Enquiry enquiry);
+
+  /// Short general enquiry (homepage form).
+  Future<Result<EnquirySubmission>> submitQuickEnquiry(QuickEnquiry enquiry);
 }
