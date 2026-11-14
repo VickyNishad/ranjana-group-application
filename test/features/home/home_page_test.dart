@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/widgets/cta_band.dart';
 import 'package:ranjana_group/core/widgets/reveal.dart';
+import 'package:ranjana_group/features/achievements/presentation/content/achievements_content.dart';
 import 'package:ranjana_group/features/home/presentation/content/hero_slides.dart';
 import 'package:ranjana_group/features/home/presentation/content/home_content.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
@@ -25,12 +26,6 @@ Future<({GoRouter router})> _pumpHome(WidgetTester tester, Size size) async {
 
 void main() {
   group('content rules', () {
-    test('no key figures are invented', () {
-      for (final s in HomeContent.stats) {
-        expect(s.value, isNull, reason: s.label);
-      }
-    });
-
     test('infrastructure details are not invented', () {
       for (final i in HomeContent.infraItems) {
         expect(i.detail, isNull, reason: i.label);
@@ -81,10 +76,14 @@ void main() {
       expect(find.text(kBusinessDataPlaceholder), findsWidgets);
     });
 
-    testWidgets('stat tiles show a dash, never a number', (tester) async {
+    testWidgets('achievements: only "3" is filled, the rest show a dash', (
+      tester,
+    ) async {
       await _pumpHome(tester, _desktop);
-      await scrollPageTo(tester, find.text(HomeContent.stats.first.label));
-      expect(find.text('—'), findsNWidgets(HomeContent.stats.length));
+      await scrollPageTo(tester, find.text(AchievementsContent.title));
+      await tester.pumpAndSettle();
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('—'), findsNWidgets(4));
     });
   });
 

@@ -21,6 +21,7 @@ class ResponsiveGrid extends StatelessWidget {
     this.spacing = AppSpacing.lg,
     this.runSpacing = AppSpacing.lg,
     this.minItemWidth = 140,
+    this.alignment = WrapAlignment.start,
   });
 
   final List<Widget> children;
@@ -28,6 +29,9 @@ class ResponsiveGrid extends StatelessWidget {
   final double spacing;
   final double runSpacing;
   final double minItemWidth;
+
+  /// Horizontal alignment of rows (e.g. centre a lone card in the last row).
+  final WrapAlignment alignment;
 
   /// Width of one item for [maxWidth] and [columnCount], accounting for gaps.
   @visibleForTesting
@@ -68,6 +72,7 @@ class ResponsiveGrid extends StatelessWidget {
         return Wrap(
           spacing: spacing,
           runSpacing: runSpacing,
+          alignment: alignment,
           children: [
             for (final child in children) SizedBox(width: width, child: child),
           ],

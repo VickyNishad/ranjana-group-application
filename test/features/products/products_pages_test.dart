@@ -148,7 +148,7 @@ void main() {
       t = buildTestApp(location: '/products');
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Request Quote').first);
+      await tester.tap(find.text('Request an Enquiry').first);
       await tester.pumpAndSettle();
       expect(currentUri(t.router).toString(), '/contact?product=base-oil');
     });
@@ -374,7 +374,7 @@ void main() {
   group('home featured products', () {
     testWidgets('show the three supplied categories', (tester) async {
       await _open(tester, '/', size: _desktop);
-      await scrollPageTo(tester, find.text('Featured products'));
+      await scrollPageTo(tester, find.text('Our products'));
       await scrollPageTo(tester, find.text('Grease'));
       final slugs = tester
           .widgetList<ProductCard>(find.byType(ProductCard))

@@ -15,7 +15,7 @@ show no third-party brand names or logos.
 |------|----------------|----------|
 | refinery-columns.jpg | https://unsplash.com/photos/76yzygeNLT0 | Hero, manufacturing overview |
 | storage-tanks.jpg | https://unsplash.com/photos/0cuSWPG8CL8 | Storage / infrastructure |
-| steel-tanks.jpg | https://unsplash.com/photos/APgC7k-cUus | Registered; not currently used |
+| steel-tanks.jpg | https://unsplash.com/photos/APgC7k-cUus | Homepage introduction |
 | used-drums.jpg | https://unsplash.com/photos/yKs_eEXZEzg | Used oil re-refining, hero carousel |
 | laboratory.jpg | https://unsplash.com/photos/UJHANmlaHwc | Quality / laboratory |
 | production-line.jpg | https://unsplash.com/photos/pWUyHVJgLhg | Production infrastructure |

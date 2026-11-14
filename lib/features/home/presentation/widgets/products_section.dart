@@ -13,21 +13,24 @@ import '../../../products/presentation/providers/product_providers.dart';
 import '../../../products/presentation/widgets/product_card.dart';
 import '../content/home_content.dart';
 
-/// Featured products from the catalogue (DEMO DATA until real products
-/// are supplied).
-class FeaturedProductsSection extends ConsumerWidget {
-  const FeaturedProductsSection({super.key});
+/// Homepage Products section: the supplied product categories as cards.
+/// Data comes from the catalogue (no product content in this widget).
+class ProductsSection extends ConsumerWidget {
+  const ProductsSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final featured = ref.watch(featuredProductsProvider);
-    final items = featured.value ?? const [];
-    final isDemo = items.any((p) => p.isDemo);
-    final isPending = items.any((p) => p.isContentPending);
+    final products = ref.watch(featuredProductsProvider);
+    final items = products.value ?? const [];
+    final notice = items.any((p) => p.isDemo)
+        ? const PlaceholderNotice.demo()
+        : (items.any((p) => p.isContentPending)
+              ? const PlaceholderNotice()
+              : null);
 
     return SiteSection(
       tone: SectionTone.grey,
-      semanticLabel: 'Featured products',
+      semanticLabel: 'Products',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -35,15 +38,16 @@ class FeaturedProductsSection extends ConsumerWidget {
             eyebrow: HomeContent.productsEyebrow,
             title: HomeContent.productsTitle,
             intro: HomeContent.productsIntro,
-            trailing: isDemo
-                ? const PlaceholderNotice.demo()
-                : (isPending ? const PlaceholderNotice() : null),
+            trailing: notice,
           ),
           const SizedBox(height: AppSpacing.xl),
-          switch (featured) {
+          switch (products) {
             AsyncData(:final value) when value.isNotEmpty => ResponsiveGrid(
-              columns: GridPresets.features,
+              key: const Key('home-products-grid'),
+              columns: const ResponsiveValue(mobile: 1, tablet: 2, laptop: 3),
               minItemWidth: 260,
+              // Centre a lone card on its own row (e.g. 3 cards on tablet).
+              alignment: WrapAlignment.center,
               children: [for (final p in value) ProductCard(product: p)],
             ),
             AsyncData() => const SizedBox.shrink(),
@@ -51,12 +55,14 @@ class FeaturedProductsSection extends ConsumerWidget {
               error: error,
               onRetry: () => ref.invalidate(productsProvider),
             ),
-            _ => const LoadingView(label: 'Loading featured products'),
+            _ => const LoadingView(label: 'Loading products'),
           },
           const SizedBox(height: AppSpacing.xl),
-          OutlinedButton(
-            onPressed: () => context.go(AppRoutes.products.path),
-            child: const Text('View All Products'),
+          Center(
+            child: OutlinedButton(
+              onPressed: () => context.go(AppRoutes.products.path),
+              child: const Text('View All Products'),
+            ),
           ),
         ],
       ),

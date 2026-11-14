@@ -9,120 +9,219 @@ import '../../../../core/constants/company_info.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/usecases/catalogue_rules.dart';
 import '../providers/product_providers.dart';
-import 'grade_chips.dart';
 import 'product_image.dart';
 
-/// Catalogue card: image, category, name, summary, grades, and two actions
-/// (View Details, Request Quote). Used on the listing, home and related.
-class ProductCard extends ConsumerWidget {
+/// Catalogue card used on the homepage, the Products page and in related
+/// products: image, category, name, short description, applications,
+/// "View Details" and "Request an Enquiry".
+///
+/// Consistent dimensions: description and applications use fixed line
+/// counts, so cards in a row match in height. Hover / keyboard focus lifts
+/// the card with a gold accent (instant when reduced motion is requested).
+class ProductCard extends ConsumerStatefulWidget {
   const ProductCard({super.key, required this.product});
 
   final Product product;
 
   /// Shown on real products whose details are not yet supplied.
   static const pendingTag = 'DETAILS PENDING';
+  static const enquiryLabel = 'Request an Enquiry';
+  static const applicationsPending = 'To be confirmed';
+
+  /// Text for the applications line.
+  static String applicationsText(Product p) =>
+      p.applications.isEmpty ? applicationsPending : p.applications.join(', ');
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends ConsumerState<ProductCard> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  bool get _raised => _hovered || _focused;
+
+  @override
+  Widget build(BuildContext context) {
+    final product = widget.product;
     final text = Theme.of(context).textTheme;
     final category = CatalogueRules.distinctCategoryLabel(
       product,
       ref.watch(categoryNameProvider(product.categorySlug)),
     );
     final detailsPath = AppRoutes.productPath(product.slug);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            onTap: () => context.go(detailsPath),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ProductImage(product: product),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xxs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (f) => setState(() => _focused = f),
+        child: AnimatedContainer(
+          key: const Key('product-card-surface'),
+          duration: duration,
+          curve: Curves.easeOut,
+          transform: Matrix4.translationValues(0, _raised ? -4 : 0, 0),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            border: Border(
+              top: BorderSide(
+                color: _raised ? AppColors.gold : AppColors.border,
+                width: _raised ? 3 : 1,
+              ),
+              left: const BorderSide(color: AppColors.border),
+              right: const BorderSide(color: AppColors.border),
+              bottom: const BorderSide(color: AppColors.border),
+            ),
+            boxShadow: _raised
+                ? const [
+                    BoxShadow(
+                      color: Color(0x1F10243A),
+                      blurRadius: 24,
+                      offset: Offset(0, 10),
+                    ),
+                  ]
+                : const [],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              InkWell(
+                onTap: () => context.go(detailsPath),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ProductImage(product: product),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            (category ?? 'Product category').toUpperCase(),
-                            style: text.labelSmall,
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xxs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                (category ?? 'Product category').toUpperCase(),
+                                style: text.labelSmall,
+                              ),
+                              if (product.isDemo) const _Tag(kDemoDataLabel),
+                              if (product.isContentPending)
+                                const _Tag(ProductCard.pendingTag),
+                            ],
                           ),
-                          if (product.isDemo) const _Tag(kDemoDataLabel),
-                          if (product.isContentPending)
-                            const _Tag(ProductCard.pendingTag),
+                          const SizedBox(height: AppSpacing.xs),
+                          _Lines(
+                            lines: 2,
+                            style: text.titleLarge,
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                product.name,
+                                style: text.titleLarge,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          _Lines(
+                            lines: 3,
+                            style: text.bodyMedium,
+                            child: Text(
+                              product.shortDescription,
+                              style: text.bodyMedium,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          _Lines(
+                            lines: 2,
+                            style: text.bodySmall,
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'Applications: ',
+                                    style: text.labelMedium?.copyWith(
+                                      color: AppColors.navy,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: ProductCard.applicationsText(product),
+                                    style: text.bodySmall,
+                                  ),
+                                ],
+                              ),
+                              key: const Key('product-card-applications'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Semantics(
-                        header: true,
-                        child: Text(product.name, style: text.titleLarge),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg - 4,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                ),
+                child: Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => context.go(detailsPath),
+                      iconAlignment: IconAlignment.end,
+                      icon: const Icon(Icons.arrow_forward, size: 18),
+                      label: Text(
+                        'View Details',
+                        semanticsLabel: 'View details of ${product.name}',
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(product.shortDescription, style: text.bodyMedium),
-                      if (product.grades.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        GradeChips(grades: product.grades, compact: true),
-                      ],
-                    ],
-                  ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.goldText,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      ),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => context.go(
+                        AppRoutes.contactPath(product: product.slug),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      child: Text(
+                        ProductCard.enquiryLabel,
+                        semanticsLabel:
+                            'Request an enquiry for ${product.name}',
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg - 4,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                TextButton.icon(
-                  onPressed: () => context.go(detailsPath),
-                  iconAlignment: IconAlignment.end,
-                  icon: const Icon(Icons.arrow_forward, size: 18),
-                  label: Text(
-                    'View Details',
-                    semanticsLabel: 'View details of ${product.name}',
-                  ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.goldText,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                  ),
-                ),
-                OutlinedButton(
-                  onPressed: () =>
-                      context.go(AppRoutes.contactPath(product: product.slug)),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                  ),
-                  child: Text(
-                    'Request Quote',
-                    semanticsLabel: 'Request a quote for ${product.name}',
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -146,6 +245,29 @@ class _Tag extends StatelessWidget {
           fontSize: 11,
         ),
       ),
+    );
+  }
+}
+
+/// Reserves [lines] lines of height for [child] (scaled with the user's
+/// text size), so cards with shorter text keep the same height as their
+/// neighbours.
+class _Lines extends StatelessWidget {
+  const _Lines({required this.lines, required this.style, required this.child});
+
+  final int lines;
+  final TextStyle? style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final fontSize = style?.fontSize ?? 14;
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(fontSize) *
+        (style?.height ?? 1.4);
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: lineHeight * lines),
+      child: Align(alignment: Alignment.topLeft, child: child),
     );
   }
 }

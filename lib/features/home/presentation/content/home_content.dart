@@ -18,20 +18,12 @@ abstract final class HomeContent {
       'and selling of refined oil products for business customers in India '
       'and international markets.';
 
-  /// Key figures. Values are null until verified figures are supplied.
-  static const stats = <({String label, String? value})>[
-    (label: 'Years of operation', value: null),
-    (label: 'Processing capacity', value: null),
-    (label: 'Product grades', value: null),
-    (label: 'Export markets', value: null),
-  ];
-
   // ---- Featured products ---------------------------------------------------
-  static const productsEyebrow = 'Product Catalogue';
-  static const productsTitle = 'Featured products';
+  static const productsEyebrow = 'Products';
+  static const productsTitle = 'Our products';
   static const productsIntro =
-      'Explore refined oil products with grades, technical specifications '
-      'and TDS/SDS documents.';
+      'Base oil, lubricants and grease. Grades, technical specifications '
+      'and TDS/SDS documents will be published for each product.';
 
   // ---- Manufacturing capabilities -----------------------------------------
   static const processEyebrow = 'Manufacturing Capabilities';
