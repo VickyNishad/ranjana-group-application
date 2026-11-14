@@ -53,13 +53,14 @@ void main() {
       expect(_seo(tester).meta.documentTitle, startsWith('Ranjana Group — '));
     });
 
-    testWidgets('product detail URL passes slug', (tester) async {
+    testWidgets('product detail URL resolves the slug', (tester) async {
       setViewport(tester, _desktop);
       await tester.pumpWidget(
-        buildTestApp(location: '/products/sample-grade').app,
+        buildTestApp(location: '/products/demo-product-b').app,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Product: sample-grade'), findsOneWidget);
+      expect(find.text('Demo Product B'), findsWidgets);
+      expect(_seo(tester).meta.documentTitle, 'Demo Product B | Ranjana Group');
     });
 
     testWidgets('news article URL passes slug', (tester) async {

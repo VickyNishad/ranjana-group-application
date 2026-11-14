@@ -45,13 +45,6 @@ void main() {
       }
     });
 
-    test('featured products are generic demo entries', () {
-      for (final p in HomeContent.demoFeatured) {
-        expect(p.name, startsWith('Demo '));
-        expect(p.slug, startsWith('demo-'));
-      }
-    });
-
     test('infrastructure details are not invented', () {
       for (final i in HomeContent.infraItems) {
         expect(i.detail, isNull, reason: i.label);
@@ -93,8 +86,8 @@ void main() {
       tester,
     ) async {
       await _pumpHome(tester, _desktop);
-      await _scrollTo(tester, find.text(kDemoDataLabel));
-      expect(find.text(kDemoDataLabel), findsOneWidget);
+      await _scrollTo(tester, find.text(HomeContent.productsTitle));
+      expect(find.text(kDemoDataLabel), findsWidgets);
       await _scrollTo(tester, find.text(HomeContent.industriesTitle));
       expect(find.text(kBusinessDataPlaceholder), findsWidgets);
     });
@@ -130,7 +123,7 @@ void main() {
       tester,
     ) async {
       final h = await _pumpHome(tester, _desktop);
-      final card = find.text(HomeContent.demoFeatured.first.name);
+      final card = find.text('Demo Product A');
       await _scrollTo(tester, card);
       await tester.tap(card);
       await tester.pumpAndSettle();

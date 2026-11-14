@@ -13,6 +13,7 @@ import '../../features/legal/presentation/pages/terms_page.dart';
 import '../../features/manufacturing/presentation/pages/manufacturing_page.dart';
 import '../../features/news/presentation/pages/news_article_page.dart';
 import '../../features/news/presentation/pages/news_page.dart';
+import '../../features/products/domain/entities/product_query.dart';
 import '../../features/products/presentation/pages/product_details_page.dart';
 import '../../features/products/presentation/pages/products_page.dart';
 import '../../features/quality/presentation/pages/quality_page.dart';
@@ -50,7 +51,12 @@ GoRouter createAppRouter({String initialLocation = '/'}) {
         routes: [
           _route(AppRoutes.home, (_) => const HomePage()),
           _route(AppRoutes.about, (_) => const AboutPage()),
-          _route(AppRoutes.products, (_) => const ProductsPage()),
+          _route(
+            AppRoutes.products,
+            (s) => ProductsPage(
+              query: ProductQuery.fromParameters(s.uri.queryParameters),
+            ),
+          ),
           _route(
             AppRoutes.productDetails,
             (s) => ProductDetailsPage(slug: s.pathParameters['slug']!),

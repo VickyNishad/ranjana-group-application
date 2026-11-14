@@ -39,33 +39,6 @@ abstract final class HomeContent {
       'Explore refined oil products with grades, technical specifications '
       'and TDS/SDS documents.';
 
-  /// DEMO DATA — replaced by the products repository (featured items) in
-  /// Phase 4. Names are intentionally generic; no real products implied.
-  static const demoFeatured =
-      <({String slug, String name, String category, String summary})>[
-        (
-          slug: 'demo-product-a',
-          name: 'Demo Product A',
-          category: 'Demo Category',
-          summary:
-              'Sample product card. Real product name and description pending.',
-        ),
-        (
-          slug: 'demo-product-b',
-          name: 'Demo Product B',
-          category: 'Demo Category',
-          summary:
-              'Sample product card. Real product name and description pending.',
-        ),
-        (
-          slug: 'demo-product-c',
-          name: 'Demo Product C',
-          category: 'Demo Category',
-          summary:
-              'Sample product card. Real product name and description pending.',
-        ),
-      ];
-
   // ---- Manufacturing capabilities -----------------------------------------
   static const processEyebrow = 'Manufacturing Capabilities';
   static const processTitle = 'From used oil to refined product';

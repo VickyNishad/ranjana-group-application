@@ -166,8 +166,24 @@ abstract final class AppRoutes {
     terms,
   ];
 
+  /// Catalogue listing with optional filters:
+  /// `/products?category=<slug>&q=<text>` (empty values omitted).
+  static String productsPath([Map<String, String> parameters = const {}]) =>
+      parameters.isEmpty
+      ? products.path
+      : Uri(path: products.path, queryParameters: parameters).toString();
+
   /// Builds `/products/<slug>`.
   static String productPath(String slug) => '/products/$slug';
+
+  /// Contact / enquiry page, optionally pre-selecting a product:
+  /// `/contact?product=<slug>`.
+  static String contactPath({String? product}) => product == null
+      ? contact.path
+      : Uri(
+          path: contact.path,
+          queryParameters: {'product': product},
+        ).toString();
 
   /// Builds `/news/<slug>`.
   static String newsArticlePath(String slug) => '/news/$slug';

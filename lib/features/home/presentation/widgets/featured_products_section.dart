@@ -1,123 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
-import '../../../../core/widgets/image_placeholder.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../products/presentation/providers/product_providers.dart';
+import '../../../products/presentation/widgets/product_card.dart';
 import '../content/home_content.dart';
 
-/// Featured products (DEMO DATA until the Phase 4 catalogue provides them).
-class FeaturedProductsSection extends StatelessWidget {
+/// Featured products from the catalogue (DEMO DATA until real products
+/// are supplied).
+class FeaturedProductsSection extends ConsumerWidget {
   const FeaturedProductsSection({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final featured = ref.watch(featuredProductsProvider);
+    final isDemo = featured.value?.any((p) => p.isDemo) ?? false;
+
     return SiteSection(
       tone: SectionTone.grey,
       semanticLabel: 'Featured products',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading(
+          SectionHeading(
             eyebrow: HomeContent.productsEyebrow,
             title: HomeContent.productsTitle,
             intro: HomeContent.productsIntro,
-            trailing: PlaceholderNotice.demo(),
+            trailing: isDemo ? const PlaceholderNotice.demo() : null,
           ),
           const SizedBox(height: AppSpacing.xl),
-          ResponsiveGrid(
-            columns: GridPresets.features,
-            children: [
-              for (final p in HomeContent.demoFeatured)
-                _ProductTeaserCard(
-                  name: p.name,
-                  category: p.category,
-                  summary: p.summary,
-                  path: AppRoutes.productPath(p.slug),
-                ),
-            ],
-          ),
+          switch (featured) {
+            AsyncData(:final value) when value.isNotEmpty => ResponsiveGrid(
+              columns: GridPresets.features,
+              minItemWidth: 260,
+              children: [for (final p in value) ProductCard(product: p)],
+            ),
+            AsyncData() => const SizedBox.shrink(),
+            AsyncError(:final error) => ErrorView(
+              error: error,
+              onRetry: () => ref.invalidate(productsProvider),
+            ),
+            _ => const LoadingView(label: 'Loading featured products'),
+          },
           const SizedBox(height: AppSpacing.xl),
           OutlinedButton(
             onPressed: () => context.go(AppRoutes.products.path),
             child: const Text('View All Products'),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ProductTeaserCard extends StatelessWidget {
-  const _ProductTeaserCard({
-    required this.name,
-    required this.category,
-    required this.summary,
-    required this.path,
-  });
-
-  final String name;
-  final String category;
-  final String summary;
-  final String path;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.go(path),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ImagePlaceholder(
-              semanticLabel: '$name product image',
-              icon: Icons.oil_barrel_outlined,
-              aspectRatio: 16 / 10,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(category.toUpperCase(), style: text.labelSmall),
-                  const SizedBox(height: AppSpacing.xs),
-                  Semantics(
-                    header: true,
-                    child: Text(name, style: text.titleLarge),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(summary, style: text.bodyMedium),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          'View Details',
-                          style: text.labelLarge?.copyWith(
-                            color: AppColors.goldText,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      const Icon(
-                        Icons.arrow_forward,
-                        size: 18,
-                        color: AppColors.goldText,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,15 +1,21 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/app/app.dart';
 import 'package:ranjana_group/app/router/app_router.dart';
+import 'package:ranjana_group/core/state/provider_retry.dart';
 
 /// The full app starting at [location], plus the router for assertions.
-({Widget app, GoRouter router}) buildTestApp({String location = '/'}) {
+({Widget app, GoRouter router}) buildTestApp({
+  String location = '/',
+  List<Override> overrides = const [],
+}) {
   final router = createAppRouter(initialLocation: location);
   return (
     app: ProviderScope(
-      overrides: [appRouterProvider.overrideWithValue(router)],
+      retry: noAutomaticRetry,
+      overrides: [appRouterProvider.overrideWithValue(router), ...overrides],
       child: const RanjanaApp(),
     ),
     router: router,
@@ -19,3 +25,7 @@ import 'package:ranjana_group/app/router/app_router.dart';
 /// Current URL path of [router].
 String currentPath(GoRouter router) =>
     router.routerDelegate.currentConfiguration.uri.path;
+
+/// Current full URL (path + query) of [router].
+Uri currentUri(GoRouter router) =>
+    router.routerDelegate.currentConfiguration.uri;
