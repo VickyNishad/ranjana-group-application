@@ -49,6 +49,9 @@ void setViewport(WidgetTester tester, Size size) {
 
 /// Pumps [app] at [size] with [textScale] and fails the test if any layout
 /// error (RenderFlex overflow, unbounded constraints, etc.) is reported.
+///
+/// Page content is lazily laid out, so the page is then scrolled step by
+/// step to the very end (footer included) and checked again at each step.
 Future<void> expectCleanLayout(
   WidgetTester tester,
   Widget app, {
@@ -59,15 +62,47 @@ Future<void> expectCleanLayout(
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+  final where =
+      '${size.width.toInt()}x${size.height.toInt()} (text scale $textScale)';
+
   await tester.pumpWidget(app);
   await tester.pumpAndSettle();
+  _expectNoError(tester, 'Layout error at $where');
 
-  final error = tester.takeException();
-  expect(
-    error,
-    isNull,
-    reason:
-        'Layout error at ${size.width.toInt()}x${size.height.toInt()} '
-        '(text scale $textScale): $error',
+  await scrollToEnd(
+    tester,
+    onStep: () {
+      _expectNoError(tester, 'Layout error while scrolling at $where');
+    },
   );
+}
+
+/// Scrolls the page's main [CustomScrollView] to the end one viewport at a
+/// time (so every lazily built section gets laid out).
+Future<void> scrollToEnd(WidgetTester tester, {VoidCallback? onStep}) async {
+  final scrollables = find.descendant(
+    of: find.byType(CustomScrollView),
+    matching: find.byType(Scrollable),
+  );
+  if (scrollables.evaluate().isEmpty) return;
+  final position = tester.state<ScrollableState>(scrollables.first).position;
+
+  for (var i = 0; i < 200; i++) {
+    if (position.pixels >= position.maxScrollExtent) break;
+    position.jumpTo(
+      (position.pixels + position.viewportDimension * 0.9).clamp(
+        0,
+        position.maxScrollExtent,
+      ),
+    );
+    await tester.pump();
+    onStep?.call();
+  }
+  await tester.pumpAndSettle();
+  onStep?.call();
+}
+
+void _expectNoError(WidgetTester tester, String reason) {
+  final error = tester.takeException();
+  expect(error, isNull, reason: '$reason: $error');
 }
