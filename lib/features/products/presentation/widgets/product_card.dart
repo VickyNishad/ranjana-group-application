@@ -101,6 +101,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                     // Subtle photo zoom while the card is hovered/focused.
                     HoverZoom(
                       active: _raised,
+                      imageOnly: true,
                       child: ProductImage(product: product),
                     ),
                     Padding(

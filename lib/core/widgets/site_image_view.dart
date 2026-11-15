@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../constants/site_images.dart';
+import 'hover_zoom.dart';
 import 'image_placeholder.dart';
 
 /// Displays a [SiteImage] at a fixed aspect ratio (or filling its parent)
@@ -83,17 +84,22 @@ class SiteImageView extends StatelessWidget {
                   final src = img.assetFor(
                     c.maxWidth * MediaQuery.devicePixelRatioOf(context),
                   );
-                  return isNetwork
-                      ? Image.network(
-                          src,
-                          fit: BoxFit.cover,
-                          errorBuilder: errorFallback,
-                        )
-                      : Image.asset(
-                          src,
-                          fit: BoxFit.cover,
-                          errorBuilder: errorFallback,
-                        );
+                  // Only the photo zooms (HoverZoom.imageOnly); the tag
+                  // below stays fixed.
+                  return HoverZoomScope.apply(
+                    context,
+                    isNetwork
+                        ? Image.network(
+                            src,
+                            fit: BoxFit.cover,
+                            errorBuilder: errorFallback,
+                          )
+                        : Image.asset(
+                            src,
+                            fit: BoxFit.cover,
+                            errorBuilder: errorFallback,
+                          ),
+                  );
                 },
               ),
             ),

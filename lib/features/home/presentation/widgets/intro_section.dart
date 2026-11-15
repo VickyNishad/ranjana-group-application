@@ -57,6 +57,7 @@ class _FramedImage extends StatelessWidget {
       child: ClipRRect(
         borderRadius: _radius,
         child: HoverZoom(
+          imageOnly: true,
           child: SiteImageView(
             semanticLabel: 'Ranjana Group facility',
             image: SiteImages.steelTanks,

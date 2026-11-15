@@ -12,6 +12,7 @@ import 'package:ranjana_group/core/responsive/responsive.dart';
 import 'package:ranjana_group/core/utils/color_contrast.dart';
 import 'package:ranjana_group/core/widgets/glass_surface.dart';
 import 'package:ranjana_group/core/widgets/hover_zoom.dart';
+import 'package:ranjana_group/core/widgets/site_image_view.dart';
 import 'package:ranjana_group/core/widgets/site_section.dart';
 
 const _testGradient = LinearGradient(
@@ -96,6 +97,40 @@ void main() {
         _host(const HoverZoom(active: true, child: SizedBox(width: 10))),
       );
       expect(scale(tester), AppMotion.hoverZoomScale);
+    });
+
+    testWidgets('imageOnly: the photo zooms, the SAMPLE tag stays fixed', (
+      tester,
+    ) async {
+      Future<void> pump(bool active) => tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 300,
+            child: HoverZoom(
+              active: active,
+              imageOnly: true,
+              child: const SiteImageView(
+                semanticLabel: 'x',
+                image: SiteImages.steelTanks,
+              ),
+            ),
+          ),
+        ),
+      );
+      await pump(false);
+      final tagBefore = tester.getRect(find.text(SiteImageView.sampleTag));
+      await pump(true);
+      await tester.pumpAndSettle();
+      final photoScale = tester
+          .widget<AnimatedScale>(
+            find.descendant(
+              of: find.byType(SiteImageView),
+              matching: find.byType(AnimatedScale),
+            ),
+          )
+          .scale;
+      expect(photoScale, AppMotion.hoverZoomScale);
+      expect(tester.getRect(find.text(SiteImageView.sampleTag)), tagBefore);
     });
 
     testWidgets('no zoom with reduced motion', (tester) async {
