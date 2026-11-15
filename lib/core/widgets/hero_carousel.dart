@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_effects.dart';
 import '../../app/theme/app_spacing.dart';
 import '../constants/site_images.dart';
 import '../responsive/responsive.dart';
@@ -56,27 +57,36 @@ class HeroCarousel extends StatefulWidget {
     this.interval = const Duration(seconds: 6),
     this.transition = const Duration(milliseconds: 700),
     this.semanticLabel = 'Highlights',
+    this.topInset = 0,
+    this.ambientMotion = false,
   });
+
+  /// Space reserved at the top for a header floating over the hero.
+  final double topInset;
+
+  /// Slow zoom on the active photo (never with reduced motion).
+  final bool ambientMotion;
 
   final List<HeroSlide> slides;
   final Duration interval;
   final Duration transition;
   final String semanticLabel;
 
-  /// Minimum heights per breakpoint (content may make it taller, e.g. at
-  /// large text sizes — never shorter, never clipped).
-  static const minHeights = ResponsiveValue<double>(
-    xs: 520,
-    mobile: 540,
-    tablet: 560,
-    laptop: 600,
-    desktop: 660,
-    xl: 720,
+  /// Share of the viewport height the hero fills: full screen on tablets
+  /// and desktops, nearly full on phones (a hint of the next section shows).
+  static const viewportFraction = ResponsiveValue<double>(
+    xs: 0.92,
+    mobile: 0.92,
+    tablet: 1,
   );
 
-  /// Never taller than this fraction of the viewport (short landscape
-  /// screens), unless the content itself needs more room.
-  static const maxViewportFraction = 0.85;
+  /// Upper bound for very tall viewports. Content may always make the hero
+  /// taller (large text, landscape phones) — it is never clipped.
+  static const double maxHeight = 1600;
+
+  /// Target height for a viewport of [screenHeight] at breakpoint [bp].
+  static double targetHeight(Breakpoint bp, double screenHeight) =>
+      (screenHeight * viewportFraction.resolve(bp)).clamp(0.0, maxHeight);
 
   @override
   State<HeroCarousel> createState() => HeroCarouselState();
@@ -166,15 +176,8 @@ class HeroCarouselState extends State<HeroCarousel> {
     if (_count == 0) return const SizedBox.shrink();
     final bp = context.breakpoint;
     final screenH = MediaQuery.sizeOf(context).height;
-    final minH = HeroCarousel.minHeights
-        .resolve(bp)
-        .clamp(
-          0.0,
-          (screenH * HeroCarousel.maxViewportFraction).clamp(
-            420.0,
-            double.infinity,
-          ),
-        );
+    final minH = HeroCarousel.targetHeight(bp, screenH);
+    final vPad = AppSpacing.sectionVertical.resolve(bp) * 0.6;
     final fade = _reduceMotion ? Duration.zero : widget.transition;
 
     return Semantics(
@@ -220,30 +223,43 @@ class HeroCarouselState extends State<HeroCarousel> {
                           // carousel's gesture/focus semantics.
                           child: Semantics(
                             container: true,
-                            child: _Background(slide: widget.slides[i]),
+                            child: _Background(
+                              slide: widget.slides[i],
+                              zoom:
+                                  i == _index &&
+                                  widget.ambientMotion &&
+                                  !_reduceMotion,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  // Content: all slides in normal flow → stable height.
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: AppSpacing.sectionVertical.resolve(bp),
-                      bottom: AppSpacing.sectionVertical.resolve(bp) + 72,
-                    ),
-                    child: ContentContainer(
-                      child: Stack(
-                        children: [
-                          for (var i = 0; i < _count; i++)
-                            _SlideContent(
-                              key: Key('hero-slide-$i'),
-                              slide: widget.slides[i],
-                              active: i == _index,
-                              position: i + 1,
-                              count: _count,
-                              duration: fade,
-                            ),
-                        ],
+                  // Content: all slides in normal flow → stable height;
+                  // vertically centred below the floating header.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: minH),
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: widget.topInset + vPad,
+                        bottom: vPad + 72,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ContentContainer(
+                          child: Stack(
+                            children: [
+                              for (var i = 0; i < _count; i++)
+                                _SlideContent(
+                                  key: Key('hero-slide-$i'),
+                                  slide: widget.slides[i],
+                                  active: i == _index,
+                                  position: i + 1,
+                                  count: _count,
+                                  duration: fade,
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -276,35 +292,51 @@ class HeroCarouselState extends State<HeroCarousel> {
 }
 
 class _Background extends StatelessWidget {
-  const _Background({required this.slide});
+  const _Background({required this.slide, required this.zoom});
+
+  static const _tagAt = Alignment(1, -0.78);
 
   final HeroSlide slide;
+
+  /// Slow "Ken Burns" zoom while this slide is shown.
+  final bool zoom;
 
   @override
   Widget build(BuildContext context) {
     final wide = context.breakpoint.isDesktop;
+    final image = SiteImageView.fill(
+      semanticLabel: slide.image.alt,
+      image: slide.image,
+      // Just below a floating header, clear of the controls.
+      sampleTagAlignment: _tagAt,
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        SiteImageView.fill(semanticLabel: slide.image.alt, image: slide.image),
+        ClipRect(
+          child: zoom
+              ? TweenAnimationBuilder<double>(
+                  key: const ValueKey('hero-zoom'),
+                  tween: Tween(begin: 1, end: 1.08),
+                  duration: AppEffects.heroZoom,
+                  curve: Curves.easeOut,
+                  // Zoom anchored at the SAMPLE IMAGE tag so it never drifts
+                  // off-screen.
+                  builder: (_, s, child) => Transform.scale(
+                    scale: s,
+                    alignment: _tagAt,
+                    child: child,
+                  ),
+                  child: image,
+                )
+              : image,
+        ),
         // Readability overlay: strong on the text side, lighter elsewhere.
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: wide ? Alignment.centerLeft : Alignment.topCenter,
-              end: wide ? Alignment.centerRight : Alignment.bottomCenter,
-              colors: wide
-                  ? [
-                      AppColors.primaryDark.withValues(alpha: 0.92),
-                      AppColors.primary.withValues(alpha: 0.75),
-                      AppColors.primary.withValues(alpha: 0.25),
-                    ]
-                  : [
-                      AppColors.primaryDark.withValues(alpha: 0.85),
-                      AppColors.primary.withValues(alpha: 0.80),
-                    ],
-              stops: wide ? const [0, 0.5, 1] : null,
-            ),
+            gradient: wide
+                ? AppEffects.heroOverlayWide
+                : AppEffects.heroOverlayNarrow,
           ),
         ),
       ],
@@ -471,10 +503,12 @@ class _Controls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (count < 2) return const SizedBox.shrink();
+    final compact = context.breakpoint == Breakpoint.xs;
     final iconStyle = IconButton.styleFrom(
       foregroundColor: AppColors.white,
-      backgroundColor: AppColors.primaryDark.withValues(alpha: 0.55),
-      side: const BorderSide(color: AppColors.primaryLight),
+      // Translucent glass (tint only: no blur cost over the moving image).
+      backgroundColor: AppEffects.glassNavySoft,
+      side: BorderSide(color: AppEffects.glassBorder),
     );
 
     return Row(
@@ -489,7 +523,9 @@ class _Controls extends StatelessWidget {
               key: Key('hero-dot-$i'),
               onTap: () => onSelect(i),
               child: SizedBox(
-                width: 36,
+                // Narrower on phones so the whole control group stays left
+                // of the floating button (still ≥ 24 px wide, WCAG 2.5.8).
+                width: context.breakpoint.isMobile ? 28 : 36,
                 height: 48,
                 child: Center(
                   child: AnimatedContainer(
@@ -504,7 +540,9 @@ class _Controls extends StatelessWidget {
               ),
             ),
           ),
-        const Spacer(),
+        // Grouped on the left: the bottom-right corner is reserved for the
+        // floating WhatsApp button, which must never cover these controls.
+        const SizedBox(width: AppSpacing.md),
         if (autoplayAvailable) ...[
           IconButton(
             key: const Key('hero-pause'),
@@ -515,21 +553,26 @@ class _Controls extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xs),
         ],
-        IconButton(
-          key: const Key('hero-prev'),
-          tooltip: 'Previous slide',
-          onPressed: onPrevious,
-          style: iconStyle,
-          icon: const Icon(Icons.chevron_left),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        IconButton(
-          key: const Key('hero-next'),
-          tooltip: 'Next slide',
-          onPressed: onNext,
-          style: iconStyle,
-          icon: const Icon(Icons.chevron_right),
-        ),
+        // Smallest phones: prev/next are dropped (the dots are labelled
+        // slide buttons and swipe works) so nothing sits under the floating
+        // button. Pause always stays (WCAG 2.2.2).
+        if (!compact) ...[
+          IconButton(
+            key: const Key('hero-prev'),
+            tooltip: 'Previous slide',
+            onPressed: onPrevious,
+            style: iconStyle,
+            icon: const Icon(Icons.chevron_left),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          IconButton(
+            key: const Key('hero-next'),
+            tooltip: 'Next slide',
+            onPressed: onNext,
+            style: iconStyle,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
       ],
     );
   }

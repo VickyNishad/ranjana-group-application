@@ -19,6 +19,9 @@ Future<GoRouter> _pump(
   Size size = const Size(1280, 900),
   bool reduceMotion = false,
   double textScale = 1,
+  double topInset = 0,
+  bool ambientMotion = false,
+  bool settle = true,
 }) async {
   setViewport(tester, size);
   final router = GoRouter(
@@ -27,8 +30,13 @@ Future<GoRouter> _pump(
         path: '/',
         builder: (_, _) => Scaffold(
           body: ListView(
-            children: const [
-              HeroCarousel(key: Key('carousel'), slides: HeroSlides.slides),
+            children: [
+              HeroCarousel(
+                key: const Key('carousel'),
+                slides: HeroSlides.slides,
+                topInset: topInset,
+                ambientMotion: ambientMotion,
+              ),
             ],
           ),
         ),
@@ -50,7 +58,12 @@ Future<GoRouter> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   return router;
 }
 
@@ -154,7 +167,7 @@ void main() {
     await tester.pump(_interval * 2);
     expect(_state(tester).index, 0);
 
-    await mouse.moveTo(const Offset(5, 899)); // outside the carousel
+    await mouse.moveTo(const Offset(-10, -10)); // leave the carousel
     await tester.pump();
     expect(_state(tester).isAutoplaying, isTrue);
   });
@@ -261,18 +274,91 @@ void main() {
     });
 
     for (final width in kTestWidths) {
-      testWidgets('meets the minimum height, no overflow at $width px', (
+      for (final height in [900.0, width * 0.56]) {
+        testWidgets('fills the screen as designed, no overflow: '
+            '${width.toInt()}x${height.toInt()}', (tester) async {
+          await _pump(tester, size: Size(width, height));
+          expect(tester.takeException(), isNull);
+          final h = tester.getSize(find.byKey(const Key('carousel'))).height;
+          final target = HeroCarousel.targetHeight(
+            Breakpoint.fromWidth(width),
+            height,
+          );
+          // Never shorter than the target; taller only if content needs it.
+          expect(h, greaterThanOrEqualTo(target - 0.5));
+        });
+      }
+    }
+
+    test('full screen on tablet/desktop, 92% on phones, capped', () {
+      expect(HeroCarousel.targetHeight(Breakpoint.laptop, 900), 900);
+      expect(HeroCarousel.targetHeight(Breakpoint.tablet, 1024), 1024);
+      expect(HeroCarousel.targetHeight(Breakpoint.mobile, 800), 800 * 0.92);
+      expect(
+        HeroCarousel.targetHeight(Breakpoint.xl, 3000),
+        HeroCarousel.maxHeight,
+      );
+    });
+
+    testWidgets('desktop: exactly the viewport height when content fits', (
+      tester,
+    ) async {
+      await _pump(tester, size: const Size(1440, 900));
+      expect(tester.getSize(find.byKey(const Key('carousel'))).height, 900);
+    });
+
+    testWidgets('landscape phone: grows to fit its content, never clips', (
+      tester,
+    ) async {
+      await _pump(tester, size: const Size(812, 375));
+      expect(tester.takeException(), isNull);
+      final carousel = tester.getRect(find.byKey(const Key('carousel')));
+      final cta = tester.getRect(
+        find
+            .descendant(
+              of: find.byKey(const Key('hero-slide-0')),
+              matching: find.byType(FilledButton),
+            )
+            .first,
+      );
+      expect(cta.bottom, lessThanOrEqualTo(carousel.bottom));
+    });
+
+    testWidgets('content is pushed below a floating header', (tester) async {
+      await _pump(tester, topInset: 80);
+      final headline = tester.getTopLeft(
+        find
+            .descendant(
+              of: find.byKey(const Key('hero-slide-0')),
+              matching: find.byType(RichText),
+            )
+            .first,
+      );
+      expect(headline.dy, greaterThan(80));
+    });
+
+    group('slow image zoom', () {
+      Finder zooms() => find.byKey(const ValueKey('hero-zoom'));
+
+      testWidgets('only on the active slide when ambient motion is on', (
         tester,
       ) async {
-        await _pump(tester, size: Size(width, 900));
-        expect(tester.takeException(), isNull);
-        final h = tester.getSize(find.byKey(const Key('carousel'))).height;
-        final min = HeroCarousel.minHeights.resolve(
-          Breakpoint.fromWidth(width),
-        );
-        expect(h, greaterThanOrEqualTo(min.clamp(0, 900 * 0.85)));
+        await _pump(tester, ambientMotion: true, settle: false);
+        expect(zooms(), findsOneWidget);
+        // Let it run partway; no exceptions, slide still 0.
+        await tester.pump(const Duration(seconds: 3));
+        expect(zooms(), findsOneWidget);
+        // Unmount so the running zoom and autoplay timer end cleanly.
+        await tester.pumpWidget(const SizedBox());
       });
-    }
+
+      testWidgets('off by default and with reduced motion', (tester) async {
+        await _pump(tester);
+        expect(zooms(), findsNothing);
+        await _pump(tester, ambientMotion: true, reduceMotion: true);
+        expect(zooms(), findsNothing);
+      });
+    });
 
     testWidgets('320 px at 2x text grows instead of clipping', (tester) async {
       await _pump(tester, size: const Size(320, 700), textScale: 2);

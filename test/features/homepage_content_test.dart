@@ -77,6 +77,8 @@ void main() {
         expect(SiteImages.all, contains(s.image));
         expect(s.image.wideAsset, isNotNull, reason: s.image.asset);
         expect(File(s.image.wideAsset!).existsSync(), isTrue);
+        expect(s.image.ultraWideAsset, isNotNull, reason: s.image.asset);
+        expect(File(s.image.ultraWideAsset!).existsSync(), isTrue);
       }
     });
 
@@ -92,10 +94,12 @@ void main() {
   });
 
   group('SiteImage variants', () {
-    test('wide variant is used only above the threshold', () {
+    test('wide / ultra-wide variants are used only above their thresholds', () {
       const img = SiteImages.refinery;
       expect(img.assetFor(1280), img.asset);
       expect(img.assetFor(1281), img.wideAsset);
+      expect(img.assetFor(1920), img.wideAsset);
+      expect(img.assetFor(1921), img.ultraWideAsset);
       expect(SiteImages.laboratory.assetFor(4000), SiteImages.laboratory.asset);
     });
   });

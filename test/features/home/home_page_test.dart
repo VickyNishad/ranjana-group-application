@@ -219,6 +219,35 @@ void main() {
     });
   });
 
+  group('hero vs floating WhatsApp button', () {
+    for (final size in [
+      const Size(1440, 900),
+      const Size(768, 1024),
+      const Size(375, 812),
+      const Size(320, 640),
+    ]) {
+      testWidgets(
+        'controls stay clear of the button at ${size.width.toInt()}px',
+        (tester) async {
+          await _pumpHome(tester, size);
+          final button = tester.getRect(
+            find.byKey(const Key('whatsapp-button')),
+          );
+          for (final k in ['hero-next', 'hero-prev', 'hero-pause']) {
+            final f = find.byKey(Key(k));
+            if (f.evaluate().isEmpty) continue; // hidden on smallest phones
+            final r = tester.getRect(f);
+            expect(
+              r.overlaps(button),
+              isFalse,
+              reason: '$k $r vs button $button',
+            );
+          }
+        },
+      );
+    }
+  });
+
   group('Reveal', () {
     Widget host({required bool reduceMotion}) => MediaQuery(
       data: MediaQueryData(disableAnimations: reduceMotion),

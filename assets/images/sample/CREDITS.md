@@ -27,8 +27,11 @@ show no third-party brand names or logos.
 | refinery-columns-wide.jpg | https://unsplash.com/photos/76yzygeNLT0 | Hero carousel (1920 px variant) |
 | used-drums-wide.jpg | https://unsplash.com/photos/yKs_eEXZEzg | Hero carousel (1920 px variant) |
 | plant-interior-wide.jpg | https://unsplash.com/photos/SLIFI67jv5k | Hero carousel (1920 px variant) |
+| refinery-columns-xwide.jpg | https://unsplash.com/photos/76yzygeNLT0 | Hero carousel (2560 px variant) |
+| used-drums-xwide.jpg | https://unsplash.com/photos/yKs_eEXZEzg | Hero carousel (2560 px variant) |
+| plant-interior-xwide.jpg | https://unsplash.com/photos/SLIFI67jv5k | Hero carousel (2560 px variant) |
 
-Downloaded 2026-11-14 at 1280 px width (1920 px for "-wide" carousel
+Downloaded 2026-11-14 at 1280 px width (1920 px for "-wide" and, on 2026-11-15, 2560 px for "-xwide" carousel
 variants), JPEG quality 65. Rejected during review for showing third-party
 brands: photos with MANNOL, GATX, Mobil/Toyota markings and a manufacturer
 emblem.

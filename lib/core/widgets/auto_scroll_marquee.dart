@@ -8,10 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
-
-/// Whether marquees move on their own. Overridden to `false` by the test
-/// harness so `pumpAndSettle` can settle; marquee tests turn it back on.
-final marqueeAutoplayProvider = Provider<bool>((ref) => true);
+import '../state/motion_providers.dart';
 
 /// News-ticker style strip: [items] move continuously right-to-left in a
 /// seamless infinite loop.
@@ -79,7 +76,7 @@ class AutoScrollMarqueeState extends ConsumerState<AutoScrollMarquee>
   double get offset => _controller.hasClients ? _controller.offset : 0;
 
   bool _animated(BuildContext context) =>
-      ref.watch(marqueeAutoplayProvider) &&
+      ref.watch(ambientMotionProvider) &&
       !MediaQuery.disableAnimationsOf(context) &&
       widget.items.length > 1;
 

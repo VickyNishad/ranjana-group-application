@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ranjana_group/core/state/motion_providers.dart';
 import 'package:ranjana_group/core/state/site_links_providers.dart';
 import 'package:ranjana_group/core/widgets/auto_scroll_marquee.dart';
 import 'package:ranjana_group/features/clients/domain/client.dart';
@@ -292,7 +293,7 @@ void main() {
       setViewport(tester, Size(width, 600));
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [marqueeAutoplayProvider.overrideWithValue(autoplay)],
+          overrides: [ambientMotionProvider.overrideWithValue(autoplay)],
           child: MaterialApp(
             home: MediaQuery(
               data: MediaQueryData(

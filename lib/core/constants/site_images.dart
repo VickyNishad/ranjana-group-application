@@ -5,6 +5,7 @@ class SiteImage {
     required this.alt,
     this.isSample = true,
     this.wideAsset,
+    this.ultraWideAsset,
   });
 
   /// Asset path (bundled) or absolute URL.
@@ -15,12 +16,25 @@ class SiteImage {
   /// hero on large screens). Same photo, same licence.
   final String? wideAsset;
 
+  /// Optional 2560 px variant for very large screens (rendered wider than
+  /// [ultraWideThreshold] physical pixels). Same photo, same licence.
+  final String? ultraWideAsset;
+
   /// Physical pixel width above which [wideAsset] is preferred.
   static const double wideThreshold = 1280;
 
+  /// Physical pixel width above which [ultraWideAsset] is preferred.
+  static const double ultraWideThreshold = 1920;
+
   /// Asset to load for a given rendered width (logical px × device ratio).
-  String assetFor(double physicalWidth) =>
-      (wideAsset != null && physicalWidth > wideThreshold) ? wideAsset! : asset;
+  String assetFor(double physicalWidth) {
+    if (ultraWideAsset != null && physicalWidth > ultraWideThreshold) {
+      return ultraWideAsset!;
+    }
+    return (wideAsset != null && physicalWidth > wideThreshold)
+        ? wideAsset!
+        : asset;
+  }
 
   /// Alt text describing what the photo ACTUALLY shows (for stock photos,
   /// never describe them as Ranjana Group facilities).
@@ -30,8 +44,8 @@ class SiteImage {
   /// they are never mistaken for Ranjana Group facilities or products.
   final bool isSample;
 
-  /// All files backing this image (standard + wide variant).
-  List<String> get files => [asset, ?wideAsset];
+  /// All files backing this image (standard + wide variants).
+  List<String> get files => [asset, ?wideAsset, ?ultraWideAsset];
 }
 
 /// Single registry of site photography.
@@ -46,6 +60,7 @@ abstract final class SiteImages {
   static const refinery = SiteImage(
     '$_dir/refinery-columns.jpg',
     wideAsset: '$_dir/refinery-columns-wide.jpg',
+    ultraWideAsset: '$_dir/refinery-columns-xwide.jpg',
     alt: 'Refinery distillation columns against a blue sky',
   );
   static const storageTanks = SiteImage(
@@ -59,6 +74,7 @@ abstract final class SiteImages {
   static const usedOilDrums = SiteImage(
     '$_dir/used-drums.jpg',
     wideAsset: '$_dir/used-drums-wide.jpg',
+    ultraWideAsset: '$_dir/used-drums-xwide.jpg',
     alt: 'Stacked used oil drums',
   );
   static const laboratory = SiteImage(
@@ -72,6 +88,7 @@ abstract final class SiteImages {
   static const plantInterior = SiteImage(
     '$_dir/plant-interior.jpg',
     wideAsset: '$_dir/plant-interior-wide.jpg',
+    ultraWideAsset: '$_dir/plant-interior-xwide.jpg',
     alt: 'Interior of a large industrial plant with overhead cranes',
   );
   static const sustainability = SiteImage(
