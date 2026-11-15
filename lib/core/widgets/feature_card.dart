@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_effects.dart';
 import '../../app/theme/app_spacing.dart';
 import 'site_section.dart';
 
@@ -37,20 +38,23 @@ class FeatureCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: dark
-            ? AppColors.primaryLight.withValues(alpha: 0.35)
+            ? null
             : (tone == SectionTone.grey
                   ? AppColors.white
                   : AppColors.surfaceMuted),
+        // Dark bands: translucent glass card; light: soft shadow.
+        gradient: dark ? AppEffects.darkCardSurface : null,
+        boxShadow: dark ? null : AppEffects.cardShadow,
         border: Border(
           top: const BorderSide(color: AppColors.accent, width: 2),
           left: BorderSide(
-            color: dark ? AppColors.primaryLight : AppColors.border,
+            color: dark ? AppEffects.glassBorder : AppColors.border,
           ),
           right: BorderSide(
-            color: dark ? AppColors.primaryLight : AppColors.border,
+            color: dark ? AppEffects.glassBorder : AppColors.border,
           ),
           bottom: BorderSide(
-            color: dark ? AppColors.primaryLight : AppColors.border,
+            color: dark ? AppEffects.glassBorder : AppColors.border,
           ),
         ),
       ),

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/site_images.dart';
 import '../../../../core/widgets/arrow_link.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -19,7 +21,8 @@ class HomeEnquirySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return SiteSection(
       key: const Key('home-enquiry-section'),
-      tone: SectionTone.grey,
+      // Dark photo band; the form itself sits on a solid white card.
+      backgroundImage: SiteImages.productionLine,
       semanticLabel: 'Enquiry form',
       child: SplitLayout(
         startFlex: 5,
@@ -45,13 +48,20 @@ class HomeEnquirySection extends StatelessWidget {
             const ContactChannelList(compact: true),
           ],
         ),
-        end: Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            border: Border.all(color: AppColors.border),
+        end: SectionToneScope(
+          // Light card inside the dark band: content uses light-tone colours.
+          tone: SectionTone.white,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.all(
+                Radius.circular(AppSpacing.radiusMd),
+              ),
+              boxShadow: AppEffects.cardShadowRaised,
+            ),
+            child: const QuickEnquiryForm(),
           ),
-          child: const QuickEnquiryForm(),
         ),
       ),
     );

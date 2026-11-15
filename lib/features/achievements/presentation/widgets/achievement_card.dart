@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -57,19 +58,20 @@ class AchievementCard extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 168),
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: tone.isDark
-              ? AppColors.primaryLight.withValues(alpha: 0.35)
-              : AppColors.white,
+          color: tone.isDark ? null : AppColors.white,
+          // Dark bands: translucent glass card; light: soft shadow.
+          gradient: tone.isDark ? AppEffects.darkCardSurface : null,
+          boxShadow: tone.isDark ? null : AppEffects.cardShadow,
           border: Border(
             top: const BorderSide(color: AppColors.accent, width: 2),
             left: BorderSide(
-              color: tone.isDark ? AppColors.primaryLight : AppColors.border,
+              color: tone.isDark ? AppEffects.glassBorder : AppColors.border,
             ),
             right: BorderSide(
-              color: tone.isDark ? AppColors.primaryLight : AppColors.border,
+              color: tone.isDark ? AppEffects.glassBorder : AppColors.border,
             ),
             bottom: BorderSide(
-              color: tone.isDark ? AppColors.primaryLight : AppColors.border,
+              color: tone.isDark ? AppEffects.glassBorder : AppColors.border,
             ),
           ),
         ),

@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
+import '../../../../core/widgets/hover_zoom.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/usecases/catalogue_rules.dart';
 import '../providers/product_providers.dart';
@@ -66,7 +68,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
           key: const Key('product-card-surface'),
           duration: duration,
           curve: Curves.easeOut,
-          transform: Matrix4.translationValues(0, _raised ? -4 : 0, 0),
+          transform: Matrix4.translationValues(0, _raised ? -6 : 0, 0),
           decoration: BoxDecoration(
             color: AppColors.white,
             border: Border(
@@ -79,14 +81,8 @@ class _ProductCardState extends ConsumerState<ProductCard> {
               bottom: const BorderSide(color: AppColors.border),
             ),
             boxShadow: _raised
-                ? const [
-                    BoxShadow(
-                      color: AppColors.shadowStrong,
-                      blurRadius: 24,
-                      offset: Offset(0, 10),
-                    ),
-                  ]
-                : const [],
+                ? AppEffects.cardShadowRaised
+                : AppEffects.cardShadow,
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -97,7 +93,11 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ProductImage(product: product),
+                    // Subtle photo zoom while the card is hovered/focused.
+                    HoverZoom(
+                      active: _raised,
+                      child: ProductImage(product: product),
+                    ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.lg,

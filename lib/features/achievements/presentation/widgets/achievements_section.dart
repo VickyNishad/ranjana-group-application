@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
@@ -18,7 +19,8 @@ class AchievementsSection extends StatelessWidget {
       (a) => a.isPlaceholder,
     );
     return SiteSection(
-      tone: SectionTone.navy,
+      // Cinematic dark photo band (sample image, tagged).
+      backgroundImage: SiteImages.refinery,
       semanticLabel: 'Our strength',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

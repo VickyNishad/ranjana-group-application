@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/site_images.dart';
 import '../../../../core/widgets/arrow_link.dart';
+import '../../../../core/widgets/hover_zoom.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -33,11 +35,46 @@ class IntroSection extends StatelessWidget {
             ArrowLink(label: 'About Ranjana Group', path: AppRoutes.about.path),
           ],
         ),
-        end: const SiteImageView(
-          semanticLabel: 'Ranjana Group facility',
-          image: SiteImages.steelTanks,
-          icon: Icons.apartment_outlined,
-        ),
+        end: const _FramedImage(),
+      ),
+    );
+  }
+}
+
+/// Editorial photo: offset orange frame behind, soft shadow, subtle zoom on
+/// hover. The frame stays inside the layout (no overflow).
+class _FramedImage extends StatelessWidget {
+  const _FramedImage();
+
+  static const double _offset = 16;
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(right: _offset, bottom: _offset),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: _offset,
+            top: _offset,
+            right: -_offset,
+            bottom: -_offset,
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: AppEffects.accentBar),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(boxShadow: AppEffects.cardShadowRaised),
+            child: HoverZoom(
+              child: SiteImageView(
+                semanticLabel: 'Ranjana Group facility',
+                image: SiteImages.steelTanks,
+                icon: Icons.apartment_outlined,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

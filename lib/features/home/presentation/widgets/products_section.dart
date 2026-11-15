@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
@@ -30,6 +31,7 @@ class ProductsSection extends ConsumerWidget {
 
     return SiteSection(
       tone: SectionTone.grey,
+      gradient: AppEffects.lightSurface,
       semanticLabel: 'Products',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

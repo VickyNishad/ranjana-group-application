@@ -80,7 +80,7 @@ void main() {
       expect(last.center.dx, closeTo(grid.center.dx, 1));
     });
 
-    testWidgets('hover lifts the card with a gold accent', (tester) async {
+    testWidgets('hover lifts the card with an orange accent', (tester) async {
       setViewport(tester, const Size(1280, 900));
       await tester.pumpWidget(buildTestApp().app);
       await tester.pumpAndSettle();
@@ -103,7 +103,7 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(tester.getCenter(_homeCards.first));
       await tester.pumpAndSettle();
-      expect(transformOf()!.getTranslation().y, -4);
+      expect(transformOf()!.getTranslation().y, -6);
     });
 
     testWidgets('View Details and Request an Enquiry navigate', (tester) async {
