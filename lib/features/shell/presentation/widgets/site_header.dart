@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
+import '../../../../core/widgets/glass_surface.dart';
 import '../../../../core/widgets/social_media_links.dart';
 import '../nav_items.dart';
 import 'brand_wordmark.dart';
@@ -24,11 +26,16 @@ class SiteHeader extends StatelessWidget {
     required this.location,
     required this.condensed,
     required this.onOpenMenu,
+    this.transparent = false,
   });
 
   final String location;
   final bool condensed;
   final VoidCallback onOpenMenu;
+
+  /// Over a cinematic image at the top of the page: no background, only a
+  /// soft dark fade for legibility. Otherwise: frosted navy glass.
+  final bool transparent;
 
   @override
   Widget build(BuildContext context) {
@@ -37,57 +44,63 @@ class SiteHeader extends StatelessWidget {
     final baseHeight = AppSpacing.headerHeight.resolve(bp);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
+    final bar = AnimatedContainer(
+      key: const Key('site-header-bar'),
+      duration: reduceMotion ? Duration.zero : AppEffects.hover,
+      curve: Curves.easeOut,
+      // Vertically centre the bar's content within the header height.
+      alignment: Alignment.center,
+      // Min (not fixed) height: grows with text scale so nothing clips.
+      constraints: BoxConstraints(
+        minHeight: condensed ? baseHeight - 12 : baseHeight,
+      ),
+      decoration: BoxDecoration(
+        gradient: transparent ? AppEffects.headerScrim : null,
+        boxShadow: condensed
+            ? const [
+                BoxShadow(
+                  color: AppColors.shadowStrong,
+                  blurRadius: 18,
+                  offset: Offset(0, 4),
+                ),
+              ]
+            : const [],
+      ),
+      child: _content(bp, full),
+    );
+
     return Semantics(
       container: true,
       header: true,
-      child: AnimatedContainer(
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        // Vertically centre the bar's content within the header height.
-        alignment: Alignment.center,
-        // Min (not fixed) height: grows with text scale so nothing clips.
-        constraints: BoxConstraints(
-          minHeight: condensed ? baseHeight - 12 : baseHeight,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          // Hairline separates the header from navy hero sections.
-          border: const Border(
-            bottom: BorderSide(color: AppColors.primaryLight),
-          ),
-          boxShadow: condensed
-              ? const [
-                  BoxShadow(
-                    color: AppColors.shadowStrong,
-                    blurRadius: 12,
-                    offset: Offset(0, 2),
-                  ),
-                ]
-              : const [],
-        ),
-        child: ContentContainer(
-          child: Row(
-            children: [
-              BrandWordmark(compact: condensed),
-              const Spacer(),
-              if (full)
-                _DesktopNav(location: location)
-              else ...[
-                if (bp.isTablet) ...[
-                  const _QuoteButton(),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-                IconButton(
-                  onPressed: onOpenMenu,
-                  tooltip: 'Open menu',
-                  icon: const Icon(Icons.menu, color: AppColors.white),
-                ),
-              ],
+      child: transparent
+          ? bar
+          : GlassSurface(
+              border: Border(bottom: BorderSide(color: AppEffects.glassBorder)),
+              child: bar,
+            ),
+    );
+  }
+
+  Widget _content(Breakpoint bp, bool full) {
+    return ContentContainer(
+      child: Row(
+        children: [
+          BrandWordmark(compact: condensed),
+          const Spacer(),
+          if (full)
+            _DesktopNav(location: location)
+          else ...[
+            if (bp.isTablet) ...[
+              const _QuoteButton(),
+              const SizedBox(width: AppSpacing.xs),
             ],
-          ),
-        ),
+            IconButton(
+              onPressed: onOpenMenu,
+              tooltip: 'Open menu',
+              icon: const Icon(Icons.menu, color: AppColors.white),
+            ),
+          ],
+        ],
       ),
     );
   }

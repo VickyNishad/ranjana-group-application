@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/responsive/responsive.dart';
@@ -25,8 +26,12 @@ class SiteFooter extends StatelessWidget {
     return Semantics(
       container: true,
       label: 'Footer',
-      child: ColoredBox(
-        color: AppColors.primaryDark,
+      child: DecoratedBox(
+        // Deep navy gradient with an orange→amber line on top.
+        decoration: const BoxDecoration(
+          gradient: AppEffects.navySurface,
+          border: Border(top: BorderSide(color: AppColors.accent, width: 3)),
+        ),
         child: Padding(
           padding: EdgeInsets.only(
             top: AppSpacing.sectionVertical.resolve(bp) * 0.75,

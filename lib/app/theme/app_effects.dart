@@ -14,7 +14,7 @@ abstract final class AppEffects {
   static const double glassBlur = 14;
 
   /// Navy glass tint (header after scroll, drawer, hero controls).
-  static final glassNavy = AppColors.primary.withValues(alpha: 0.78);
+  static final glassNavy = AppColors.primary.withValues(alpha: 0.90);
 
   /// Lighter navy glass for small panels over imagery.
   static final glassNavySoft = AppColors.primary.withValues(alpha: 0.45);

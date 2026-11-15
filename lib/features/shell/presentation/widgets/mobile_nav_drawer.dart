@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/glass_surface.dart';
 import '../../../../core/widgets/social_media_links.dart';
 import '../nav_items.dart';
 import 'brand_wordmark.dart';
@@ -25,71 +27,77 @@ class MobileNavDrawer extends StatelessWidget {
 
     return Drawer(
       width: width < 400 ? width * 0.88 : 360,
-      backgroundColor: AppColors.primary,
+      // Frosted navy glass over the page.
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       shape: const RoundedRectangleBorder(),
       semanticLabel: 'Site navigation',
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.sm,
-            AppSpacing.lg,
+      child: GlassSurface(
+        tint: AppColors.primary.withValues(alpha: 0.90),
+        border: Border(left: BorderSide(color: AppEffects.glassBorder)),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.sm,
+              AppSpacing.lg,
+            ),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: BrandWordmark(
+                        onNavigate: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    tooltip: 'Close menu',
+                    icon: const Icon(Icons.close, color: AppColors.white),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              for (final link in SiteNavigation.drawer)
+                _DrawerLink(
+                  label: link.label,
+                  active: link.isActive(location),
+                  onTap: () => goTo(link.path),
+                ),
+              const SizedBox(height: AppSpacing.xl),
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: FilledButton(
+                  onPressed: () => goTo(SiteNavigation.quoteRoute.path),
+                  child: const Text('Get a Quote'),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Wrap(
+                spacing: AppSpacing.md,
+                children: [
+                  for (final link in SiteNavigation.legal)
+                    TextButton(
+                      onPressed: () => goTo(link.path),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.onPrimaryMuted,
+                        padding: EdgeInsets.zero,
+                        textStyle: text.bodySmall,
+                      ),
+                      child: Text(link.label),
+                    ),
+                ],
+              ),
+              const SocialMediaLinks(
+                title: 'Follow us',
+                padding: EdgeInsets.only(top: AppSpacing.lg),
+              ),
+            ],
           ),
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: BrandWordmark(
-                      onNavigate: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  tooltip: 'Close menu',
-                  icon: const Icon(Icons.close, color: AppColors.white),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            for (final link in SiteNavigation.drawer)
-              _DrawerLink(
-                label: link.label,
-                active: link.isActive(location),
-                onTap: () => goTo(link.path),
-              ),
-            const SizedBox(height: AppSpacing.xl),
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: FilledButton(
-                onPressed: () => goTo(SiteNavigation.quoteRoute.path),
-                child: const Text('Get a Quote'),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Wrap(
-              spacing: AppSpacing.md,
-              children: [
-                for (final link in SiteNavigation.legal)
-                  TextButton(
-                    onPressed: () => goTo(link.path),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.onPrimaryMuted,
-                      padding: EdgeInsets.zero,
-                      textStyle: text.bodySmall,
-                    ),
-                    child: Text(link.label),
-                  ),
-              ],
-            ),
-            const SocialMediaLinks(
-              title: 'Follow us',
-              padding: EdgeInsets.only(top: AppSpacing.lg),
-            ),
-          ],
         ),
       ),
     );
@@ -111,7 +119,7 @@ class _DrawerLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.titleMedium?.copyWith(
       color: active ? AppColors.accent : AppColors.white,
-      fontSize: 17,
+      fontSize: 18,
     );
     return Semantics(
       selected: active,

@@ -1,10 +1,43 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'floating_actions_layer.dart';
 import 'mobile_nav_drawer.dart';
 import 'site_header.dart';
 
-/// Persistent layout around every route: header + page + drawer.
+/// Routes whose first section is a dark, full-bleed cinematic image (hero or
+/// banner). On these the header floats transparently over the image at the
+/// top of the page; everywhere else (and after scrolling) it is navy glass
+/// and the page starts below it.
+bool hasCinematicTop(String location) => location == '/';
+
+/// Shares the floating header's layout with the page below it.
+class HeaderScope extends InheritedWidget {
+  const HeaderScope({
+    super.key,
+    required this.height,
+    required this.extendBehindHeader,
+    required super.child,
+  });
+
+  /// Measured height of the (expanded) header.
+  final ValueListenable<double> height;
+
+  /// The page's first section runs underneath the header.
+  final bool extendBehindHeader;
+
+  static HeaderScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HeaderScope>();
+
+  @override
+  bool updateShouldNotify(HeaderScope old) =>
+      old.extendBehindHeader != extendBehindHeader || old.height != height;
+}
+
+/// Persistent layout around every route: floating header over the page,
+/// plus the navigation drawer.
 class SiteShell extends StatefulWidget {
   const SiteShell({super.key, required this.location, required this.child});
 
@@ -20,7 +53,71 @@ class _SiteShellState extends State<SiteShell> {
   static const _condenseAfter = 24.0;
 
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _headerHeight = ValueNotifier<double>(0);
   bool _condensed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_revealFocusBelowHeader);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_revealFocusBelowHeader);
+    _headerHeight.dispose();
+    super.dispose();
+  }
+
+  /// Equivalent of CSS `scroll-padding-top`: when keyboard focus moves to
+  /// something hidden underneath the floating header, scroll the page just
+  /// enough to reveal it.
+  void _revealFocusBelowHeader() {
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    if (focusContext == null) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !focusContext.mounted) return;
+      final box = focusContext.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) return;
+      // Header controls themselves need no adjustment.
+      final headerBox = _headerKey.currentContext?.findRenderObject();
+      if (headerBox is RenderBox &&
+          headerBox.attached &&
+          _isDescendant(box, headerBox)) {
+        return;
+      }
+      final scrollable = Scrollable.maybeOf(focusContext, axis: Axis.vertical);
+      if (scrollable == null) return;
+      final top = box.localToGlobal(Offset.zero).dy;
+      final clearance = _headerHeight.value + 16;
+      if (top >= clearance) return;
+      final position = scrollable.position;
+      final target = (position.pixels - (clearance - top)).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if (MediaQuery.disableAnimationsOf(context)) {
+        position.jumpTo(target);
+      } else {
+        position.animateTo(
+          target,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  static bool _isDescendant(RenderObject node, RenderObject ancestor) {
+    RenderObject? n = node;
+    while (n != null) {
+      if (identical(n, ancestor)) return true;
+      n = n.parent;
+    }
+    return false;
+  }
+
+  final _headerKey = GlobalKey();
 
   @override
   void didUpdateWidget(SiteShell oldWidget) {
@@ -40,35 +137,103 @@ class _SiteShellState extends State<SiteShell> {
 
   @override
   Widget build(BuildContext context) {
+    final cinematic = hasCinematicTop(widget.location);
     return Scaffold(
       key: _scaffoldKey,
       endDrawer: MobileNavDrawer(location: widget.location),
-      body: Column(
-        children: [
-          SiteHeader(
-            location: widget.location,
-            condensed: _condensed,
-            onOpenMenu: () => _scaffoldKey.currentState?.openEndDrawer(),
-          ),
-          Expanded(
-            // Floating controls (WhatsApp) are pinned to this page viewport
-            // and never scroll with the page.
-            child: FloatingActionsLayer(
-              // Own semantics container: the nested page route adds a
-              // BlockSemantics barrier that would otherwise hide the header
-              // (painted earlier in the same container) from screen readers.
-              child: Semantics(
-                container: true,
-                explicitChildNodes: true,
-                child: NotificationListener<ScrollUpdateNotification>(
-                  onNotification: _onScroll,
-                  child: widget.child,
+      body: HeaderScope(
+        height: _headerHeight,
+        extendBehindHeader: cinematic,
+        child: Semantics(
+          explicitChildNodes: true,
+          child: Stack(
+            children: [
+              // Page fills the viewport; the header floats above it.
+              Positioned.fill(
+                child: Semantics(
+                  sortKey: const OrdinalSortKey(1),
+                  child: FloatingActionsLayer(
+                    // Own semantics container: the nested page route adds a
+                    // BlockSemantics barrier that would otherwise hide the
+                    // header from screen readers.
+                    child: Semantics(
+                      container: true,
+                      explicitChildNodes: true,
+                      child: NotificationListener<ScrollUpdateNotification>(
+                        onNotification: _onScroll,
+                        child: widget.child,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                // Read first by screen readers although painted last.
+                child: Semantics(
+                  sortKey: const OrdinalSortKey(0),
+                  child: _HeightReporter(
+                    key: _headerKey,
+                    // Only the expanded height counts, so the page does not
+                    // jump when the header condenses on scroll.
+                    onHeight: (h) {
+                      if (!_condensed) _headerHeight.value = h;
+                    },
+                    child: SiteHeader(
+                      location: widget.location,
+                      condensed: _condensed,
+                      transparent: cinematic && !_condensed,
+                      onOpenMenu: () =>
+                          _scaffoldKey.currentState?.openEndDrawer(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
+  }
+}
+
+/// Reports its child's laid-out height after each layout pass.
+class _HeightReporter extends SingleChildRenderObjectWidget {
+  const _HeightReporter({
+    super.key,
+    required this.onHeight,
+    required super.child,
+  });
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderHeightReporter(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderHeightReporter renderObject,
+  ) => renderObject.onHeight = onHeight;
+}
+
+class _RenderHeightReporter extends RenderProxyBox {
+  _RenderHeightReporter(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _last;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final h = size.height;
+    if (h != _last) {
+      _last = h;
+      // Never notify listeners during layout.
+      SchedulerBinding.instance.addPostFrameCallback((_) => onHeight(h));
+    }
   }
 }

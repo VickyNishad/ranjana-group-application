@@ -207,7 +207,7 @@ void main() {
 
       // Official website link opens externally.
       final link = find.byKey(const Key('client-website-iocl'));
-      await tester.ensureVisible(link);
+      await scrollPageTo(tester, link);
       await tester.pumpAndSettle();
       await tester.tap(link);
       expect(opened, ['https://iocl.com']);

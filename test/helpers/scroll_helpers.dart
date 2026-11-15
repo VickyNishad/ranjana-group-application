@@ -25,3 +25,7 @@ Future<void> scrollPageTo(WidgetTester tester, Finder finder) async {
 /// Current scroll offset of the page (to compare document positions).
 double pageScrollOffset(WidgetTester tester) =>
     tester.state<ScrollableState>(pageScrollable).position.pixels;
+
+/// The page's vertical scroll position.
+ScrollPosition pageScrollPosition(WidgetTester tester) =>
+    tester.state<ScrollableState>(pageScrollable).position;
