@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ranjana_group/app/theme/app_motion.dart';
 import 'package:ranjana_group/app/theme/app_theme.dart';
 import 'package:ranjana_group/core/responsive/responsive.dart';
 import 'package:ranjana_group/core/widgets/hero_carousel.dart';
@@ -11,7 +12,7 @@ import 'package:ranjana_group/features/home/presentation/content/hero_slides.dar
 
 import '../../helpers/responsive_harness.dart';
 
-const _interval = Duration(seconds: 6);
+const _interval = AppMotion.heroInterval;
 
 /// Hosts the carousel with real routes so CTA navigation can be asserted.
 Future<GoRouter> _pump(
@@ -123,14 +124,15 @@ void main() {
 
   testWidgets('manual navigation restarts the countdown', (tester) async {
     await _pump(tester);
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_interval - const Duration(seconds: 2));
     await tester.tap(find.byKey(const Key('hero-next')));
     await tester.pumpAndSettle();
     expect(_state(tester).index, 1);
-    // 5 s after the click: no auto-advance yet (full interval restarted).
-    await tester.pump(const Duration(seconds: 5));
+    // Well into a new interval after the click: no auto-advance yet
+    // (the countdown restarted).
+    await tester.pump(_interval - const Duration(seconds: 2));
     expect(_state(tester).index, 1);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(_state(tester).index, 2);
   });
@@ -290,10 +292,10 @@ void main() {
       }
     }
 
-    test('full screen on tablet/desktop, 92% on phones, capped', () {
+    test('full screen on tablet/desktop, 85% on phones, capped', () {
       expect(HeroCarousel.targetHeight(Breakpoint.laptop, 900), 900);
       expect(HeroCarousel.targetHeight(Breakpoint.tablet, 1024), 1024);
-      expect(HeroCarousel.targetHeight(Breakpoint.mobile, 800), 800 * 0.92);
+      expect(HeroCarousel.targetHeight(Breakpoint.mobile, 800), 800 * 0.85);
       expect(
         HeroCarousel.targetHeight(Breakpoint.xl, 3000),
         HeroCarousel.maxHeight,
@@ -363,6 +365,119 @@ void main() {
     testWidgets('320 px at 2x text grows instead of clipping', (tester) async {
       await _pump(tester, size: const Size(320, 700), textScale: 2);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('cinematic transitions', () {
+    double headlineOpacity(WidgetTester tester, int slide) {
+      final headline = find
+          .descendant(
+            of: find.byKey(Key('hero-slide-$slide')),
+            matching: find.byType(RichText),
+          )
+          .first;
+      var o = 1.0;
+      for (final w in tester.widgetList(
+        find.ancestor(of: headline, matching: find.byType(Opacity)),
+      )) {
+        o *= (w as Opacity).opacity;
+      }
+      return o;
+    }
+
+    Finder backgrounds() => find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('hero-bg-'),
+    );
+
+    testWidgets('new text waits for the old text, then enters', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.byKey(const Key('hero-next')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      // Mid-way: old headline fading out, new one not shown yet.
+      expect(headlineOpacity(tester, 1), 0);
+      await tester.pumpAndSettle();
+      expect(headlineOpacity(tester, 1), 1);
+      // The old slide's text is fully hidden.
+      final old = tester.widget<AnimatedOpacity>(
+        find
+            .descendant(
+              of: find.byKey(const Key('hero-slide-0')),
+              matching: find.byType(AnimatedOpacity),
+            )
+            .first,
+      );
+      expect(old.opacity, 0);
+    });
+
+    testWidgets('only the outgoing and incoming photos are mounted', (
+      tester,
+    ) async {
+      await _pump(tester);
+      expect(backgrounds(), findsOneWidget);
+      await tester.tap(find.byKey(const Key('hero-next')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(backgrounds(), findsNWidgets(2), reason: 'cross-fading');
+      await tester.pumpAndSettle();
+      expect(backgrounds(), findsOneWidget);
+    });
+
+    testWidgets('counter shows the current slide', (tester) async {
+      await _pump(tester);
+      String counter() => tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.byKey(const Key('hero-counter')),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .toPlainText();
+      expect(counter(), '01 / 03');
+      await tester.tap(find.byKey(const Key('hero-next')));
+      await tester.pumpAndSettle();
+      expect(counter(), '02 / 03');
+    });
+
+    testWidgets('reduced motion: new text is shown immediately', (
+      tester,
+    ) async {
+      await _pump(tester, reduceMotion: true);
+      await tester.tap(find.byKey(const Key('hero-next')));
+      await tester.pump();
+      expect(headlineOpacity(tester, 1), 1);
+      expect(backgrounds(), findsOneWidget);
+    });
+
+    testWidgets('progress bar fills over the slide (ambient motion)', (
+      tester,
+    ) async {
+      await _pump(tester, ambientMotion: true, settle: false);
+      double fill() => tester
+          .widget<FractionallySizedBox>(
+            find.descendant(
+              of: find.byKey(const Key('hero-dot-0')),
+              matching: find.byType(FractionallySizedBox),
+            ),
+          )
+          .widthFactor!;
+      await tester.pump(_interval ~/ 2);
+      expect(fill(), closeTo(0.5, 0.05));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('arrows on tablet and up; phones use swipe and segments', (
+      tester,
+    ) async {
+      await _pump(tester, size: const Size(768, 1024));
+      expect(find.byKey(const Key('hero-next')), findsOneWidget);
+      await _pump(tester, size: const Size(390, 844));
+      expect(find.byKey(const Key('hero-next')), findsNothing);
+      expect(find.byKey(const Key('hero-dot-0')), findsOneWidget);
+      expect(find.byKey(const Key('hero-pause')), findsOneWidget);
     });
   });
 }
