@@ -42,6 +42,7 @@ class PageHeader extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
               ],
               Semantics(
+                container: true,
                 header: true,
                 child: Text(title, style: text.headlineLarge),
               ),

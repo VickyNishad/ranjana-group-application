@@ -347,6 +347,7 @@ class _SentView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Semantics(
+                        container: true,
                         header: true,
                         child: Text(
                           delivered

@@ -1,5 +1,5 @@
 import '../constants/app_config.dart';
-import '../constants/company_info.dart';
+import 'seo_text.dart' as seo;
 
 /// SEO metadata for one rendered page.
 class PageMeta {
@@ -24,14 +24,11 @@ class PageMeta {
 
   /// Document title: "About Us | Ranjana Group", or "Ranjana Group — tagline"
   /// on the home page.
-  String get documentTitle => isHome
-      ? '${CompanyInfo.brandName} — $title'
-      : '$title | ${CompanyInfo.brandName}';
+  String get documentTitle => seo.documentTitle(title, isHome: isHome);
 
   /// Absolute canonical URL, or null while no production domain is configured.
   String? get canonicalUrl {
     final origin = AppConfig.siteUrl;
-    if (origin == null) return null;
-    return path == '/' ? '$origin/' : '$origin$path';
+    return origin == null ? null : seo.absoluteUrl(origin, path);
   }
 }

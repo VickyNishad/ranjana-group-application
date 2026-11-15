@@ -488,6 +488,15 @@ class _CountryPicker extends StatelessWidget {
         enableFilter: true,
         requestFocusOnTap: true,
         label: const Text('Country *'),
+        // Names the arrow toggle button for screen readers.
+        trailingIcon: const Icon(
+          Icons.arrow_drop_down,
+          semanticLabel: 'Show country list',
+        ),
+        selectedTrailingIcon: const Icon(
+          Icons.arrow_drop_up,
+          semanticLabel: 'Hide country list',
+        ),
         onSelected: (c) {
           if (c != null) onChanged(c);
         },
@@ -512,6 +521,10 @@ class _ConsentField extends StatelessWidget {
     required this.onChanged,
   });
 
+  static const consentLabel =
+      'I agree that Ranjana Group may use these details to respond to my '
+      'enquiry, as described in the Privacy Policy. Required.';
+
   final GlobalKey<FormFieldState<Object?>> fieldKey;
   final FocusNode focusNode;
   final bool value;
@@ -531,15 +544,19 @@ class _ConsentField extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Checkbox(
-                key: const Key('enquiry-consent'),
-                focusNode: focusNode,
-                value: value,
-                isError: field.hasError,
-                onChanged: (v) {
-                  onChanged(v ?? false);
-                  field.didChange(v);
-                },
+              // The sentence beside the box is its accessible name.
+              Semantics(
+                label: consentLabel,
+                child: Checkbox(
+                  key: const Key('enquiry-consent'),
+                  focusNode: focusNode,
+                  value: value,
+                  isError: field.hasError,
+                  onChanged: (v) {
+                    onChanged(v ?? false);
+                    field.didChange(v);
+                  },
+                ),
               ),
               Expanded(
                 child: Padding(

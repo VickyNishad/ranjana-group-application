@@ -130,6 +130,7 @@ class _ColumnTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       header: true,
       child: Text(
         title.toUpperCase(),

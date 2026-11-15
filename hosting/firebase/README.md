@@ -5,7 +5,7 @@ no Firebase dependency, so switching hosts means replacing only this folder.
 
 | File | Purpose |
 |---|---|
-| `firebase.json` | SPA rewrite, security headers (CSP etc.), caching |
+| `firebase.json` | Clean URLs (static page per route), security headers (CSP etc.), caching |
 | `.firebaserc.example` | Project alias template — **placeholder project id** |
 | `build.ps1` / `build.sh` | Production build, staged into `public/` (git-ignored) |
 
@@ -45,9 +45,13 @@ Then, from this folder: `firebase deploy --only hosting`.
 
 ## Notes
 
-- **Soft 404s:** every unknown path is rewritten to `index.html` (HTTP 200)
-  and the app shows its own 404 page. Phase 7 (static HTML per route,
-  sitemap) is the place to address crawler-facing 404s.
+- **Static pages (Phase 7):** the build script runs
+  `tool/seo/generate_static_pages.dart`, which writes one HTML file per route
+  (`products.html`, `products/base-oil.html`, …) with its own title,
+  description, robots, Open Graph and crawlable links, plus `robots.txt`
+  (and `sitemap.xml` + canonical URLs when `SITE_URL` is set). With
+  `cleanUrls`, `/products` serves `products.html`; unknown URLs get
+  `404.html` with a real **HTTP 404**. Demo news articles are `noindex`.
 - **Caching:** HTML/JS/JSON and the engine are `no-cache` (revalidated with
   ETags on each visit, so a new release is picked up immediately); images,
   fonts and icons are cached for one day because their file names are not

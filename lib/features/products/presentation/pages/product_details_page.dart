@@ -292,6 +292,7 @@ class _ProductHero extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Semantics(
+                  container: true,
                   header: true,
                   child: Text(product.name, style: text.headlineLarge),
                 ),
@@ -367,6 +368,7 @@ class _ListBlock extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Semantics(
+                container: true,
                 header: true,
                 child: Text(title, style: text.headlineSmall),
               ),

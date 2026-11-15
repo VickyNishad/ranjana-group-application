@@ -84,6 +84,8 @@ class _ArticleView extends ConsumerWidget {
         title: article.title,
         description: article.summary,
         path: AppRoutes.newsArticlePath(article.slug),
+        // Demo/sample articles must never be indexed by search engines.
+        noIndex: article.isDemo,
       ),
       child: SitePage(
         sections: [
@@ -111,6 +113,7 @@ class _ArticleView extends ConsumerWidget {
                     NewsMetaLine(article: article),
                     const SizedBox(height: AppSpacing.sm),
                     Semantics(
+                      container: true,
                       header: true,
                       child: Text(article.title, style: text.headlineLarge),
                     ),

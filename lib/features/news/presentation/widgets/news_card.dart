@@ -37,6 +37,7 @@ class NewsCard extends StatelessWidget {
                   NewsMetaLine(article: article),
                   const SizedBox(height: AppSpacing.xs),
                   Semantics(
+                    container: true,
                     header: true,
                     child: Text(article.title, style: text.titleLarge),
                   ),

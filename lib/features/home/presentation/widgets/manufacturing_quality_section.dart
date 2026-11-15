@@ -34,6 +34,7 @@ class ManufacturingQualitySection extends StatelessWidget {
           const ProcessStepsView(steps: HomeContent.processSteps),
           const SizedBox(height: AppSpacing.xxl),
           Semantics(
+            container: true,
             header: true,
             child: Text(HomeContent.qualityTitle, style: text.headlineSmall),
           ),

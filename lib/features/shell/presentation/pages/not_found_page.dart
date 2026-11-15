@@ -28,6 +28,7 @@ class NotFoundPage extends StatelessWidget {
                 Text('ERROR 404', style: text.labelSmall),
                 const SizedBox(height: AppSpacing.md),
                 Semantics(
+                  container: true,
                   header: true,
                   child: Text('Page not found', style: text.headlineLarge),
                 ),

@@ -66,6 +66,7 @@ class SpecificationsTable extends StatelessWidget {
           children: [
             for (final h in _headers)
               Semantics(
+                container: true,
                 header: true,
                 child: Padding(
                   padding: pad,

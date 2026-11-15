@@ -59,6 +59,7 @@ class LegalDocumentView extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xl),
                   for (var i = 0; i < document.sections.length; i++) ...[
                     Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         '${i + 1}. ${document.sections[i].heading}',

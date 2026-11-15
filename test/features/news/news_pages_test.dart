@@ -41,7 +41,8 @@ void main() {
 
     final seo = tester.widget<SeoPage>(find.byType(SeoPage).last);
     expect(seo.meta.documentTitle, startsWith('Demo Article: Sample Company'));
-    expect(seo.meta.noIndex, isFalse);
+    // Demo articles are deliberately kept out of search engines.
+    expect(seo.meta.noIndex, isTrue);
 
     await scrollPageTo(tester, find.text('More news & insights'));
     final related = tester

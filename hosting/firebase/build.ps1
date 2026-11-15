@@ -18,6 +18,14 @@ try {
   $ErrorActionPreference = 'Stop'
   if ($LASTEXITCODE -ne 0) { throw "flutter build failed ($LASTEXITCODE)" }
 
+  # Phase 7: static, crawlable HTML per route (+ robots.txt, sitemap.xml).
+  $seoArgs = @('run', 'tool/seo/generate_static_pages.dart', 'build/web')
+  if ($env:SITE_URL) { $seoArgs += "--site-url=$($env:SITE_URL)" }
+  $ErrorActionPreference = 'Continue'
+  & dart @seoArgs 2>&1 | ForEach-Object { "$_" }
+  $ErrorActionPreference = 'Stop'
+  if ($LASTEXITCODE -ne 0) { throw "static page generation failed ($LASTEXITCODE)" }
+
   $public = Join-Path $hostingDir 'public'
   if (Test-Path $public) { Remove-Item -Recurse -Force $public -Confirm:$false }
   Copy-Item -Recurse (Join-Path $root 'build\web') $public

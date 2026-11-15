@@ -127,6 +127,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                             lines: 2,
                             style: text.titleLarge,
                             child: Semantics(
+                              container: true,
                               header: true,
                               child: Text(
                                 product.name,

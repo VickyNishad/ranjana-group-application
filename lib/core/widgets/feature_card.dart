@@ -70,6 +70,7 @@ class FeatureCard extends StatelessWidget {
             if (leading != null || icon != null)
               const SizedBox(height: AppSpacing.md),
             Semantics(
+              container: true,
               header: true,
               child: Text(
                 title,

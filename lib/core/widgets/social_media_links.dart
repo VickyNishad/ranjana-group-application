@@ -70,6 +70,7 @@ class SocialMediaLinks extends ConsumerWidget {
       children: [
         if (title != null) ...[
           Semantics(
+            container: true,
             header: true,
             child: Text(
               title!.toUpperCase(),

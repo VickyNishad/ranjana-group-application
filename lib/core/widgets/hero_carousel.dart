@@ -340,6 +340,7 @@ class _SlideContent extends StatelessWidget {
           Container(width: 56, height: 3, color: AppColors.gold),
           const SizedBox(height: AppSpacing.lg),
           Semantics(
+            container: true,
             header: true,
             child: Text(
               slide.headline,
