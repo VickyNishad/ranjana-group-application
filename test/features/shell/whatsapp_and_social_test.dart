@@ -158,7 +158,7 @@ void main() {
       ).requestFocus();
       await tester.pumpAndSettle();
       expect(ringBefore, Colors.transparent);
-      expect(_ringColor(tester), AppColors.navy);
+      expect(_ringColor(tester), AppColors.primary);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();

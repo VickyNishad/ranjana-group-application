@@ -44,7 +44,7 @@ test/         mirrors lib/; test/helpers/responsive_harness.dart = layout checks
 - Colours: `lib/app/theme/app_colors.dart` (contrast verified by tests).
   Raw gold `#C99A3B` is for fills/accents only, never text on light
   backgrounds — use `AppColors.goldText`.
-- Typography: Montserrat (headings) + Inter (body), bundled in `assets/fonts`
+- Typography: Poppins (headings and body), bundled in `assets/fonts`
   (SIL OFL), responsive sizes per breakpoint.
 - Brand icons (social media, WhatsApp): Font Awesome Free, CC BY 4.0 — see
   `THIRD_PARTY_NOTICES.md`.

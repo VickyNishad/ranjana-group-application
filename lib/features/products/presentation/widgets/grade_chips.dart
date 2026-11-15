@@ -13,7 +13,7 @@ class GradeChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: AppColors.navy,
+      color: AppColors.primary,
       fontSize: compact ? 13 : 14,
     );
     return Semantics(

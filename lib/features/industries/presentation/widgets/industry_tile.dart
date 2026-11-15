@@ -28,7 +28,7 @@ class IndustryTile extends StatelessWidget {
         children: [
           const Icon(
             Icons.domain_outlined,
-            color: AppColors.goldText,
+            color: AppColors.accentText,
             size: 28,
           ),
           const SizedBox(width: AppSpacing.md),

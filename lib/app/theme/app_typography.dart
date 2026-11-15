@@ -4,7 +4,7 @@ import '../../core/responsive/breakpoints.dart';
 import '../../core/responsive/responsive_value.dart';
 import 'app_colors.dart';
 
-/// Typography tokens. Headings: Montserrat. Body: Inter (both bundled).
+/// Typography tokens. Poppins for headings and body (bundled, SIL OFL).
 ///
 /// Sizes scale per [Breakpoint]; the theme is rebuilt when the breakpoint
 /// changes, so widgets just use `Theme.of(context).textTheme.*`.
@@ -21,16 +21,16 @@ import 'app_colors.dart';
 /// * labelLarge     — buttons
 /// * labelSmall     — eyebrow / overline (uppercase, tracked)
 abstract final class AppTypography {
-  static const headingFamily = 'Montserrat';
-  static const bodyFamily = 'Inter';
+  static const headingFamily = 'Poppins';
+  static const bodyFamily = 'Poppins';
 
   static const _display = ResponsiveValue<double>(
-    xs: 30,
-    mobile: 34,
-    tablet: 44,
-    laptop: 52,
-    desktop: 58,
-    xl: 64,
+    xs: 28,
+    mobile: 32,
+    tablet: 42,
+    laptop: 50,
+    desktop: 54,
+    xl: 60,
   );
   static const _h1 = ResponsiveValue<double>(
     xs: 26,
@@ -64,22 +64,26 @@ abstract final class AppTypography {
           fontSize: size,
           fontWeight: weight,
           height: height,
-          letterSpacing: -0.01 * size,
-          color: AppColors.navy,
+          letterSpacing: -0.015 * size,
+          color: AppColors.textPrimary,
         );
 
     const body = TextStyle(
       fontFamily: bodyFamily,
       fontWeight: FontWeight.w400,
-      color: AppColors.ink,
-      height: 1.6,
+      color: AppColors.textSecondary,
+      height: 1.7,
     );
 
     return TextTheme(
-      displayLarge: heading(_display.resolve(bp), FontWeight.w800, height: 1.1),
-      headlineLarge: heading(_h1.resolve(bp), FontWeight.w700, height: 1.15),
-      headlineMedium: heading(_h2.resolve(bp), FontWeight.w700),
-      headlineSmall: heading(_h3.resolve(bp) + 2, FontWeight.w700),
+      displayLarge: heading(
+        _display.resolve(bp),
+        FontWeight.w700,
+        height: 1.15,
+      ),
+      headlineLarge: heading(_h1.resolve(bp), FontWeight.w700, height: 1.2),
+      headlineMedium: heading(_h2.resolve(bp), FontWeight.w600, height: 1.25),
+      headlineSmall: heading(_h3.resolve(bp) + 2, FontWeight.w600, height: 1.3),
       titleLarge: heading(_h3.resolve(bp), FontWeight.w600, height: 1.3),
       titleMedium: heading(16, FontWeight.w600, height: 1.4),
       titleSmall: heading(14, FontWeight.w600, height: 1.4),
@@ -87,8 +91,8 @@ abstract final class AppTypography {
       bodyMedium: body.copyWith(fontSize: 16),
       bodySmall: body.copyWith(
         fontSize: 14,
-        color: AppColors.inkMuted,
-        height: 1.5,
+        color: AppColors.textMuted,
+        height: 1.6,
       ),
       labelLarge: const TextStyle(
         fontFamily: bodyFamily,
@@ -107,9 +111,9 @@ abstract final class AppTypography {
         fontFamily: headingFamily,
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        letterSpacing: 1.6,
+        letterSpacing: 1.4,
         height: 1.3,
-        color: AppColors.goldText,
+        color: AppColors.accentText,
       ),
     );
   }

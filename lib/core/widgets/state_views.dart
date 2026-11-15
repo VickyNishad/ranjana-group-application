@@ -24,7 +24,7 @@ class LoadingView extends StatelessWidget {
             height: 32,
             child: CircularProgressIndicator(
               strokeWidth: 3,
-              color: AppColors.goldText,
+              color: AppColors.accentText,
             ),
           ),
         ),
@@ -75,7 +75,7 @@ class EmptyView extends StatelessWidget {
   Widget build(BuildContext context) {
     return _MessageView(
       icon: Icons.search_off,
-      iconColor: AppColors.inkMuted,
+      iconColor: AppColors.textMuted,
       title: title,
       message: message,
       action: action,

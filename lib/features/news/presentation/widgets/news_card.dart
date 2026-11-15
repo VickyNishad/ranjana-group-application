@@ -51,7 +51,7 @@ class NewsCard extends StatelessWidget {
                           'Read article',
                           semanticsLabel: 'Read article: ${article.title}',
                           style: text.labelLarge?.copyWith(
-                            color: AppColors.goldText,
+                            color: AppColors.accentText,
                           ),
                         ),
                       ),
@@ -59,7 +59,7 @@ class NewsCard extends StatelessWidget {
                       const Icon(
                         Icons.arrow_forward,
                         size: 18,
-                        color: AppColors.goldText,
+                        color: AppColors.accentText,
                       ),
                     ],
                   ),

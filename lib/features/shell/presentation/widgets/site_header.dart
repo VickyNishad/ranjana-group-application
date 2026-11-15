@@ -52,13 +52,15 @@ class SiteHeader extends StatelessWidget {
           minHeight: condensed ? baseHeight - 12 : baseHeight,
         ),
         decoration: BoxDecoration(
-          color: AppColors.navy,
+          color: AppColors.primary,
           // Hairline separates the header from navy hero sections.
-          border: const Border(bottom: BorderSide(color: AppColors.navyLight)),
+          border: const Border(
+            bottom: BorderSide(color: AppColors.primaryLight),
+          ),
           boxShadow: condensed
               ? const [
                   BoxShadow(
-                    color: Color(0x33000000),
+                    color: AppColors.shadowStrong,
                     blurRadius: 12,
                     offset: Offset(0, 2),
                   ),
@@ -155,7 +157,7 @@ class _HeaderLink extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: active ? AppColors.gold : Colors.transparent,
+                color: active ? AppColors.accent : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -205,8 +207,8 @@ class _HeaderGroup extends StatelessWidget {
               link.label,
               style: text.labelLarge?.copyWith(
                 color: link.isActive(location)
-                    ? AppColors.goldText
-                    : AppColors.navy,
+                    ? AppColors.accentText
+                    : AppColors.primary,
               ),
             ),
           ),

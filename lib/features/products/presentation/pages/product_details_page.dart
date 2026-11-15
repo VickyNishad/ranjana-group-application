@@ -364,7 +364,7 @@ class _ListBlock extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, color: AppColors.goldText),
+            Icon(icon, color: AppColors.accentText),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Semantics(
@@ -394,7 +394,7 @@ class _ListBlock extends StatelessWidget {
                     child: SizedBox(
                       width: 6,
                       height: 6,
-                      child: ColoredBox(color: AppColors.gold),
+                      child: ColoredBox(color: AppColors.accent),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),

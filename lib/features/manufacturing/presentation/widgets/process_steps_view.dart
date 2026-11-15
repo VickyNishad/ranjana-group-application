@@ -61,14 +61,14 @@ class _StepNumber extends StatelessWidget {
       width: 40,
       height: 40,
       alignment: Alignment.center,
-      color: AppColors.navy,
+      color: AppColors.primary,
       child: Text(
         number.toString().padLeft(2, '0'),
         style: const TextStyle(
           fontFamily: AppTypography.headingFamily,
           fontWeight: FontWeight.w700,
           fontSize: 14,
-          color: AppColors.gold,
+          color: AppColors.accent,
         ),
       ),
     );
@@ -105,11 +105,14 @@ class _ColumnStep extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Icon(icon, color: AppColors.goldText, size: 28),
+          Icon(icon, color: AppColors.accentText, size: 28),
           const SizedBox(height: AppSpacing.sm),
           Text(title, style: text.titleLarge),
           const SizedBox(height: AppSpacing.xxs),
-          Text(body, style: text.bodySmall?.copyWith(color: AppColors.ink)),
+          Text(
+            body,
+            style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );
@@ -159,7 +162,7 @@ class _TimelineStep extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(icon, color: AppColors.goldText, size: 22),
+                        Icon(icon, color: AppColors.accentText, size: 22),
                         const SizedBox(width: AppSpacing.xs),
                         Expanded(child: Text(title, style: text.titleLarge)),
                       ],

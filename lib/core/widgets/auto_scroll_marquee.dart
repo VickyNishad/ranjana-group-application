@@ -314,7 +314,7 @@ class _ControlButton extends StatelessWidget {
       tooltip: tooltip,
       icon: Icon(icon),
       style: IconButton.styleFrom(
-        foregroundColor: AppColors.navy,
+        foregroundColor: AppColors.primary,
         side: const BorderSide(color: AppColors.border),
         shape: const RoundedRectangleBorder(),
         minimumSize: const Size(44, 44),

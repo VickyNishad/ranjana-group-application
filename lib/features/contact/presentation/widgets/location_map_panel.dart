@@ -52,7 +52,7 @@ class LocationMapPanel extends ConsumerWidget {
                       CompanyInfo.display(details.address),
                       style: details.address == null
                           ? text.labelMedium?.copyWith(
-                              color: AppColors.goldText,
+                              color: AppColors.accentText,
                               fontWeight: FontWeight.w600,
                             )
                           : text.bodyMedium,

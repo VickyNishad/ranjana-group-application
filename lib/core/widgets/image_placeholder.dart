@@ -49,13 +49,13 @@ class ImagePlaceholder extends StatelessWidget {
                           Icon(
                             icon,
                             size: iconSize,
-                            color: AppColors.gold.withValues(alpha: 0.75),
+                            color: AppColors.accent.withValues(alpha: 0.75),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             caption.toUpperCase(),
                             style: text.labelSmall?.copyWith(
-                              color: AppColors.onNavyMuted,
+                              color: AppColors.onPrimaryMuted,
                             ),
                           ),
                         ],
@@ -93,7 +93,7 @@ class _BlueprintPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
     }
     final accent = Paint()
-      ..color = AppColors.gold.withValues(alpha: 0.5)
+      ..color = AppColors.accent.withValues(alpha: 0.5)
       ..strokeWidth = 3;
     canvas.drawLine(Offset.zero, Offset(size.width * 0.25, 0), accent);
   }

@@ -120,11 +120,11 @@ class CategoryFilter extends StatelessWidget {
                   ),
                   alignment: Alignment.centerLeft,
                   decoration: BoxDecoration(
-                    color: slug == selected ? AppColors.lightGrey : null,
+                    color: slug == selected ? AppColors.surfaceMuted : null,
                     border: Border(
                       left: BorderSide(
                         color: slug == selected
-                            ? AppColors.gold
+                            ? AppColors.accent
                             : AppColors.border,
                         width: slug == selected ? 3 : 1,
                       ),
@@ -133,7 +133,7 @@ class CategoryFilter extends StatelessWidget {
                   child: Text(
                     name,
                     style: text.bodyMedium?.copyWith(
-                      color: AppColors.navy,
+                      color: AppColors.primary,
                       fontWeight: slug == selected
                           ? FontWeight.w600
                           : FontWeight.w400,
@@ -198,7 +198,7 @@ class CategoryFilter extends StatelessWidget {
                 minTileHeight: 52,
                 title: Text(name),
                 selected: slug == selected,
-                selectedColor: AppColors.goldText,
+                selectedColor: AppColors.accentText,
                 trailing: slug == selected ? const Icon(Icons.check) : null,
                 onTap: () => Navigator.of(sheetContext).pop((slug,)),
               ),

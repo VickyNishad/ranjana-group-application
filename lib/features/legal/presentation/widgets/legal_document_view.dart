@@ -40,7 +40,7 @@ class LegalDocumentView extends StatelessWidget {
                     decoration: const BoxDecoration(
                       color: AppColors.noticeBg,
                       border: Border(
-                        left: BorderSide(color: AppColors.gold, width: 4),
+                        left: BorderSide(color: AppColors.accent, width: 4),
                       ),
                     ),
                     child: Text(
@@ -70,7 +70,7 @@ class LegalDocumentView extends StatelessWidget {
                     Text(
                       'To be completed: ${document.sections[i].guidance}',
                       style: text.bodyMedium?.copyWith(
-                        color: AppColors.inkMuted,
+                        color: AppColors.textMuted,
                         fontStyle: FontStyle.italic,
                       ),
                     ),

@@ -9,8 +9,8 @@ import 'reveal.dart';
 /// links) read it via [SectionTone.of] and adapt their colours.
 enum SectionTone {
   white(AppColors.white),
-  grey(AppColors.lightGrey),
-  navy(AppColors.navy);
+  grey(AppColors.surfaceMuted),
+  navy(AppColors.primary);
 
   const SectionTone(this.background);
   final Color background;
@@ -18,13 +18,13 @@ enum SectionTone {
   bool get isDark => this == SectionTone.navy;
 
   /// Primary text colour on this tone.
-  Color get foreground => isDark ? AppColors.white : AppColors.navy;
+  Color get foreground => isDark ? AppColors.white : AppColors.textPrimary;
 
   /// Body text colour on this tone.
-  Color get body => isDark ? AppColors.onNavyMuted : AppColors.ink;
+  Color get body => isDark ? AppColors.onPrimaryMuted : AppColors.textSecondary;
 
   /// Eyebrow / accent text colour on this tone (contrast-safe).
-  Color get accent => isDark ? AppColors.gold : AppColors.goldText;
+  Color get accent => isDark ? AppColors.accent : AppColors.accentText;
 
   static SectionTone of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SectionToneScope>()?.tone ??

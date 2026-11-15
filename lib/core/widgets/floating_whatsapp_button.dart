@@ -54,7 +54,7 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton> {
       color: active ? AppColors.whatsappGreen : AppColors.whatsappPlaceholder,
       shape: const CircleBorder(),
       elevation: _hovered && active ? 10 : 6,
-      shadowColor: const Color(0x66000000),
+      shadowColor: AppColors.shadowStrong,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const Key('whatsapp-button-ink'),
@@ -68,7 +68,9 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton> {
             child: FaIcon(
               FontAwesomeIcons.whatsapp,
               size: widget.size * 0.54,
-              color: active ? AppColors.white : const Color(0xCCFFFFFF),
+              color: active
+                  ? AppColors.white
+                  : AppColors.white.withValues(alpha: 0.8),
             ),
           ),
         ),
@@ -101,7 +103,7 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: _focused ? AppColors.navy : Colors.transparent,
+                    color: _focused ? AppColors.primary : Colors.transparent,
                     width: FloatingWhatsAppButton.ringWidth,
                   ),
                 ),
@@ -132,16 +134,16 @@ class _PlaceholderBadge extends StatelessWidget {
       height: 20,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.gold,
+        color: AppColors.accent,
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.white, width: 1.5),
       ),
       child: const Text(
         '!',
         style: TextStyle(
-          color: AppColors.navy,
+          color: AppColors.primary,
           fontSize: 12,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           height: 1,
         ),
       ),

@@ -26,7 +26,7 @@ class SiteFooter extends StatelessWidget {
       container: true,
       label: 'Footer',
       child: ColoredBox(
-        color: AppColors.navyDeep,
+        color: AppColors.primaryDark,
         child: Padding(
           padding: EdgeInsets.only(
             top: AppSpacing.sectionVertical.resolve(bp) * 0.75,
@@ -56,7 +56,7 @@ class SiteFooter extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                const Divider(color: AppColors.navyLight),
+                const Divider(color: AppColors.primaryLight),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                   child: Wrap(
@@ -68,7 +68,7 @@ class SiteFooter extends StatelessWidget {
                       Text(
                         '© ${DateTime.now().year} ${CompanyInfo.brandName}. All rights reserved.',
                         style: text.bodySmall?.copyWith(
-                          color: AppColors.onNavyMuted,
+                          color: AppColors.onPrimaryMuted,
                         ),
                       ),
                       Wrap(
@@ -112,7 +112,7 @@ class _BrandColumn extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(
           'Used oil re-refining and refined oil products manufacturing.',
-          style: text.bodySmall?.copyWith(color: AppColors.onNavyMuted),
+          style: text.bodySmall?.copyWith(color: AppColors.onPrimaryMuted),
         ),
         const SocialMediaLinks(
           title: 'Follow us',
@@ -132,11 +132,18 @@ class _ColumnTitle extends StatelessWidget {
     return Semantics(
       container: true,
       header: true,
-      child: Text(
-        title.toUpperCase(),
-        style: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: AppColors.gold),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title.toUpperCase(),
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: AppColors.white),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Container(width: 28, height: 2, color: AppColors.accent),
+        ],
       ),
     );
   }
@@ -178,16 +185,26 @@ class _FooterLink extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return TextButton(
       onPressed: () => context.go(path),
-      style: TextButton.styleFrom(
-        foregroundColor: small ? AppColors.onNavyMuted : AppColors.white,
-        overlayColor: AppColors.white,
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 0),
-        alignment: Alignment.centerLeft,
-        textStyle: (small ? text.bodySmall : text.bodyMedium)?.copyWith(
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+      style:
+          TextButton.styleFrom(
+            overlayColor: Colors.transparent,
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 0),
+            alignment: Alignment.centerLeft,
+            textStyle: (small ? text.bodySmall : text.bodyMedium)?.copyWith(
+              fontWeight: FontWeight.w500,
+            ),
+          ).copyWith(
+            // Light-grey links; orange on hover / keyboard focus.
+            foregroundColor: WidgetStateProperty.resolveWith(
+              (s) =>
+                  s.contains(WidgetState.hovered) ||
+                      s.contains(WidgetState.focused) ||
+                      s.contains(WidgetState.pressed)
+                  ? AppColors.accent
+                  : AppColors.onPrimaryMuted,
+            ),
+          ),
       child: Text(label),
     );
   }

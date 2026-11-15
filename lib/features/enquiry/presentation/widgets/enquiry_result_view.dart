@@ -52,7 +52,7 @@ class EnquiryResultView extends StatelessWidget {
               color: delivered ? AppColors.white : AppColors.noticeBg,
               border: Border(
                 left: BorderSide(
-                  color: delivered ? AppColors.success : AppColors.gold,
+                  color: delivered ? AppColors.success : AppColors.accent,
                   width: 4,
                 ),
               ),
@@ -79,7 +79,7 @@ class EnquiryResultView extends StatelessWidget {
                               : demoTitle,
                           style: text.titleLarge?.copyWith(
                             color: delivered
-                                ? AppColors.navy
+                                ? AppColors.primary
                                 : AppColors.noticeText,
                           ),
                         ),
@@ -96,7 +96,7 @@ class EnquiryResultView extends StatelessWidget {
                                   'the contact details on this page.',
                         style: text.bodyMedium?.copyWith(
                           color: delivered
-                              ? AppColors.ink
+                              ? AppColors.textSecondary
                               : AppColors.noticeText,
                         ),
                       ),

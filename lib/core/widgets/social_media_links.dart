@@ -72,19 +72,27 @@ class SocialMediaLinks extends ConsumerWidget {
           Semantics(
             container: true,
             header: true,
-            child: Text(
-              title!.toUpperCase(),
-              style: text.labelSmall?.copyWith(color: AppColors.gold),
+            // Same style as the footer column headings.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title!.toUpperCase(),
+                  style: text.labelSmall?.copyWith(color: AppColors.white),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Container(width: 28, height: 2, color: AppColors.accent),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
         ],
         buttons,
         if (anyPending) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(
             pendingNote,
-            style: text.bodySmall?.copyWith(color: AppColors.onNavyMuted),
+            style: text.bodySmall?.copyWith(color: AppColors.onPrimaryMuted),
           ),
         ],
       ],
@@ -123,16 +131,16 @@ class _SocialButton extends StatelessWidget {
         backgroundColor: WidgetStateProperty.resolveWith(
           (s) =>
               s.contains(WidgetState.hovered) || s.contains(WidgetState.focused)
-              ? AppColors.gold
+              ? AppColors.accent
               : Colors.transparent,
         ),
         foregroundColor: WidgetStateProperty.resolveWith((s) {
           if (s.contains(WidgetState.disabled)) {
-            return AppColors.onNavyMuted.withValues(alpha: 0.45);
+            return AppColors.onPrimaryMuted.withValues(alpha: 0.45);
           }
           return s.contains(WidgetState.hovered) ||
                   s.contains(WidgetState.focused)
-              ? AppColors.navy
+              ? AppColors.primary
               : AppColors.white;
         }),
         side: WidgetStateProperty.resolveWith((s) {
@@ -141,10 +149,10 @@ class _SocialButton extends StatelessWidget {
           }
           if (s.contains(WidgetState.disabled)) {
             return BorderSide(
-              color: AppColors.onNavyMuted.withValues(alpha: 0.3),
+              color: AppColors.onPrimaryMuted.withValues(alpha: 0.3),
             );
           }
-          return const BorderSide(color: AppColors.navyLight);
+          return const BorderSide(color: AppColors.primaryLight);
         }),
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       ),

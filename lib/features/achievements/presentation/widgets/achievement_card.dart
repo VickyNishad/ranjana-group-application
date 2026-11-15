@@ -29,7 +29,8 @@ class AchievementCard extends StatelessWidget {
       fontWeight: FontWeight.w700,
       fontSize: 40,
       height: 1.1,
-      color: tone.foreground,
+      // Real figures are orange on navy; placeholder dashes stay neutral.
+      color: tone.isDark && value != null ? AppColors.accent : tone.foreground,
     );
 
     final Widget valueText = value == null || reduceMotion
@@ -57,18 +58,18 @@ class AchievementCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
           color: tone.isDark
-              ? AppColors.navyLight.withValues(alpha: 0.35)
+              ? AppColors.primaryLight.withValues(alpha: 0.35)
               : AppColors.white,
           border: Border(
-            top: const BorderSide(color: AppColors.gold, width: 2),
+            top: const BorderSide(color: AppColors.accent, width: 2),
             left: BorderSide(
-              color: tone.isDark ? AppColors.navyLight : AppColors.border,
+              color: tone.isDark ? AppColors.primaryLight : AppColors.border,
             ),
             right: BorderSide(
-              color: tone.isDark ? AppColors.navyLight : AppColors.border,
+              color: tone.isDark ? AppColors.primaryLight : AppColors.border,
             ),
             bottom: BorderSide(
-              color: tone.isDark ? AppColors.navyLight : AppColors.border,
+              color: tone.isDark ? AppColors.primaryLight : AppColors.border,
             ),
           ),
         ),

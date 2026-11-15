@@ -129,7 +129,7 @@ class _SampleTag extends StatelessWidget {
         horizontal: AppSpacing.xs,
         vertical: AppSpacing.xxs,
       ),
-      color: AppColors.navy.withValues(alpha: 0.85),
+      color: AppColors.primary.withValues(alpha: 0.85),
       child: Text(
         SiteImageView.sampleTag,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(

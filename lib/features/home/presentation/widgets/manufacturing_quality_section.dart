@@ -53,7 +53,7 @@ class ManufacturingQualitySection extends StatelessWidget {
               const Icon(
                 Icons.info_outline,
                 size: 20,
-                color: AppColors.inkMuted,
+                color: AppColors.textMuted,
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(

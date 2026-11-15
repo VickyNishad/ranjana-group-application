@@ -25,9 +25,13 @@ class HeroSlide {
     required this.image,
     required this.primary,
     this.secondary,
+    this.highlight,
   });
 
   final String headline;
+
+  /// Part of [headline] shown in the accent colour (styling only).
+  final String? highlight;
   final String body;
   final SiteImage image;
   final SlideAction primary;
@@ -291,13 +295,13 @@ class _Background extends StatelessWidget {
               end: wide ? Alignment.centerRight : Alignment.bottomCenter,
               colors: wide
                   ? [
-                      AppColors.navyDeep.withValues(alpha: 0.92),
-                      AppColors.navy.withValues(alpha: 0.75),
-                      AppColors.navy.withValues(alpha: 0.25),
+                      AppColors.primaryDark.withValues(alpha: 0.92),
+                      AppColors.primary.withValues(alpha: 0.75),
+                      AppColors.primary.withValues(alpha: 0.25),
                     ]
                   : [
-                      AppColors.navyDeep.withValues(alpha: 0.85),
-                      AppColors.navy.withValues(alpha: 0.80),
+                      AppColors.primaryDark.withValues(alpha: 0.85),
+                      AppColors.primary.withValues(alpha: 0.80),
                     ],
               stops: wide ? const [0, 0.5, 1] : null,
             ),
@@ -337,13 +341,13 @@ class _SlideContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 56, height: 3, color: AppColors.gold),
+          Container(width: 56, height: 3, color: AppColors.accent),
           const SizedBox(height: AppSpacing.lg),
           Semantics(
             container: true,
             header: true,
-            child: Text(
-              slide.headline,
+            child: Text.rich(
+              _headlineSpan(slide),
               style: text.displayLarge?.copyWith(color: AppColors.white),
             ),
           ),
@@ -421,9 +425,21 @@ class _ActionButton extends StatelessWidget {
           )
         : OutlinedButton(
             onPressed: () => context.go(action.path),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.white,
-              side: const BorderSide(color: AppColors.white, width: 1.5),
+            // Secondary CTA on dark imagery: transparent, white border.
+            style: ButtonStyle(
+              foregroundColor: const WidgetStatePropertyAll(AppColors.white),
+              backgroundColor: WidgetStateProperty.resolveWith(
+                (s) =>
+                    s.contains(WidgetState.hovered) ||
+                        s.contains(WidgetState.pressed)
+                    ? AppColors.white.withValues(alpha: 0.12)
+                    : Colors.transparent,
+              ),
+              side: WidgetStateProperty.resolveWith(
+                (s) => s.contains(WidgetState.focused)
+                    ? const BorderSide(color: AppColors.accent, width: 2.5)
+                    : const BorderSide(color: AppColors.white, width: 1.5),
+              ),
             ),
             child: Text(action.label),
           );
@@ -457,8 +473,8 @@ class _Controls extends StatelessWidget {
     if (count < 2) return const SizedBox.shrink();
     final iconStyle = IconButton.styleFrom(
       foregroundColor: AppColors.white,
-      backgroundColor: AppColors.navyDeep.withValues(alpha: 0.55),
-      side: const BorderSide(color: AppColors.navyLight),
+      backgroundColor: AppColors.primaryDark.withValues(alpha: 0.55),
+      side: const BorderSide(color: AppColors.primaryLight),
     );
 
     return Row(
@@ -481,8 +497,8 @@ class _Controls extends StatelessWidget {
                     width: i == index ? 28 : 12,
                     height: 4,
                     color: i == index
-                        ? AppColors.gold
-                        : AppColors.white.withValues(alpha: 0.5),
+                        ? AppColors.accent
+                        : AppColors.white.withValues(alpha: 0.7),
                   ),
                 ),
               ),
@@ -517,4 +533,22 @@ class _Controls extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Headline with the optional highlight phrase in the accent colour.
+TextSpan _headlineSpan(HeroSlide slide) {
+  final h = slide.highlight;
+  final i = h == null ? -1 : slide.headline.indexOf(h);
+  if (h == null || i < 0) return TextSpan(text: slide.headline);
+  return TextSpan(
+    children: [
+      if (i > 0) TextSpan(text: slide.headline.substring(0, i)),
+      TextSpan(
+        text: h,
+        style: const TextStyle(color: AppColors.accent),
+      ),
+      if (i + h.length < slide.headline.length)
+        TextSpan(text: slide.headline.substring(i + h.length)),
+    ],
+  );
 }

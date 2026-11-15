@@ -46,9 +46,9 @@ abstract final class AppSpacing {
   static const headerHeight = ResponsiveValue<double>(mobile: 64, laptop: 80);
 
   // ---- Shape ---------------------------------------------------------------
-  /// Industrial look: near-square corners. Do not exceed [radiusMd].
-  static const double radiusSm = 2;
-  static const double radiusMd = 4;
+  /// Industrial look: crisp, lightly rounded corners. Do not exceed [radiusMd].
+  static const double radiusSm = 4;
+  static const double radiusMd = 6;
 
   // ---- Accessibility -------------------------------------------------------
   /// Minimum interactive target size (WCAG 2.5.5 / Material guidance).

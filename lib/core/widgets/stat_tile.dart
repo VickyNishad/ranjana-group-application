@@ -29,7 +29,7 @@ class StatTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.only(left: AppSpacing.md),
         decoration: const BoxDecoration(
-          border: Border(left: BorderSide(color: AppColors.gold, width: 2)),
+          border: Border(left: BorderSide(color: AppColors.accent, width: 2)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

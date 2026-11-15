@@ -22,7 +22,7 @@ class PlaceholderNotice extends StatelessWidget {
       child: DecoratedBox(
         decoration: const BoxDecoration(
           color: AppColors.noticeBg,
-          border: Border(left: BorderSide(color: AppColors.gold, width: 3)),
+          border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(

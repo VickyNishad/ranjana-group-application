@@ -346,7 +346,7 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.navy,
+                            color: AppColors.primary,
                             semanticsLabel: 'Submitting',
                           ),
                         )
@@ -447,7 +447,7 @@ class _DemoModeBanner extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: const BoxDecoration(
           color: AppColors.noticeBg,
-          border: Border(left: BorderSide(color: AppColors.gold, width: 4)),
+          border: Border(left: BorderSide(color: AppColors.accent, width: 4)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -567,16 +567,18 @@ class _ConsentField extends StatelessWidget {
                       Text(
                         'I agree that Ranjana Group may use these details to '
                         'respond to my enquiry, as described in the ',
-                        style: text.bodySmall?.copyWith(color: AppColors.ink),
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       InkWell(
                         onTap: () => context.go(AppRoutes.privacy.path),
                         child: Text(
                           'Privacy Policy',
                           style: text.bodySmall?.copyWith(
-                            color: AppColors.goldText,
+                            color: AppColors.accentText,
                             decoration: TextDecoration.underline,
-                            decorationColor: AppColors.goldText,
+                            decorationColor: AppColors.accentText,
                           ),
                         ),
                       ),

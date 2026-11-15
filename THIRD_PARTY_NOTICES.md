@@ -18,8 +18,8 @@ use does not imply endorsement.
 
 ## Fonts
 
-Montserrat and Inter — SIL Open Font License 1.1
-(`assets/fonts/OFL-Montserrat.txt`, `assets/fonts/OFL-Inter.txt`).
+Poppins (© 2020 The Poppins Project Authors) — SIL Open Font License 1.1
+(`assets/fonts/OFL-Poppins.txt`).
 
 ## Sample images
 

@@ -15,6 +15,7 @@ abstract final class HeroSlides {
   static const slides = <HeroSlide>[
     HeroSlide(
       headline: 'Transforming Used Oil Into Refined Value.',
+      highlight: 'Refined Value.',
       body:
           'Delivering quality-focused refined oil products through '
           'responsible processing and reliable manufacturing.',
@@ -24,6 +25,7 @@ abstract final class HeroSlides {
     ),
     HeroSlide(
       headline: 'Giving Used Oil a Second Life',
+      highlight: 'Second Life',
       body:
           'Returning used oil to productive use through re-refining and '
           'responsible processing.',
@@ -33,6 +35,7 @@ abstract final class HeroSlides {
     ),
     HeroSlide(
       headline: 'Base Oil, Lubricants and Grease',
+      highlight: 'Lubricants and Grease',
       body:
           'Refined oil products for business buyers in India and '
           'international markets. Request a quotation for your requirement.',

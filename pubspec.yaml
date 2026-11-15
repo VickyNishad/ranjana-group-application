@@ -44,23 +44,13 @@ flutter:
   # Bundled locally (SIL Open Font License, see assets/fonts/OFL-*.txt)
   # so the site never depends on a runtime font CDN request.
   fonts:
-    - family: Montserrat
+    - family: Poppins
       fonts:
-        - asset: assets/fonts/Montserrat-500.ttf
-          weight: 500
-        - asset: assets/fonts/Montserrat-600.ttf
-          weight: 600
-        - asset: assets/fonts/Montserrat-700.ttf
-          weight: 700
-        - asset: assets/fonts/Montserrat-800.ttf
-          weight: 800
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter-400.ttf
+        - asset: assets/fonts/Poppins-400.ttf
           weight: 400
-        - asset: assets/fonts/Inter-500.ttf
+        - asset: assets/fonts/Poppins-500.ttf
           weight: 500
-        - asset: assets/fonts/Inter-600.ttf
+        - asset: assets/fonts/Poppins-600.ttf
           weight: 600
-        - asset: assets/fonts/Inter-700.ttf
+        - asset: assets/fonts/Poppins-700.ttf
           weight: 700

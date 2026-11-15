@@ -37,20 +37,20 @@ class FeatureCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: dark
-            ? AppColors.navyLight.withValues(alpha: 0.35)
+            ? AppColors.primaryLight.withValues(alpha: 0.35)
             : (tone == SectionTone.grey
                   ? AppColors.white
-                  : AppColors.lightGrey),
+                  : AppColors.surfaceMuted),
         border: Border(
-          top: const BorderSide(color: AppColors.gold, width: 2),
+          top: const BorderSide(color: AppColors.accent, width: 2),
           left: BorderSide(
-            color: dark ? AppColors.navyLight : AppColors.border,
+            color: dark ? AppColors.primaryLight : AppColors.border,
           ),
           right: BorderSide(
-            color: dark ? AppColors.navyLight : AppColors.border,
+            color: dark ? AppColors.primaryLight : AppColors.border,
           ),
           bottom: BorderSide(
-            color: dark ? AppColors.navyLight : AppColors.border,
+            color: dark ? AppColors.primaryLight : AppColors.border,
           ),
         ),
       ),
@@ -65,7 +65,7 @@ class FeatureCard extends StatelessWidget {
               Icon(
                 icon,
                 size: 32,
-                color: dark ? AppColors.gold : AppColors.goldText,
+                color: dark ? AppColors.accent : AppColors.accentText,
               ),
             if (leading != null || icon != null)
               const SizedBox(height: AppSpacing.md),

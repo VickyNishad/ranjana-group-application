@@ -25,7 +25,7 @@ class MobileNavDrawer extends StatelessWidget {
 
     return Drawer(
       width: width < 400 ? width * 0.88 : 360,
-      backgroundColor: AppColors.navy,
+      backgroundColor: AppColors.primary,
       shape: const RoundedRectangleBorder(),
       semanticLabel: 'Site navigation',
       child: SafeArea(
@@ -77,7 +77,7 @@ class MobileNavDrawer extends StatelessWidget {
                   TextButton(
                     onPressed: () => goTo(link.path),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.onNavyMuted,
+                      foregroundColor: AppColors.onPrimaryMuted,
                       padding: EdgeInsets.zero,
                       textStyle: text.bodySmall,
                     ),
@@ -110,7 +110,7 @@ class _DrawerLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.titleMedium?.copyWith(
-      color: active ? AppColors.gold : AppColors.white,
+      color: active ? AppColors.accent : AppColors.white,
       fontSize: 17,
     );
     return Semantics(
@@ -125,10 +125,10 @@ class _DrawerLink extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               left: BorderSide(
-                color: active ? AppColors.gold : Colors.transparent,
+                color: active ? AppColors.accent : Colors.transparent,
                 width: 3,
               ),
-              bottom: const BorderSide(color: AppColors.navyLight),
+              bottom: const BorderSide(color: AppColors.primaryLight),
             ),
           ),
           child: Padding(

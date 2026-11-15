@@ -38,7 +38,7 @@ class _SeoPageState extends State<SeoPage> {
   Widget build(BuildContext context) {
     return Title(
       title: widget.meta.documentTitle,
-      color: AppColors.navy,
+      color: AppColors.primary,
       child: widget.child,
     );
   }

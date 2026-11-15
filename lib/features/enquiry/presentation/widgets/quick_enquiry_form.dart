@@ -179,7 +179,7 @@ class _QuickEnquiryFormState extends ConsumerState<QuickEnquiryForm> {
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.navy,
+                          color: AppColors.primary,
                           semanticsLabel: 'Sending enquiry',
                         ),
                       )
@@ -249,9 +249,9 @@ class _PrivacyNotice extends StatelessWidget {
           child: Text(
             'Privacy Policy',
             style: text.bodySmall?.copyWith(
-              color: AppColors.goldText,
+              color: AppColors.accentText,
               decoration: TextDecoration.underline,
-              decorationColor: AppColors.goldText,
+              decorationColor: AppColors.accentText,
             ),
           ),
         ),
@@ -328,7 +328,7 @@ class _SentView extends StatelessWidget {
               color: delivered ? AppColors.white : AppColors.noticeBg,
               border: Border(
                 left: BorderSide(
-                  color: delivered ? AppColors.success : AppColors.gold,
+                  color: delivered ? AppColors.success : AppColors.accent,
                   width: 4,
                 ),
               ),
@@ -355,7 +355,7 @@ class _SentView extends StatelessWidget {
                               : QuickEnquiryForm.demoSentTitle,
                           style: text.titleLarge?.copyWith(
                             color: delivered
-                                ? AppColors.navy
+                                ? AppColors.primary
                                 : AppColors.noticeText,
                           ),
                         ),
@@ -370,7 +370,7 @@ class _SentView extends StatelessWidget {
                                   'Please contact Ranjana Group directly.',
                         style: text.bodyMedium?.copyWith(
                           color: delivered
-                              ? AppColors.ink
+                              ? AppColors.textSecondary
                               : AppColors.noticeText,
                         ),
                       ),

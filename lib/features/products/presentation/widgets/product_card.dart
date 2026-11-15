@@ -71,7 +71,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
             color: AppColors.white,
             border: Border(
               top: BorderSide(
-                color: _raised ? AppColors.gold : AppColors.border,
+                color: _raised ? AppColors.accent : AppColors.border,
                 width: _raised ? 3 : 1,
               ),
               left: const BorderSide(color: AppColors.border),
@@ -81,7 +81,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
             boxShadow: _raised
                 ? const [
                     BoxShadow(
-                      color: Color(0x1F10243A),
+                      color: AppColors.shadowStrong,
                       blurRadius: 24,
                       offset: Offset(0, 10),
                     ),
@@ -158,7 +158,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                                   TextSpan(
                                     text: 'Applications: ',
                                     style: text.labelMedium?.copyWith(
-                                      color: AppColors.navy,
+                                      color: AppColors.primary,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -200,7 +200,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                         semanticsLabel: 'View details of ${product.name}',
                       ),
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.goldText,
+                        foregroundColor: AppColors.accentText,
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                       ),
                     ),

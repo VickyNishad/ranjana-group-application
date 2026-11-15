@@ -43,7 +43,7 @@ class ProductDocuments extends StatelessWidget {
                   children: [
                     const Icon(
                       Icons.picture_as_pdf_outlined,
-                      color: AppColors.goldText,
+                      color: AppColors.accentText,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Flexible(

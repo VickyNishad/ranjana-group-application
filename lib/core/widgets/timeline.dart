@@ -43,7 +43,7 @@ class Timeline extends StatelessWidget {
                         width: 14,
                         height: 14,
                         decoration: BoxDecoration(
-                          color: AppColors.gold,
+                          color: AppColors.accent,
                           border: Border.all(color: tone.background, width: 3),
                         ),
                       ),

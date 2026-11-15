@@ -17,7 +17,7 @@ class FacilityList extends StatelessWidget {
   Widget build(BuildContext context) {
     final tone = SectionTone.of(context);
     final text = Theme.of(context).textTheme;
-    final divider = tone.isDark ? AppColors.navyLight : AppColors.border;
+    final divider = tone.isDark ? AppColors.primaryLight : AppColors.border;
 
     return Column(
       children: [

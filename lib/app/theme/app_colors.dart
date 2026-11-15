@@ -1,65 +1,100 @@
 import 'package:flutter/painting.dart';
 
-/// Ranjana Group brand palette — the ONLY place colours are defined.
+/// Ranjana Group design tokens — the ONLY place colours are defined.
 ///
-/// Contrast rules (WCAG 2.1 AA, verified in test/app/theme/app_colors_test.dart):
-/// * [gold] is a **decorative / CTA-fill** colour. It fails as text on white
-///   (≈2.6:1), so never use it for text on light backgrounds — use
-///   [goldText] instead. Gold on [navy] passes (≈6.1:1).
-/// * Navy-on-gold button labels pass (≈6.1:1).
+/// Palette: Deep Navy, Industrial Blue, Vibrant Orange (+ Amber highlight),
+/// White and Light Grey. Orange is an ACCENT, not a dominant background.
+///
+/// Contrast rules (WCAG 2.1 AA, verified in
+/// test/app/theme/app_colors_test.dart):
+/// * [accent] (#FF7900) is for fills, icons, borders, highlights and text on
+///   navy. It fails as text on white (2.6:1) — use [accentText] there.
+/// * Labels on [accent] buttons are [primary] navy (6.4:1), never white.
+/// * [highlight] amber is for navy backgrounds only.
 abstract final class AppColors {
   // ---- Brand ---------------------------------------------------------------
-  /// Primary Navy — headers, footer, dark sections, headings.
-  static const navy = Color(0xFF10243A);
+  /// Primary — Deep Navy: header, footer, dark sections, brand identity.
+  static const primary = Color(0xFF071D3A);
 
-  /// Deeper navy for footer base and image overlays.
-  static const navyDeep = Color(0xFF0A1828);
+  /// Darker navy for the footer base and image overlays.
+  static const primaryDark = Color(0xFF04142A);
 
-  /// Lifted navy for hover/borders on dark sections.
-  static const navyLight = Color(0xFF1C3652);
+  /// Lifted navy for borders/dividers/hover on dark sections.
+  static const primaryLight = Color(0xFF17325A);
 
-  /// Industrial Gold — CTA fills, accent rules, markers. Not for text on light.
-  static const gold = Color(0xFFC99A3B);
+  /// Secondary — Industrial Blue: secondary dark surfaces and accents.
+  static const secondary = Color(0xFF123F70);
 
-  /// Gold hover/pressed state.
-  static const goldDark = Color(0xFFB0832A);
+  /// Accent — Vibrant Orange: CTA fills, icons, indicators, highlights.
+  static const accent = Color(0xFFFF7900);
 
-  /// Accessible bronze-gold for text/links on white and light grey.
-  static const goldText = Color(0xFF8A6420);
+  /// Accent hover (navy label 7.2:1).
+  static const accentHover = Color(0xFFFF8C1A);
 
+  /// Accent pressed (navy label 5.4:1).
+  static const accentPressed = Color(0xFFE86E00);
+
+  /// Accessible orange for text, links and labels on white / light grey.
+  static const accentText = Color(0xFFC2410C);
+
+  /// Amber highlight — numbers and highlights on navy only.
+  static const highlight = Color(0xFFF59E0B);
+
+  // ---- Surfaces ------------------------------------------------------------
   static const white = Color(0xFFFFFFFF);
 
-  /// Light Grey — alternating section backgrounds.
-  static const lightGrey = Color(0xFFF3F5F7);
+  /// Page background.
+  static const background = white;
 
-  // ---- Third-party brand ------------------------------------------------
+  /// Cards, inputs, dialogs.
+  static const surface = white;
+
+  /// Light Grey — alternating section backgrounds, logo frames.
+  static const surfaceMuted = Color(0xFFF2F5F9);
+
+  // ---- Text ----------------------------------------------------------------
+  /// Headings and strong text on light backgrounds (Dark Text).
+  static const textPrimary = Color(0xFF152B4A);
+
+  /// Body text on light backgrounds (Body Text).
+  static const textSecondary = Color(0xFF46566B);
+
+  /// Captions, meta, helper text (≥ 4.9:1 on light grey).
+  static const textMuted = Color(0xFF5B6B80);
+
+  /// Supporting text on navy backgrounds (light grey).
+  static const onPrimaryMuted = Color(0xFFC3CEDC);
+
+  // ---- Lines ---------------------------------------------------------------
+  /// Hairline borders and dividers on light backgrounds.
+  static const border = Color(0xFFDCE4ED);
+
+  /// Form-field outlines (≥ 3:1 against white, WCAG 1.4.11).
+  static const inputBorder = Color(0xFF7D8DA3);
+
+  /// Image placeholder panel fill.
+  static const placeholderFill = Color(0xFF123F70);
+
+  // ---- Status --------------------------------------------------------------
+  static const success = Color(0xFF15803D);
+  static const warning = Color(0xFFB45309);
+  static const error = Color(0xFFB42318);
+
+  /// DEMO / PLACEHOLDER notices (orange-tinted, text 8.5:1).
+  static const noticeBg = Color(0xFFFFF1E6);
+  static const noticeText = Color(0xFF7C2D12);
+
+  // ---- Shadows -------------------------------------------------------------
+  /// Subtle navy-tinted shadow for cards.
+  static const shadow = Color(0x14071D3A);
+
+  /// Stronger shadow for raised/hovered cards and the condensed header.
+  static const shadowStrong = Color(0x29071D3A);
+
+  // ---- Third-party brand ---------------------------------------------------
   /// Official WhatsApp green — floating WhatsApp button only.
   static const whatsappGreen = Color(0xFF25D366);
 
   /// Desaturated fill for the disabled (placeholder) WhatsApp button.
   static const whatsappPlaceholder = Color(0xFF7C8792);
-
-  // ---- Neutrals ------------------------------------------------------------
-  /// Body text on light backgrounds.
-  static const ink = Color(0xFF2B3A4A);
-
-  /// Secondary text on light backgrounds.
-  static const inkMuted = Color(0xFF5A6876);
-
-  /// Hairline borders and dividers on light backgrounds.
-  static const border = Color(0xFFD9DEE3);
-
-  /// Secondary text on navy backgrounds.
-  static const onNavyMuted = Color(0xFFB8C2CC);
-
-  /// Placeholder image panel fill.
-  static const placeholderFill = Color(0xFF1A3049);
-
-  // ---- Feedback ------------------------------------------------------------
-  static const error = Color(0xFFB3261E);
-  static const success = Color(0xFF1E6B3A);
-
-  /// Background for DEMO / PLACEHOLDER notices.
-  static const noticeBg = Color(0xFFFFF4DC);
-  static const noticeText = Color(0xFF6B4A0E);
 }

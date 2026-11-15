@@ -19,7 +19,7 @@ class PageHeader extends StatelessWidget {
     final pad = AppSpacing.sectionVertical.resolve(bp) * 0.75;
 
     return ColoredBox(
-      color: AppColors.lightGrey,
+      color: AppColors.surfaceMuted,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: pad),
         child: ContentContainer(
@@ -29,7 +29,7 @@ class PageHeader extends StatelessWidget {
               if (eyebrow != null) ...[
                 Row(
                   children: [
-                    Container(width: 32, height: 2, color: AppColors.gold),
+                    Container(width: 32, height: 2, color: AppColors.accent),
                     const SizedBox(width: AppSpacing.sm),
                     Flexible(
                       child: Text(

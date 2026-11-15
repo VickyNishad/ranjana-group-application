@@ -41,7 +41,7 @@ class ClientCard extends ConsumerWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x14000000),
+            color: AppColors.shadow,
             blurRadius: 12,
             offset: Offset(0, 4),
           ),
@@ -53,7 +53,7 @@ class ClientCard extends ConsumerWidget {
           Container(
             key: const Key('client-logo-box'),
             height: logoBoxHeight,
-            color: AppColors.lightGrey,
+            color: AppColors.surfaceMuted,
             padding: const EdgeInsets.all(AppSpacing.md),
             alignment: Alignment.center,
             child: logo != null
@@ -70,7 +70,7 @@ class ClientCard extends ConsumerWidget {
                       children: [
                         const Icon(
                           Icons.image_outlined,
-                          color: AppColors.inkMuted,
+                          color: AppColors.textMuted,
                           size: 20,
                         ),
                         const SizedBox(width: AppSpacing.xs),
@@ -85,7 +85,7 @@ class ClientCard extends ConsumerWidget {
                     ),
                   ),
           ),
-          Container(height: 2, color: AppColors.gold),
+          Container(height: 2, color: AppColors.accent),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -102,7 +102,7 @@ class ClientCard extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                         fontSize: 24,
                         height: 1.2,
-                        color: AppColors.navy,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -110,7 +110,7 @@ class ClientCard extends ConsumerWidget {
                   Text(
                     client.companyName,
                     style: text.labelMedium?.copyWith(
-                      color: AppColors.goldText,
+                      color: AppColors.accentText,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -130,7 +130,7 @@ class ClientCard extends ConsumerWidget {
                         ),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
-                          foregroundColor: AppColors.goldText,
+                          foregroundColor: AppColors.accentText,
                         ),
                         iconAlignment: IconAlignment.end,
                         icon: const Icon(Icons.open_in_new, size: 16),

@@ -219,13 +219,13 @@ String renderPage(String template, StaticPage page, {String? siteUrl}) {
 const _style = '''
   <style>
     body{margin:0}
-    noscript{display:block;font-family:system-ui,sans-serif;padding:16px 24px;color:#5A6876}
-    #seo-content{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2B3A4A;max-width:960px;margin:0 auto;padding:0 24px}
-    #seo-content header{background:#10243A;margin:0 -24px;padding:16px 24px}
+    noscript{display:block;font-family:system-ui,sans-serif;padding:16px 24px;color:#5B6B80}
+    #seo-content{font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#46566B;max-width:960px;margin:0 auto;padding:0 24px}
+    #seo-content header{background:#071D3A;margin:0 -24px;padding:16px 24px}
     #seo-content header a{color:#fff;margin-right:16px;text-decoration:none;line-height:2}
     #seo-content .brand{font-weight:700;display:block}
-    #seo-content h1{color:#10243A}
-    #seo-content a{color:#8A6420}
+    #seo-content h1{color:#152B4A}
+    #seo-content a{color:#C2410C}
     #seo-content footer a{margin-right:16px}
     #seo-content:has(~ flutter-view){display:none}
   </style>''';

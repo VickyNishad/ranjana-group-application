@@ -97,7 +97,9 @@ class _UnverifiedBanner extends StatelessWidget {
                     'Client relationships and permission to publish them '
                     'have not been confirmed. This section is hidden in '
                     'production builds.',
-                    style: text.bodySmall?.copyWith(color: AppColors.ink),
+                    style: text.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -129,7 +131,7 @@ class _GeneralInfoNote extends StatelessWidget {
       key: const Key('clients-general-info-note'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.info_outline, size: 20, color: AppColors.inkMuted),
+        const Icon(Icons.info_outline, size: 20, color: AppColors.textMuted),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: Text(

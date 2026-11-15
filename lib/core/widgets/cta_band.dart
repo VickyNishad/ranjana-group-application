@@ -46,7 +46,7 @@ class CtaBand extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           body,
-          style: text.bodyLarge?.copyWith(color: AppColors.onNavyMuted),
+          style: text.bodyLarge?.copyWith(color: AppColors.onPrimaryMuted),
         ),
       ],
     );
@@ -78,7 +78,7 @@ class CtaBand extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.only(left: AppSpacing.lg),
         decoration: const BoxDecoration(
-          border: Border(left: BorderSide(color: AppColors.gold, width: 4)),
+          border: Border(left: BorderSide(color: AppColors.accent, width: 4)),
         ),
         child: context.breakpoint.isDesktop
             ? Row(

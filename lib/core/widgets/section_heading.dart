@@ -45,7 +45,7 @@ class SectionHeading extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(width: 32, height: 2, color: AppColors.gold),
+                  Container(width: 32, height: 2, color: AppColors.accent),
                   const SizedBox(width: AppSpacing.sm),
                   Flexible(
                     child: Text(

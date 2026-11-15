@@ -44,7 +44,7 @@ class BrandWordmark extends StatelessWidget {
                   Container(
                     width: 4,
                     height: mainSize * 1.9,
-                    color: AppColors.gold,
+                    color: AppColors.accent,
                   ),
                   const SizedBox(width: 10),
                   Column(
@@ -55,7 +55,7 @@ class BrandWordmark extends StatelessWidget {
                         'RANJANA',
                         style: TextStyle(
                           fontFamily: AppTypography.headingFamily,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: mainSize,
                           height: 1,
                           letterSpacing: 1.5,
@@ -71,7 +71,7 @@ class BrandWordmark extends StatelessWidget {
                           fontSize: mainSize * 0.5,
                           height: 1,
                           letterSpacing: mainSize * 0.42,
-                          color: AppColors.gold,
+                          color: AppColors.accent,
                         ),
                       ),
                     ],

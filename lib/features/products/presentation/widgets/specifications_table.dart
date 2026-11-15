@@ -35,7 +35,7 @@ class SpecificationsTable extends StatelessWidget {
       value ?? pending,
       semanticsLabel: missing ? 'Pending, not yet provided' : null,
       style: (bold ? text.titleSmall : text.bodyMedium)?.copyWith(
-        color: missing ? AppColors.inkMuted : AppColors.ink,
+        color: missing ? AppColors.textMuted : AppColors.textSecondary,
         fontStyle: missing ? FontStyle.italic : null,
       ),
     );
@@ -62,7 +62,7 @@ class SpecificationsTable extends StatelessWidget {
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         TableRow(
-          decoration: const BoxDecoration(color: AppColors.navy),
+          decoration: const BoxDecoration(color: AppColors.primary),
           children: [
             for (final h in _headers)
               Semantics(
@@ -81,7 +81,7 @@ class SpecificationsTable extends StatelessWidget {
         for (var i = 0; i < rows.length; i++)
           TableRow(
             decoration: BoxDecoration(
-              color: i.isOdd ? AppColors.lightGrey : AppColors.white,
+              color: i.isOdd ? AppColors.surfaceMuted : AppColors.white,
             ),
             children: [
               Padding(

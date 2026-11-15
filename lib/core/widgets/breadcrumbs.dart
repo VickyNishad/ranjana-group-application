@@ -38,9 +38,9 @@ class Breadcrumbs extends StatelessWidget {
                   child: Text(
                     crumbs[i].label,
                     style: text?.copyWith(
-                      color: AppColors.goldText,
+                      color: AppColors.accentText,
                       decoration: TextDecoration.underline,
-                      decorationColor: AppColors.goldText,
+                      decorationColor: AppColors.accentText,
                     ),
                   ),
                 ),
@@ -48,7 +48,7 @@ class Breadcrumbs extends StatelessWidget {
             else
               Text(
                 crumbs[i].label,
-                style: text?.copyWith(color: AppColors.ink),
+                style: text?.copyWith(color: AppColors.textSecondary),
               ),
             if (i < crumbs.length - 1)
               ExcludeSemantics(child: Text('/', style: text)),

@@ -23,21 +23,17 @@ const kTestWidths = <double>[
 /// Portrait height used for phones/tablets, landscape height for desktops.
 double portraitHeightFor(double width) => width < 1024 ? width * 2.1 : 900;
 
-/// Loads the bundled Montserrat/Inter fonts so layout tests measure real
-/// glyph widths instead of the test font (overflow checks are realistic).
+/// Loads the bundled Poppins font so layout tests measure real glyph widths
+/// instead of the test font (overflow checks are realistic).
 Future<void> loadAppFonts() async {
   Future<ByteData> read(String path) async =>
       ByteData.view(Uint8List.fromList(await File(path).readAsBytes()).buffer);
 
-  final montserrat = FontLoader('Montserrat');
-  final inter = FontLoader('Inter');
-  for (final w in [500, 600, 700, 800]) {
-    montserrat.addFont(read('assets/fonts/Montserrat-$w.ttf'));
-  }
+  final poppins = FontLoader('Poppins');
   for (final w in [400, 500, 600, 700]) {
-    inter.addFont(read('assets/fonts/Inter-$w.ttf'));
+    poppins.addFont(read('assets/fonts/Poppins-$w.ttf'));
   }
-  await Future.wait([montserrat.load(), inter.load()]);
+  await poppins.load();
 }
 
 /// Sets the test viewport to [size] at DPR 1 and resets it after the test.

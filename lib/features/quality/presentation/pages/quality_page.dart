@@ -137,7 +137,7 @@ class _CertificationsSection extends ConsumerWidget {
                 children: [
                   const Icon(
                     Icons.workspace_premium_outlined,
-                    color: AppColors.goldText,
+                    color: AppColors.accentText,
                     size: 32,
                   ),
                   const SizedBox(width: AppSpacing.md),
