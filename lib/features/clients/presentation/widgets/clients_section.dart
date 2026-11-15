@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
+import '../../../../core/widgets/auto_scroll_marquee.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../domain/client.dart';
@@ -22,6 +23,7 @@ class ClientsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final clients = ref.watch(visibleClientsProvider);
+    final preview = ref.watch(clientsPreviewModeProvider);
     if (clients.isEmpty) return const SizedBox.shrink();
 
     return SiteSection(
@@ -40,12 +42,18 @@ class ClientsSection extends ConsumerWidget {
             intro: ClientsContent.intro,
           ),
           const SizedBox(height: AppSpacing.xl),
-          ResponsiveGrid(
-            // Larger cards: 1 per row on phones, 2 on tablets, 3 on desktops.
-            columns: const ResponsiveValue(mobile: 1, tablet: 2, laptop: 3),
-            minItemWidth: 260,
-            alignment: WrapAlignment.center,
-            children: [for (final c in clients) ClientCard(client: c)],
+          if (preview) ...[
+            const _GeneralInfoNote(),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          AutoScrollMarquee(
+            key: const Key('clients-marquee'),
+            semanticLabel: 'Client companies',
+            itemWidth: _cardWidth(context),
+            items: [
+              for (final c in clients)
+                ClientCard(client: c, showStatus: preview),
+            ],
           ),
         ],
       ),
@@ -97,6 +105,39 @@ class _UnverifiedBanner extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Card width: about one card per phone screen, wider on larger screens.
+double _cardWidth(BuildContext context) {
+  final width = MediaQuery.sizeOf(context).width;
+  final bp = context.breakpoint;
+  if (bp.isMobile) {
+    final gutter = AppSpacing.pageGutter.resolve(bp);
+    return (width - 2 * gutter - AppSpacing.xxl).clamp(240, 300);
+  }
+  return bp.isTablet ? 320 : 340;
+}
+
+class _GeneralInfoNote extends StatelessWidget {
+  const _GeneralInfoNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      key: const Key('clients-general-info-note'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.info_outline, size: 20, color: AppColors.inkMuted),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            ClientsContent.generalInfoNote,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+      ],
     );
   }
 }

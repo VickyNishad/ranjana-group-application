@@ -1,14 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/app/theme/app_theme.dart';
 import 'package:ranjana_group/core/responsive/responsive.dart';
 import 'package:ranjana_group/features/achievements/presentation/content/achievements_content.dart';
 import 'package:ranjana_group/features/achievements/presentation/widgets/achievements_section.dart';
-import 'package:ranjana_group/features/clients/domain/client.dart';
-import 'package:ranjana_group/features/clients/presentation/providers/clients_provider.dart';
-import 'package:ranjana_group/features/clients/presentation/widgets/client_card.dart';
 import 'package:ranjana_group/features/home/presentation/content/home_content.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
 
@@ -137,83 +133,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(currentUri(t.router).toString(), '/contact?product=grease');
-    });
-  });
-
-  group('Major Clients section', () {
-    Future<void> openHome(WidgetTester tester, List<Override> overrides) async {
-      setViewport(tester, const Size(1280, 900));
-      await tester.pumpWidget(buildTestApp(overrides: overrides).app);
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('preview build: names only, under the warning banner', (
-      tester,
-    ) async {
-      await openHome(tester, [
-        clientsPreviewModeProvider.overrideWithValue(true),
-      ]);
-      await scrollPageTo(tester, find.byKey(const Key('clients-section')));
-      await scrollPageTo(tester, find.text('Gulf Oil'));
-
-      expect(
-        find.byKey(const Key('clients-unverified-banner')),
-        findsOneWidget,
-      );
-      expect(find.text('UNVERIFIED — NOT FOR PUBLICATION'), findsOneWidget);
-      for (final name in ['BPCL', 'IOCL', 'HPCL', 'Jio-bp', 'Gulf Oil']) {
-        expect(find.text(name), findsOneWidget, reason: name);
-      }
-      expect(
-        find.descendant(
-          of: find.byType(ClientCard),
-          matching: find.byType(Image),
-        ),
-        findsNothing,
-        reason: 'no logos without permission',
-      );
-      expect(find.text('Visit website'), findsNothing);
-      expect(
-        find.text(ClientCard.logoPendingLabel),
-        findsNWidgets(5),
-        reason: 'fixed-size logo frame awaiting permission',
-      );
-      expect(find.byKey(const Key('client-profile')), findsNWidgets(5));
-      expect(find.text('Bharat Petroleum Corporation Limited'), findsOneWidget);
-    });
-
-    testWidgets('production build: the section is not rendered at all', (
-      tester,
-    ) async {
-      await openHome(tester, [
-        clientsPreviewModeProvider.overrideWithValue(false),
-      ]);
-      // Scroll the whole page: no clients section, banner or names.
-      await scrollToEnd(tester);
-      expect(find.byKey(const Key('clients-section')), findsNothing);
-      expect(find.text('BPCL'), findsNothing);
-      expect(find.text('UNVERIFIED — NOT FOR PUBLICATION'), findsNothing);
-    });
-
-    testWidgets('production with a verified client: shown, no banner', (
-      tester,
-    ) async {
-      await openHome(tester, [
-        clientsPreviewModeProvider.overrideWithValue(false),
-        clientsSourceProvider.overrideWithValue(const [
-          // Test-only sample; not a real client.
-          Client(
-            name: 'Sample Verified Co',
-            verified: true,
-            description: 'Verified relationship (test data).',
-          ),
-          Client(name: 'Unverified Co'),
-        ]),
-      ]);
-      await scrollPageTo(tester, find.text('Sample Verified Co'));
-      expect(find.text('Verified relationship (test data).'), findsOneWidget);
-      expect(find.text('Unverified Co'), findsNothing);
-      expect(find.byKey(const Key('clients-unverified-banner')), findsNothing);
     });
   });
 

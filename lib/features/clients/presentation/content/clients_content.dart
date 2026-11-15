@@ -2,62 +2,107 @@ import '../../domain/client.dart';
 
 /// Major Clients section copy and data.
 ///
-/// The names below were SUPPLIED by Ranjana Group but the relationships and
-/// permission to disclose them are NOT YET VERIFIED. Every entry is
-/// `verified: false`, so:
-/// * normal production builds hide the whole section;
-/// * local preview builds show the cards under an
-///   "UNVERIFIED — NOT FOR PUBLICATION" warning.
+/// The five companies were SUPPLIED by Ranjana Group as potential clients.
+/// Their relationship with Ranjana Group and permission to disclose it are
+/// NOT YET VERIFIED, so every entry has `relationshipVerified: false` and
+/// `publicDisclosureApproved: false`:
+/// * production builds hide the whole section;
+/// * local preview builds show it under "UNVERIFIED — NOT FOR PUBLICATION".
 ///
-/// `legalName` and `profile` are neutral PUBLIC facts about each company
-/// (who they are). They deliberately say nothing about any relationship
-/// with Ranjana Group. Relationship text goes in `description` and is shown
-/// only once the client is verified.
+/// Descriptions are general public information about each company,
+/// written from the official sources listed in `descriptionSources`
+/// (researched Nov 2026). They say nothing about Ranjana Group.
 ///
-/// Logos: none are included. They are third-party trademarks; add a logo
-/// file only with written permission from the trademark owner.
+/// Logos: NONE included. No company publishes a licence for third-party
+/// use of its logo; written permission must be obtained first. When it is
+/// granted: add the supplied file under assets/images/clients/, set
+/// `logoAssetPath`, `imageSourceUrl` and
+/// `imagePermissionStatus: ImagePermissionStatus.granted`.
 abstract final class ClientsContent {
   static const eyebrow = 'Major Clients';
   static const title = 'Our clients';
   static const intro =
       'Organisations Ranjana Group works with. Shown only with permission.';
 
+  /// Preview-only note under the heading.
+  static const generalInfoNote =
+      'Descriptions are general company information from official public '
+      'sources. They are not evidence of a relationship with Ranjana Group.';
+
   static const clients = <Client>[
     Client(
-      name: 'BPCL',
-      legalName: 'Bharat Petroleum Corporation Limited',
-      profile:
-          'Government of India-owned oil and gas company headquartered in '
-          'Mumbai, engaged in refining and marketing of petroleum products.',
+      id: 'bpcl',
+      shortName: 'BPCL',
+      companyName: 'Bharat Petroleum Corporation Limited',
+      shortDescription:
+          'A Maharatna public sector oil company operating refineries at '
+          'Mumbai, Kochi and Bina. BPCL markets fuels through a nationwide '
+          'network of more than 20,000 fuel stations, alongside LPG under the '
+          'Bharatgas brand, MAK lubricants, aviation fuel, natural gas and '
+          'pipelines.',
+      officialWebsite: 'https://www.bharatpetroleum.in',
+      descriptionSources: [
+        'https://www.bharatpetroleum.in/about-bpcl/our-journey',
+      ],
     ),
     Client(
-      name: 'IOCL',
-      legalName: 'Indian Oil Corporation Limited',
-      profile:
-          'Government of India-owned oil and gas company headquartered in '
-          'New Delhi, engaged in refining, pipelines and fuel marketing.',
+      id: 'iocl',
+      shortName: 'IOCL',
+      companyName: 'Indian Oil Corporation Limited',
+      shortDescription:
+          "India's flagship Maharatna national oil company and the country's "
+          'largest refiner, founded in 1959. IndianOil\'s business spans the '
+          'hydrocarbon value chain, including refining, pipelines, fuel '
+          'marketing, petrochemicals, natural gas, and exploration and '
+          'production.',
+      officialWebsite: 'https://iocl.com',
+      descriptionSources: [
+        'https://iocl.com/pages/our-business-overview',
+        'https://iocl.com/uploads/Annual_Report-2024-25/about.html',
+      ],
     ),
     Client(
-      name: 'HPCL',
-      legalName: 'Hindustan Petroleum Corporation Limited',
-      profile:
-          'Indian oil and gas company headquartered in Mumbai, engaged in '
-          'refining and marketing of petroleum products; a subsidiary of '
-          'ONGC.',
+      id: 'hpcl',
+      shortName: 'HPCL',
+      companyName: 'Hindustan Petroleum Corporation Limited',
+      shortDescription:
+          'A Maharatna public sector oil company and a subsidiary of ONGC. '
+          'HPCL operates refineries at Mumbai and Visakhapatnam, holds '
+          'interests in joint-venture refineries, and markets fuels, LPG, '
+          'lubricants, aviation fuel and petrochemicals across India.',
+      officialWebsite: 'https://hindustanpetroleum.com',
+      descriptionSources: [
+        'https://hindustanpetroleum.com/hp-heritage',
+        'https://businesstoday.in/current/corporate/government-recognises-ongc-as-promoter-of-hpcl/story/358371.html',
+      ],
     ),
     Client(
-      name: 'Jio-bp',
-      legalName: 'Reliance BP Mobility Limited',
-      profile:
-          'Fuels and mobility joint venture between Reliance Industries and '
-          'bp, operating fuel retail and lubricants businesses in India.',
+      id: 'jiobp',
+      shortName: 'Jio-bp',
+      companyName: 'Reliance BP Mobility Limited',
+      shortDescription:
+          'The fuels and mobility brand of Reliance BP Mobility Limited, a '
+          'joint venture between Reliance Industries (51%) and bp (49%). '
+          'Jio-bp operates fuel stations across India offering petrol, '
+          'diesel, CNG and electric-vehicle charging.',
+      officialWebsite: 'https://www.jiobp.com',
+      descriptionSources: [
+        'https://jiobp.com',
+        'https://en.wikipedia.org/wiki/Jio-bp',
+      ],
     ),
     Client(
-      name: 'Gulf Oil',
-      legalName: 'Gulf Oil Lubricants India Limited',
-      profile:
-          'Lubricants manufacturer and marketer in India, part of the '
-          'Hinduja Group.',
+      id: 'gulf_oil',
+      shortName: 'Gulf Oil',
+      companyName: 'Gulf Oil Lubricants India Limited',
+      shortDescription:
+          'A Hinduja Group company that manufactures and markets lubricants '
+          'for automotive, agricultural and industrial use. It serves retail '
+          'customers through a distributor network and supplies business '
+          'customers including vehicle manufacturers, fleet operators and '
+          'infrastructure firms, and exports to over 25 countries.',
+      officialWebsite: 'https://india.gulfoilltd.com',
+      descriptionSources: ['https://india.gulfoilltd.com/about-us'],
     ),
   ];
 }

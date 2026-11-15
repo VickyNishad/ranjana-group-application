@@ -1,57 +1,99 @@
 import '../../../core/constants/app_config.dart';
 
-/// A client organisation that may be named on the website.
+/// Status of permission to display a company's logo (a third-party
+/// trademark) on the Ranjana Group website.
+enum ImagePermissionStatus {
+  notRequested('Not requested'),
+  requested('Requested — awaiting reply'),
+  granted('Granted in writing'),
+  denied('Denied');
+
+  const ImagePermissionStatus(this.label);
+  final String label;
+}
+
+/// A company that may be presented as a Ranjana Group client.
 ///
-/// IMPORTANT: naming a client is a public business claim. A client must
-/// only be marked [verified] after Ranjana Group confirms BOTH the
-/// relationship AND written permission to disclose it publicly. Logos are
-/// third-party trademarks and need separate written permission.
+/// IMPORTANT: naming a client is a public business claim. A company is
+/// only shown in production when BOTH [relationshipVerified] and
+/// [publicDisclosureApproved] are true. A logo is shown only when
+/// [imagePermissionStatus] is [ImagePermissionStatus.granted].
+///
+/// [shortDescription] is neutral, general information about the company
+/// (who it is) from its official sources. It must NOT describe or imply any
+/// relationship with Ranjana Group.
 class Client {
   const Client({
-    required this.name,
-    this.legalName,
-    this.profile,
-    this.verified = false,
-    this.logoAsset,
-    this.description,
-    this.website,
+    required this.id,
+    required this.shortName,
+    required this.companyName,
+    required this.shortDescription,
+    this.logoAssetPath,
+    this.officialWebsite,
+    this.imageSourceUrl,
+    this.imagePermissionStatus = ImagePermissionStatus.notRequested,
+    this.relationshipVerified = false,
+    this.publicDisclosureApproved = false,
+    this.descriptionSources = const [],
   });
 
-  /// Short display name, e.g. "BPCL".
-  final String name;
+  /// Stable identifier (also used for keys), e.g. `bpcl`.
+  final String id;
 
-  /// Full company name from public sources.
-  final String? legalName;
+  /// Common short name shown as the card title, e.g. "BPCL".
+  final String shortName;
 
-  /// Neutral PUBLIC company profile (who the company is), from public
-  /// information. Must NOT describe any relationship with Ranjana Group.
-  final String? profile;
+  /// Official registered company name.
+  final String companyName;
 
-  /// Relationship confirmed AND public disclosure permitted.
-  final bool verified;
+  /// General company description (30–50 words), not relationship text.
+  final String shortDescription;
 
-  /// Logo file — only with written permission from the trademark owner.
-  final String? logoAsset;
+  /// Local logo file. Only rendered with written permission.
+  final String? logoAssetPath;
 
-  /// Relationship description (what Ranjana Group supplies, since when…).
-  /// Shown only for verified clients.
-  final String? description;
-  final String? website;
+  /// Verified official website (https).
+  final String? officialWebsite;
 
-  /// Logo/description/website are only ever exposed for verified clients,
-  /// even if values were entered prematurely.
-  String? get publicLogo => verified ? logoAsset : null;
-  String? get publicDescription => verified ? description : null;
-  String? get publicWebsite => verified ? website : null;
+  /// Where the logo file was obtained (for the permission record).
+  final String? imageSourceUrl;
+
+  final ImagePermissionStatus imagePermissionStatus;
+
+  /// Ranjana Group has confirmed the business relationship.
+  final bool relationshipVerified;
+
+  /// The company has approved being named publicly as a client.
+  final bool publicDisclosureApproved;
+
+  /// Sources used for [shortDescription] (audit trail; not rendered).
+  final List<String> descriptionSources;
+
+  /// May appear on the production website.
+  bool get isPublishable => relationshipVerified && publicDisclosureApproved;
+
+  /// The logo to render, or null (placeholder frame) without permission.
+  String? get displayLogo =>
+      imagePermissionStatus == ImagePermissionStatus.granted
+      ? logoAssetPath
+      : null;
+
+  /// The website link to render, or null if not a valid https URL.
+  Uri? get websiteUri {
+    final uri = Uri.tryParse(officialWebsite ?? '');
+    return (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty)
+        ? uri
+        : null;
+  }
 }
 
 /// Decides which clients may be shown.
 ///
-/// * Production builds: verified clients only (the section is hidden when
-///   none are verified).
+/// * Production builds: publishable clients only (the section is hidden
+///   when none qualify).
 /// * Local preview (debug builds, or a build made with
-///   `--dart-define=PREVIEW_UNVERIFIED=true`): all clients, with an
-///   "UNVERIFIED — NOT FOR PUBLICATION" warning on the section.
+///   `--dart-define=PREVIEW_UNVERIFIED=true`): all clients, under an
+///   "UNVERIFIED — NOT FOR PUBLICATION" warning.
 ///
 /// Preview visibility is a design aid only — it is NOT evidence of any
 /// business relationship.
@@ -62,11 +104,11 @@ abstract final class ClientVisibility {
 
   /// Clients to render for the given build mode.
   static List<Client> visible(List<Client> all, {required bool preview}) =>
-      preview ? all : all.where((c) => c.verified).toList();
+      preview ? all : all.where((c) => c.isPublishable).toList();
 
   /// Whether the "UNVERIFIED — NOT FOR PUBLICATION" banner is required.
   static bool needsUnverifiedBanner(List<Client> shown) =>
-      shown.any((c) => !c.verified);
+      shown.any((c) => !c.isPublishable);
 
   static const unverifiedBanner = 'UNVERIFIED — NOT FOR PUBLICATION';
 }
