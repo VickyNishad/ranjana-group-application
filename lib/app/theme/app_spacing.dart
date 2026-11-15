@@ -27,7 +27,8 @@ abstract final class AppSpacing {
   /// Max width of the content column (excluding gutters).
   static const maxContentWidth = ResponsiveValue<double>(
     mobile: 1280,
-    xl: 1440,
+    desktop: 1440,
+    xl: 1600,
   );
 
   /// Narrow column for long-form reading (articles, legal pages).

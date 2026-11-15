@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_effects.dart';
 import '../../app/theme/app_spacing.dart';
+import '../constants/site_images.dart';
 import '../responsive/responsive.dart';
 import 'reveal.dart';
+import 'site_image_view.dart';
 
 /// Background tone of a page section. Child widgets (headings, cards,
 /// links) read it via [SectionTone.of] and adapt their colours.
@@ -51,10 +54,19 @@ class SiteSection extends StatelessWidget {
     this.verticalScale = 1,
     this.reveal = true,
     this.semanticLabel,
+    this.backgroundImage,
+    this.gradient,
   });
 
   final Widget child;
   final SectionTone tone;
+
+  /// Optional cinematic photo behind the section, under a dark navy overlay.
+  /// Forces the dark (navy) tone so text and cards adapt.
+  final SiteImage? backgroundImage;
+
+  /// Optional background gradient (e.g. [AppEffects.lightSurface]).
+  final Gradient? gradient;
 
   /// Multiplier for the standard section padding (e.g. 1.25 for a hero).
   final double verticalScale;
@@ -70,22 +82,50 @@ class SiteSection extends StatelessWidget {
     Widget content = ContentContainer(child: child);
     if (reveal) content = Reveal(child: content);
 
+    final image = backgroundImage;
+    final effectiveTone = image != null ? SectionTone.navy : tone;
+    final padded = SectionToneScope(
+      tone: effectiveTone,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: pad),
+        child: content,
+      ),
+    );
+
+    final Widget background;
+    if (image != null) {
+      background = Stack(
+        children: [
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: SiteImageView.fill(image: image, semanticLabel: image.alt),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: AppEffects.bandOverlay),
+            ),
+          ),
+          padded,
+        ],
+      );
+    } else {
+      background = DecoratedBox(
+        decoration: BoxDecoration(
+          color: gradient == null ? effectiveTone.background : null,
+          gradient: gradient,
+        ),
+        child: padded,
+      );
+    }
+
     return Semantics(
       container: true,
       // Keep headings, text, images and buttons as separate nodes for
       // screen readers instead of merging the section into one label.
       explicitChildNodes: true,
       label: semanticLabel,
-      child: ColoredBox(
-        color: tone.background,
-        child: SectionToneScope(
-          tone: tone,
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: pad),
-            child: content,
-          ),
-        ),
-      ),
+      child: background,
     );
   }
 }

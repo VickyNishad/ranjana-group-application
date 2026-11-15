@@ -10,14 +10,19 @@ const kTestWidths = <double>[
   360,
   375,
   390,
+  414,
   430,
+  599,
   600,
   768,
+  900,
+  1023,
   1024,
   1280,
   1366,
   1440,
   1920,
+  2560,
 ];
 
 /// Portrait height used for phones/tablets, landscape height for desktops.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/responsive/breakpoints.dart';
 import 'app_colors.dart';
+import 'app_effects.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
@@ -103,6 +104,31 @@ abstract final class AppTheme {
               ),
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
               side: _focusSide(AppColors.primary),
+              // Glossy finish: vertical orange gradient + soft orange glow.
+              // The solid backgroundColor above stays as the fallback and
+              // for the disabled state.
+              backgroundBuilder: (context, states, child) {
+                if (states.contains(WidgetState.disabled)) {
+                  return child ?? const SizedBox.shrink();
+                }
+                final lit =
+                    states.contains(WidgetState.hovered) ||
+                    states.contains(WidgetState.focused);
+                return DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: states.contains(WidgetState.pressed)
+                        ? null
+                        : lit
+                        ? AppEffects.glossyOrangeHover
+                        : AppEffects.glossyOrange,
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(AppSpacing.radiusSm),
+                    ),
+                    boxShadow: lit ? AppEffects.ctaShadow : null,
+                  ),
+                  child: child,
+                );
+              },
             ),
       ),
       // Secondary solid CTA: navy fill, white label.

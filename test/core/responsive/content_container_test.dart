@@ -35,7 +35,7 @@ void main() {
   ) async {
     const width = 2560.0;
     final rect = await childRect(tester, width);
-    const max = 1440.0; // maxContentWidth at xl
+    final max = AppSpacing.maxContentWidth.resolve(Breakpoint.xl);
     expect(rect.left, (width - max) / 2);
   });
 

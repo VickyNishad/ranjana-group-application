@@ -25,28 +25,28 @@ abstract final class AppTypography {
   static const bodyFamily = 'Poppins';
 
   static const _display = ResponsiveValue<double>(
-    xs: 28,
-    mobile: 32,
-    tablet: 42,
-    laptop: 50,
-    desktop: 54,
-    xl: 60,
+    xs: 30,
+    mobile: 34,
+    tablet: 46,
+    laptop: 56,
+    desktop: 64,
+    xl: 76,
   );
   static const _h1 = ResponsiveValue<double>(
     xs: 26,
-    mobile: 28,
-    tablet: 34,
-    laptop: 40,
-    desktop: 44,
-    xl: 48,
+    mobile: 30,
+    tablet: 38,
+    laptop: 44,
+    desktop: 50,
+    xl: 56,
   );
   static const _h2 = ResponsiveValue<double>(
-    xs: 22,
-    mobile: 24,
-    tablet: 28,
-    laptop: 32,
-    desktop: 34,
-    xl: 36,
+    xs: 23,
+    mobile: 26,
+    tablet: 30,
+    laptop: 36,
+    desktop: 40,
+    xl: 44,
   );
   static const _h3 = ResponsiveValue<double>(
     xs: 18,
