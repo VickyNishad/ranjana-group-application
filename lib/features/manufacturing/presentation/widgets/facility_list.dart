@@ -30,7 +30,7 @@ class FacilityList extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(area.icon, color: tone.accent, size: 28),
+                Icon(area.icon, color: tone.accent, size: 22),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/callout.dart';
 import '../../domain/enquiry.dart';
 
 /// Shown after submit. In demo mode (`delivered == false`) it states plainly
@@ -46,23 +47,19 @@ class EnquiryResultView extends StatelessWidget {
         key: const Key('enquiry-result'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
+          Callout(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: delivered ? AppColors.white : AppColors.noticeBg,
-              border: Border(
-                left: BorderSide(
-                  color: delivered ? AppColors.success : AppColors.accent,
-                  width: 4,
-                ),
-              ),
-            ),
+            radius: AppSpacing.radiusMd,
+            background: delivered
+                ? AppColors.success.withValues(alpha: 0.06)
+                : AppColors.noticeBg,
+            accent: delivered ? AppColors.success : AppColors.accent,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
                   delivered ? Icons.check_circle_outline : Icons.info_outline,
-                  size: 32,
+                  size: 24,
                   color: delivered ? AppColors.success : AppColors.noticeText,
                 ),
                 const SizedBox(width: AppSpacing.md),

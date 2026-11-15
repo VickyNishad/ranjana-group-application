@@ -273,7 +273,12 @@ class _ProductHero extends ConsumerWidget {
             endFlex: 6,
             crossAxisAlignment: CrossAxisAlignment.start,
             endFirstWhenStacked: true,
-            start: ProductImage(product: product, aspectRatio: 4 / 3),
+            start: ClipRRect(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(AppSpacing.radiusMd),
+              ),
+              child: ProductImage(product: product, aspectRatio: 4 / 3),
+            ),
             end: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -391,10 +396,12 @@ class _ListBlock extends StatelessWidget {
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(top: 9),
-                    child: SizedBox(
-                      width: 6,
-                      height: 6,
-                      child: ColoredBox(color: AppColors.accent),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.accent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: SizedBox(width: 6, height: 6),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),

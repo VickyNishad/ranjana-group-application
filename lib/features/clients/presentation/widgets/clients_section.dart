@@ -5,6 +5,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/auto_scroll_marquee.dart';
+import '../../../../core/widgets/callout.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../domain/client.dart';
@@ -71,15 +72,10 @@ class _UnverifiedBanner extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Semantics(
       container: true,
-      child: Container(
+      child: Callout(
         key: const Key('clients-unverified-banner'),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.error.withValues(alpha: 0.08),
-          border: const Border(
-            left: BorderSide(color: AppColors.error, width: 4),
-          ),
-        ),
+        background: AppColors.error.withValues(alpha: 0.08),
+        accent: AppColors.error,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -124,7 +124,12 @@ class _ArticleView extends ConsumerWidget {
                       const PlaceholderNotice.demo(),
                     ],
                     const SizedBox(height: AppSpacing.xl),
-                    NewsImage(article: article),
+                    ClipRRect(
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(AppSpacing.radiusMd),
+                      ),
+                      child: NewsImage(article: article),
+                    ),
                     const SizedBox(height: AppSpacing.xl),
                     for (final p in article.body)
                       Padding(

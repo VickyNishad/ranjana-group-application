@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/utils/contact_links.dart';
 import '../../../../core/utils/link_launcher.dart';
 import '../../../../core/widgets/image_placeholder.dart';
+import '../../../../core/widgets/site_section.dart';
 import '../providers/contact_details_provider.dart';
 
 /// Business location. Until an address is supplied this is a labelled
@@ -25,7 +27,8 @@ class LocationMapPanel extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
 
     return Container(
-      decoration: BoxDecoration(border: Border.all(color: AppColors.border)),
+      clipBehavior: Clip.antiAlias,
+      decoration: SectionTone.white.cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -36,7 +39,9 @@ class LocationMapPanel extends ConsumerWidget {
             caption: 'Map pending',
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: EdgeInsets.all(
+              AppSpacing.cardPadding.resolve(context.breakpoint),
+            ),
             child: Wrap(
               spacing: AppSpacing.lg,
               runSpacing: AppSpacing.md,

@@ -32,6 +32,52 @@ void main() {
     );
   });
 
+  testWidgets('dropdown field and dropdown menu match the input height', (
+    tester,
+  ) async {
+    await host(
+      tester,
+      Builder(
+        builder: (context) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              key: const Key('dd'),
+              style: AppTheme.inputText(context),
+              items: const [DropdownMenuItem(value: 'a', child: Text('a'))],
+              onChanged: (_) {},
+            ),
+            AppTheme.compactDropdown(
+              context,
+              const DropdownMenu<String>(
+                key: Key('dm'),
+                width: 400,
+                dropdownMenuEntries: [
+                  DropdownMenuEntry(value: 'a', label: 'a'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('dd'))).height,
+      closeTo(AppSpacing.inputHeight, 2),
+    );
+    expect(
+      tester
+          .getSize(
+            find.descendant(
+              of: find.byKey(const Key('dm')),
+              matching: find.byType(TextField),
+            ),
+          )
+          .height,
+      closeTo(AppSpacing.inputHeight, 2),
+    );
+  });
+
   for (final (name, style, height) in [
     ('small', AppButtons.small, AppSpacing.buttonHeightSm),
     ('default', null, AppSpacing.buttonHeight),

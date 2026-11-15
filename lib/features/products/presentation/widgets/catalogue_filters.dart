@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../domain/entities/product.dart';
 
 /// Search box for the catalogue.
@@ -24,15 +25,21 @@ class ProductSearchField extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
+        style: AppTheme.inputText(context),
         decoration: InputDecoration(
+          // Placeholder-style label (stays the accessible name).
           labelText: 'Search products',
-          hintText: 'Name, grade or application',
-          prefixIcon: const Icon(Icons.search),
+          floatingLabelBehavior: FloatingLabelBehavior.never,
+          prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: value.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Clear search',
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(Icons.close, size: 18),
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(32, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
@@ -113,27 +120,26 @@ class CategoryFilter extends StatelessWidget {
               child: InkWell(
                 onTap: () => onSelected(slug),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
+                  constraints: const BoxConstraints(minHeight: 44),
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
                     vertical: AppSpacing.sm,
                   ),
                   alignment: Alignment.centerLeft,
                   decoration: BoxDecoration(
-                    color: slug == selected ? AppColors.surfaceMuted : null,
-                    border: Border(
-                      left: BorderSide(
-                        color: slug == selected
-                            ? AppColors.accent
-                            : AppColors.border,
-                        width: slug == selected ? 3 : 1,
-                      ),
+                    color: slug == selected
+                        ? AppColors.accent.withValues(alpha: 0.08)
+                        : null,
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(AppSpacing.radiusSm),
                     ),
                   ),
                   child: Text(
                     name,
                     style: text.bodyMedium?.copyWith(
-                      color: AppColors.primary,
+                      color: slug == selected
+                          ? AppColors.accentText
+                          : AppColors.primary,
                       fontWeight: slug == selected
                           ? FontWeight.w600
                           : FontWeight.w400,
@@ -182,7 +188,11 @@ class CategoryFilter extends StatelessWidget {
       showDragHandle: true,
       useSafeArea: true,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusLg),
+        ),
+      ),
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,

@@ -7,8 +7,11 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/countries.dart';
 import '../../../../core/errors/failure_message.dart';
+import '../../../../core/widgets/callout.dart';
+import '../../../../core/widgets/labeled_field.dart';
 import '../../../products/domain/entities/product.dart';
 import '../../../products/presentation/providers/product_providers.dart';
 import '../../domain/enquiry.dart';
@@ -285,18 +288,22 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
                     FilteringTextInputFormatter.allow(RegExp(r'[\d.,]')),
                   ],
                 ),
-                DropdownButtonFormField<String>(
-                  key: _keys[_F.unit],
-                  focusNode: _focus[_F.unit],
-                  initialValue: _unit,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Unit *'),
-                  items: [
-                    for (final u in EnquiryForm.units)
-                      DropdownMenuItem(value: u, child: Text(u)),
-                  ],
-                  validator: (v) => v == null ? 'Please select a unit.' : null,
-                  onChanged: (v) => setState(() => _unit = v),
+                LabeledField(
+                  label: 'Unit *',
+                  child: DropdownButtonFormField<String>(
+                    key: _keys[_F.unit],
+                    style: AppTheme.inputText(context),
+                    focusNode: _focus[_F.unit],
+                    initialValue: _unit,
+                    isExpanded: true,
+                    items: [
+                      for (final u in EnquiryForm.units)
+                        DropdownMenuItem(value: u, child: Text(u)),
+                    ],
+                    validator: (v) =>
+                        v == null ? 'Please select a unit.' : null,
+                    onChanged: (v) => setState(() => _unit = v),
+                  ),
                 ),
               ),
               gap,
@@ -374,27 +381,29 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
     List<TextInputFormatter>? formatters,
     TextCapitalization capitalization = TextCapitalization.none,
   }) {
-    return TextFormField(
-      key: _keys[field],
-      controller: _text[field],
-      focusNode: _focus[field],
-      validator: validator,
-      keyboardType: keyboard,
-      textCapitalization: capitalization,
-      inputFormatters: formatters,
-      autofillHints: autofill == null ? null : [autofill],
-      maxLines: maxLines,
-      minLines: maxLines > 1 ? 3 : null,
-      maxLength: maxLength,
-      textInputAction: maxLines > 1
-          ? TextInputAction.newline
-          : TextInputAction.next,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixText: prefix,
-        helperText: helper,
-        helperMaxLines: 2,
-        alignLabelWithHint: maxLines > 1,
+    return LabeledField(
+      label: label,
+      child: TextFormField(
+        key: _keys[field],
+        style: AppTheme.inputText(context),
+        controller: _text[field],
+        focusNode: _focus[field],
+        validator: validator,
+        keyboardType: keyboard,
+        textCapitalization: capitalization,
+        inputFormatters: formatters,
+        autofillHints: autofill == null ? null : [autofill],
+        maxLines: maxLines,
+        minLines: maxLines > 1 ? 3 : null,
+        maxLength: maxLength,
+        textInputAction: maxLines > 1
+            ? TextInputAction.newline
+            : TextInputAction.next,
+        decoration: InputDecoration(
+          prefixText: prefix,
+          helperText: helper,
+          helperMaxLines: 2,
+        ),
       ),
     );
   }
@@ -403,25 +412,28 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
     final known =
         _product == EnquiryForm.otherProduct ||
         products.any((p) => p.slug == _product);
-    return DropdownButtonFormField<String>(
-      // Rebuild once products load so a pre-selected slug can be applied.
-      key: ValueKey('product-${products.length}'),
-      focusNode: _focus[_F.product],
-      initialValue: known ? _product : null,
-      isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Product interested in'),
-      items: [
-        for (final p in products)
-          DropdownMenuItem(
-            value: p.slug,
-            child: Text(p.name, overflow: TextOverflow.ellipsis),
+    return LabeledField(
+      label: 'Product interested in',
+      child: DropdownButtonFormField<String>(
+        style: AppTheme.inputText(context),
+        // Rebuild once products load so a pre-selected slug can be applied.
+        key: ValueKey('product-${products.length}'),
+        focusNode: _focus[_F.product],
+        initialValue: known ? _product : null,
+        isExpanded: true,
+        items: [
+          for (final p in products)
+            DropdownMenuItem(
+              value: p.slug,
+              child: Text(p.name, overflow: TextOverflow.ellipsis),
+            ),
+          const DropdownMenuItem(
+            value: EnquiryForm.otherProduct,
+            child: Text('Other / not listed'),
           ),
-        const DropdownMenuItem(
-          value: EnquiryForm.otherProduct,
-          child: Text('Other / not listed'),
-        ),
-      ],
-      onChanged: (v) => setState(() => _product = v),
+        ],
+        onChanged: (v) => setState(() => _product = v),
+      ),
     );
   }
 
@@ -443,13 +455,8 @@ class _DemoModeBanner extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Semantics(
       container: true,
-      child: Container(
+      child: Callout(
         key: const Key('enquiry-demo-banner'),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: const BoxDecoration(
-          color: AppColors.noticeBg,
-          border: Border(left: BorderSide(color: AppColors.accent, width: 4)),
-        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -480,35 +487,40 @@ class _CountryPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) => DropdownMenu<Country>(
-        key: const Key('enquiry-country'),
-        width: c.maxWidth,
-        menuHeight: 320,
-        initialSelection: value,
-        enableFilter: true,
-        requestFocusOnTap: true,
-        label: const Text('Country *'),
-        // Names the arrow toggle button for screen readers.
-        trailingIcon: const Icon(
-          Icons.arrow_drop_down,
-          semanticLabel: 'Show country list',
-        ),
-        selectedTrailingIcon: const Icon(
-          Icons.arrow_drop_up,
-          semanticLabel: 'Hide country list',
-        ),
-        onSelected: (c) {
-          if (c != null) onChanged(c);
-        },
-        dropdownMenuEntries: [
-          for (final country in Countries.all)
-            DropdownMenuEntry(
-              value: country,
-              label: country.name,
-              trailingIcon: Text(country.dialCode),
+    return LabeledField(
+      label: 'Country *',
+      child: LayoutBuilder(
+        builder: (context, c) => AppTheme.compactDropdown(
+          context,
+          DropdownMenu<Country>(
+            key: const Key('enquiry-country'),
+            width: c.maxWidth,
+            menuHeight: 320,
+            initialSelection: value,
+            enableFilter: true,
+            requestFocusOnTap: true,
+            // Names the arrow toggle button for screen readers.
+            trailingIcon: const Icon(
+              Icons.arrow_drop_down,
+              semanticLabel: 'Show country list',
             ),
-        ],
+            selectedTrailingIcon: const Icon(
+              Icons.arrow_drop_up,
+              semanticLabel: 'Hide country list',
+            ),
+            onSelected: (c) {
+              if (c != null) onChanged(c);
+            },
+            dropdownMenuEntries: [
+              for (final country in Countries.all)
+                DropdownMenuEntry(
+                  value: country,
+                  label: country.name,
+                  trailingIcon: Text(country.dialCode),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

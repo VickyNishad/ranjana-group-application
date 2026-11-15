@@ -22,6 +22,27 @@ abstract final class AppTheme {
     context,
   ).textTheme.bodyMedium?.copyWith(color: AppColors.textPrimary);
 
+  /// Wraps a [DropdownMenu] so its trailing arrow button fits inside a
+  /// standard [AppSpacing.inputHeight] field (the whole field is the tap
+  /// target, so the arrow does not need its own 48 px touch area).
+  static Widget compactDropdown(BuildContext context, Widget child) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            minimumSize: const Size(32, 32),
+            iconSize: 20,
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: _shape,
+          ),
+        ),
+      ),
+      child: child,
+    );
+  }
+
   static ThemeData forBreakpoint(Breakpoint bp) =>
       _cache.putIfAbsent(bp, () => _build(bp));
 
@@ -80,6 +101,30 @@ abstract final class AppTheme {
     const minSize = Size(AppSpacing.buttonHeight, AppSpacing.buttonHeight);
     const buttonPadding = EdgeInsets.symmetric(horizontal: 18);
     const buttonIconSize = WidgetStatePropertyAll(AppSpacing.icon);
+
+    // One input style for text fields and dropdown menus (DropdownMenu
+    // does not fall back to the global input theme on its own).
+    final inputs = InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.white,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      labelStyle: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+      floatingLabelStyle: text.bodyMedium?.copyWith(
+        color: AppColors.primary,
+        fontWeight: FontWeight.w500,
+      ),
+      hintStyle: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+      helperStyle: text.bodySmall,
+      errorStyle: text.bodySmall?.copyWith(color: AppColors.error),
+      errorMaxLines: 3,
+      border: _inputBorder(AppColors.inputBorder),
+      enabledBorder: _inputBorder(AppColors.inputBorder),
+      focusedBorder: _inputBorder(AppColors.primary, width: 1.5),
+      errorBorder: _inputBorder(AppColors.error),
+      focusedErrorBorder: _inputBorder(AppColors.error, width: 1.5),
+      disabledBorder: _inputBorder(AppColors.border),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -265,33 +310,14 @@ abstract final class AppTheme {
 
       // Inputs: 46 px tall (15 px text x 1.6 line height + 2 x 11 px),
       // thin neutral border, 1.5 px navy border on focus.
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.white,
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 11,
-        ),
-        labelStyle: text.bodyMedium?.copyWith(color: AppColors.textMuted),
-        floatingLabelStyle: text.bodyMedium?.copyWith(
-          color: AppColors.primary,
-          fontWeight: FontWeight.w500,
-        ),
-        hintStyle: text.bodyMedium?.copyWith(color: AppColors.textMuted),
-        helperStyle: text.bodySmall,
-        errorStyle: text.bodySmall?.copyWith(color: AppColors.error),
-        errorMaxLines: 3,
-        border: _inputBorder(AppColors.inputBorder),
-        enabledBorder: _inputBorder(AppColors.inputBorder),
-        focusedBorder: _inputBorder(AppColors.primary, width: 1.5),
-        errorBorder: _inputBorder(AppColors.error),
-        focusedErrorBorder: _inputBorder(AppColors.error, width: 1.5),
-        disabledBorder: _inputBorder(AppColors.border),
-      ),
+      inputDecorationTheme: inputs,
 
       menuTheme: const MenuThemeData(style: _menuStyle),
-      dropdownMenuTheme: const DropdownMenuThemeData(menuStyle: _menuStyle),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        menuStyle: _menuStyle,
+        inputDecorationTheme: inputs,
+        textStyle: text.bodyMedium?.copyWith(color: AppColors.textPrimary),
+      ),
       popupMenuTheme: const PopupMenuThemeData(
         color: AppColors.white,
         surfaceTintColor: Colors.transparent,

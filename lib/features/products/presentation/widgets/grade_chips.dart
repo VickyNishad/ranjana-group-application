@@ -32,6 +32,9 @@ class GradeChips extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.white,
                 border: Border.all(color: AppColors.border),
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(AppSpacing.radiusXs),
+                ),
               ),
               child: Text(g, style: style),
             ),

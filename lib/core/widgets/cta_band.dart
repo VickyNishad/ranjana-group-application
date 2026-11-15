@@ -64,7 +64,7 @@ class CtaBand extends StatelessWidget {
             onPressed: () => context.go(secondaryPath!),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.white,
-              side: const BorderSide(color: AppColors.white, width: 1.5),
+              side: BorderSide(color: AppColors.white.withValues(alpha: 0.7)),
             ),
             child: Text(secondaryLabel!),
           ),
@@ -78,7 +78,7 @@ class CtaBand extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.only(left: AppSpacing.lg),
         decoration: const BoxDecoration(
-          border: Border(left: BorderSide(color: AppColors.accent, width: 4)),
+          border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
         ),
         child: context.breakpoint.isDesktop
             ? Row(

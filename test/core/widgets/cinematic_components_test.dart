@@ -14,6 +14,10 @@ import 'package:ranjana_group/core/widgets/glass_surface.dart';
 import 'package:ranjana_group/core/widgets/hover_zoom.dart';
 import 'package:ranjana_group/core/widgets/site_section.dart';
 
+const _testGradient = LinearGradient(
+  colors: [AppColors.white, AppColors.surfaceMuted],
+);
+
 Widget _host(Widget child, {bool reduceMotion = false}) => MaterialApp(
   theme: AppTheme.forBreakpoint(Breakpoint.laptop),
   home: MediaQuery(
@@ -144,7 +148,7 @@ void main() {
           SiteSection(
             reveal: false,
             tone: SectionTone.grey,
-            gradient: AppEffects.lightSurface,
+            gradient: _testGradient,
             child: Builder(
               builder: (context) {
                 seen = SectionTone.of(context);
@@ -159,8 +163,7 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is DecoratedBox &&
-              (w.decoration as BoxDecoration).gradient ==
-                  AppEffects.lightSurface,
+              (w.decoration as BoxDecoration).gradient == _testGradient,
         ),
         findsOneWidget,
       );

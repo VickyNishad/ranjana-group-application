@@ -69,36 +69,6 @@ abstract final class AppEffects {
     ],
   );
 
-  // ---- Surfaces --------------------------------------------------------------
-  /// Premium light section background (white → light grey).
-  static const lightSurface = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [AppColors.white, AppColors.surfaceMuted],
-  );
-
-  /// Deep navy gradient (footer, dark sections without photos).
-  static const navySurface = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [AppColors.primary, AppColors.primaryDark],
-  );
-
-  /// Glass card on dark bands.
-  static final darkCardSurface = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      AppColors.white.withValues(alpha: 0.10),
-      AppColors.white.withValues(alpha: 0.04),
-    ],
-  );
-
-  /// Orange accent bar (card tops, header underline).
-  static const accentBar = LinearGradient(
-    colors: [AppColors.accent, AppColors.highlight],
-  );
-
   // ---- Shadows ---------------------------------------------------------------
   /// Resting card: barely-there lift that separates it from the page.
   static const cardShadow = [

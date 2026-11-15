@@ -6,6 +6,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/constants/site_images.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/site_image_view.dart';
 import '../../domain/news.dart';
 import '../news_providers.dart';
@@ -30,7 +31,9 @@ class NewsCard extends StatelessWidget {
           children: [
             NewsImage(article: article, aspectRatio: 16 / 9),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: EdgeInsets.all(
+                AppSpacing.cardPadding.resolve(context.breakpoint),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -122,7 +125,12 @@ class NewsMetaLine extends StatelessWidget {
         if (article.isDemo)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            color: AppColors.noticeBg,
+            decoration: const BoxDecoration(
+              color: AppColors.noticeBg,
+              borderRadius: BorderRadius.all(
+                Radius.circular(AppSpacing.radiusXs),
+              ),
+            ),
             child: Text(
               kDemoDataLabel,
               style: text.labelSmall?.copyWith(

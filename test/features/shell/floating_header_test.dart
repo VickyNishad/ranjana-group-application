@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/core/widgets/glass_surface.dart';
+import 'package:ranjana_group/core/widgets/labeled_field.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/site_header.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/site_shell.dart';
 
@@ -71,7 +72,10 @@ void main() {
     tester,
   ) async {
     await _pump(tester, '/contact', const Size(1280, 900));
-    final field = find.widgetWithText(TextFormField, 'Company name *');
+    final field = find.descendant(
+      of: find.widgetWithText(LabeledField, 'Company name *'),
+      matching: find.byType(TextFormField),
+    );
     await scrollPageTo(tester, field);
     // Put the field right under the floating header.
     final header = tester.getRect(find.byType(SiteHeader));

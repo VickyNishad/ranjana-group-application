@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/callout.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../shell/presentation/widgets/site_page.dart';
@@ -34,15 +35,8 @@ class LegalDocumentView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
+                  Callout(
                     key: const Key('legal-draft-notice'),
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: const BoxDecoration(
-                      color: AppColors.noticeBg,
-                      border: Border(
-                        left: BorderSide(color: AppColors.accent, width: 4),
-                      ),
-                    ),
                     child: Text(
                       LegalContent.draftNotice,
                       style: text.bodyMedium?.copyWith(

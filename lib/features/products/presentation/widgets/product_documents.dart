@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/link_launcher.dart';
+import '../../../../core/widgets/site_section.dart';
 import '../../domain/entities/product.dart';
 
 /// TDS / SDS download list. Documents without a file show a disabled
@@ -28,9 +29,8 @@ class ProductDocuments extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: AppSpacing.sm),
             padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              border: Border.all(color: AppColors.border),
+            decoration: SectionTone.white.cardDecoration(
+              radius: AppSpacing.radiusMd,
             ),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,

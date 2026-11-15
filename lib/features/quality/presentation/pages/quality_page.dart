@@ -128,10 +128,11 @@ class _CertificationsSection extends ConsumerWidget {
           if (certifications.isEmpty)
             Container(
               key: const Key('certifications-empty'),
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                border: Border.all(color: AppColors.border),
+              padding: EdgeInsets.all(
+                AppSpacing.cardPadding.resolve(context.breakpoint),
+              ),
+              decoration: SectionTone.white.cardDecoration(
+                radius: AppSpacing.radiusMd,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +140,7 @@ class _CertificationsSection extends ConsumerWidget {
                   const Icon(
                     Icons.workspace_premium_outlined,
                     color: AppColors.accentText,
-                    size: 32,
+                    size: 24,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(

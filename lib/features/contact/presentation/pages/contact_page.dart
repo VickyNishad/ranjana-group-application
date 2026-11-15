@@ -4,6 +4,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/site_images.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -40,10 +41,8 @@ class ContactPage extends StatelessWidget {
             endFlex: 4,
             crossAxisAlignment: CrossAxisAlignment.start,
             start: Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.border),
-              ),
+              padding: EdgeInsets.all(_panelPadding(context)),
+              decoration: SectionTone.white.cardDecoration(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -76,16 +75,23 @@ class ContactPage extends StatelessWidget {
   }
 }
 
+/// Inner padding of the contact page panels (20 px phones, 32 px wider).
+double _panelPadding(BuildContext context) =>
+    context.breakpoint.isMobile ? AppSpacing.lg - 4 : AppSpacing.xl;
+
 class _ContactInfoCard extends StatelessWidget {
   const _ContactInfoCard();
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: AppColors.primary,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg)),
+      ),
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: SectionToneScope(
+        padding: EdgeInsets.all(_panelPadding(context)),
+        child: const SectionToneScope(
           tone: SectionTone.navy,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

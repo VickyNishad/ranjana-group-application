@@ -31,11 +31,11 @@ class PageHeader extends StatelessWidget {
 
   /// Minimum banner height below the header, per breakpoint.
   static const minContentHeight = ResponsiveValue<double>(
-    xs: 220,
-    mobile: 240,
-    tablet: 300,
-    laptop: 340,
-    xl: 400,
+    xs: 180,
+    mobile: 200,
+    tablet: 240,
+    laptop: 280,
+    xl: 320,
   );
 
   @override
@@ -53,7 +53,7 @@ class PageHeader extends StatelessWidget {
           if (eyebrow != null) ...[
             Row(
               children: [
-                Container(width: 32, height: 2, color: AppColors.accent),
+                Container(width: 24, height: 2, color: AppColors.accent),
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(
@@ -63,7 +63,7 @@ class PageHeader extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
           ],
           Semantics(
             container: true,
@@ -74,7 +74,7 @@ class PageHeader extends StatelessWidget {
             ),
           ),
           if (intro != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: AppSpacing.readingWidth,
@@ -99,11 +99,7 @@ class PageHeader extends StatelessWidget {
           children: [
             Positioned.fill(
               child: img == null
-                  ? const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: AppEffects.navySurface,
-                      ),
-                    )
+                  ? const ColoredBox(color: AppColors.primary)
                   : ExcludeSemantics(
                       child: SiteImageView.fill(
                         image: img,
@@ -122,17 +118,13 @@ class PageHeader extends StatelessWidget {
                   ),
                 ),
               ),
-            // Orange accent line along the bottom edge.
+            // Slim orange line along the bottom edge.
             const Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: SizedBox(
-                height: 3,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: AppEffects.accentBar),
-                ),
-              ),
+              height: 2,
+              child: ColoredBox(color: AppColors.accent),
             ),
             ConstrainedBox(
               constraints: BoxConstraints(

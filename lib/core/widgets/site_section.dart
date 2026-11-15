@@ -81,7 +81,7 @@ class SiteSection extends StatelessWidget {
   /// Forces the dark (navy) tone so text and cards adapt.
   final SiteImage? backgroundImage;
 
-  /// Optional background gradient (e.g. [AppEffects.lightSurface]).
+  /// Optional background gradient (use sparingly; flat tones are preferred).
   final Gradient? gradient;
 
   /// Multiplier for the standard section padding (e.g. 1.25 for a hero).

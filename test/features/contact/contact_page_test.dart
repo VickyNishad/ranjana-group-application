@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/errors/failure.dart';
 import 'package:ranjana_group/core/errors/result.dart';
+import 'package:ranjana_group/core/widgets/labeled_field.dart';
 import 'package:ranjana_group/features/contact/domain/contact_details.dart';
 import 'package:ranjana_group/features/contact/presentation/providers/contact_details_provider.dart';
 import 'package:ranjana_group/features/enquiry/domain/enquiry.dart';
@@ -39,7 +40,11 @@ class _RecordingRepository implements EnquiryRepository {
       const Ok(EnquirySubmission(delivered: false));
 }
 
-Finder _field(String label) => find.widgetWithText(TextFormField, label);
+/// The input under the visible label (labels sit above the fields).
+Finder _field(String label) => find.descendant(
+  of: find.widgetWithText(LabeledField, label),
+  matching: find.byType(TextFormField),
+);
 
 EditableText _editable(WidgetTester tester, String label) =>
     tester.widget<EditableText>(
@@ -66,7 +71,12 @@ Future<void> _fillValid(WidgetTester tester) async {
   await tester.enterText(_field('Mobile number *'), '98765 43210');
   await tester.enterText(_field('Required quantity *'), '500');
   await tester.enterText(_field('Delivery location *'), 'Mumbai');
-  await tester.tap(find.text('Unit *'));
+  await tester.tap(
+    find.descendant(
+      of: find.widgetWithText(LabeledField, 'Unit *'),
+      matching: find.byType(DropdownButtonFormField<String>),
+    ),
+  );
   await tester.pumpAndSettle();
   await tester.tap(find.text('Kilolitres (KL)').last);
   await tester.pumpAndSettle();

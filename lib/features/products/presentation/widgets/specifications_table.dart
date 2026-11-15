@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
+import '../../../../core/widgets/site_section.dart';
 import '../../domain/entities/product.dart';
 
 /// Technical specifications. A real table on tablet and up; stacked
@@ -47,59 +48,62 @@ class SpecificationsTable extends StatelessWidget {
       horizontal: AppSpacing.md,
       vertical: AppSpacing.sm,
     );
-    return Table(
-      key: const Key('spec-table'),
-      columnWidths: const {
-        0: FlexColumnWidth(3),
-        1: FlexColumnWidth(1.4),
-        2: FlexColumnWidth(1.8),
-        3: FlexColumnWidth(1.8),
-      },
-      border: const TableBorder(
-        horizontalInside: BorderSide(color: AppColors.border),
-        bottom: BorderSide(color: AppColors.border),
-      ),
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      children: [
-        TableRow(
-          decoration: const BoxDecoration(color: AppColors.primary),
-          children: [
-            for (final h in _headers)
-              Semantics(
-                container: true,
-                header: true,
-                child: Padding(
-                  padding: pad,
-                  child: Text(
-                    h,
-                    style: text.titleSmall?.copyWith(color: AppColors.white),
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: SectionTone.white.cardDecoration(radius: AppSpacing.radiusMd),
+      child: Table(
+        key: const Key('spec-table'),
+        columnWidths: const {
+          0: FlexColumnWidth(3),
+          1: FlexColumnWidth(1.4),
+          2: FlexColumnWidth(1.8),
+          3: FlexColumnWidth(1.8),
+        },
+        border: const TableBorder(
+          horizontalInside: BorderSide(color: AppColors.border),
+        ),
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+        children: [
+          TableRow(
+            decoration: const BoxDecoration(color: AppColors.surfaceMuted),
+            children: [
+              for (final h in _headers)
+                Semantics(
+                  container: true,
+                  header: true,
+                  child: Padding(
+                    padding: pad,
+                    child: Text(
+                      h,
+                      style: text.titleSmall?.copyWith(
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
-        for (var i = 0; i < rows.length; i++)
-          TableRow(
-            decoration: BoxDecoration(
-              color: i.isOdd ? AppColors.surfaceMuted : AppColors.white,
-            ),
-            children: [
-              Padding(
-                padding: pad,
-                child: _cellText(context, rows[i].property, bold: true),
-              ),
-              Padding(padding: pad, child: _cellText(context, rows[i].unit)),
-              Padding(
-                padding: pad,
-                child: _cellText(context, rows[i].testMethod),
-              ),
-              Padding(
-                padding: pad,
-                child: _cellText(context, rows[i].typicalValue),
-              ),
             ],
           ),
-      ],
+          for (var i = 0; i < rows.length; i++)
+            TableRow(
+              decoration: const BoxDecoration(color: AppColors.white),
+              children: [
+                Padding(
+                  padding: pad,
+                  child: _cellText(context, rows[i].property, bold: true),
+                ),
+                Padding(padding: pad, child: _cellText(context, rows[i].unit)),
+                Padding(
+                  padding: pad,
+                  child: _cellText(context, rows[i].testMethod),
+                ),
+                Padding(
+                  padding: pad,
+                  child: _cellText(context, rows[i].typicalValue),
+                ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 
@@ -113,9 +117,8 @@ class SpecificationsTable extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: AppSpacing.sm),
             padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              border: Border.all(color: AppColors.border),
+            decoration: SectionTone.white.cardDecoration(
+              radius: AppSpacing.radiusMd,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
