@@ -21,6 +21,14 @@ abstract final class AppButtons {
     iconSize: AppSpacing.iconSm,
   );
 
+  /// 40 px — compact header call to action.
+  static final compact = _size(
+    height: 40,
+    horizontal: 16,
+    fontSize: 14,
+    iconSize: AppSpacing.icon,
+  );
+
   /// 44 px — the theme default (forms, header CTA, general use).
   static final medium = _size(
     height: AppSpacing.buttonHeight,

@@ -270,7 +270,7 @@ void main() {
       );
       expect(cta.center.dy, closeTo(header.center.dy, 1.5));
       expect(logo.center.dy, closeTo(header.center.dy, 1.5));
-      expect(header.height, greaterThanOrEqualTo(80));
+      expect(header.height, greaterThanOrEqualTo(72));
     });
 
     bool condensed(WidgetTester tester) =>
@@ -290,6 +290,54 @@ void main() {
       t.router.go('/quality');
       await tester.pumpAndSettle();
       expect(condensed(tester), isFalse);
+    });
+
+    testWidgets('header is 72 px at rest and 60 px once scrolled', (
+      tester,
+    ) async {
+      setViewport(tester, _desktop);
+      await tester.pumpWidget(buildTestApp(location: '/about').app);
+      await tester.pumpAndSettle();
+      final bar = find.byKey(const Key('site-header-bar'));
+      expect(tester.getSize(bar).height, 72);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(bar).height, 60);
+    });
+
+    testWidgets('active indicator sits under the active link and follows '
+        'navigation', (tester) async {
+      setViewport(tester, _desktop);
+      final t = buildTestApp(location: '/products');
+      await tester.pumpWidget(t.app);
+      await tester.pumpAndSettle();
+
+      void expectUnder(String label) {
+        final indicator = tester.getRect(
+          find.byKey(const Key('nav-active-indicator')),
+        );
+        final text = tester.getRect(
+          find.descendant(
+            of: find.byType(SiteHeader),
+            matching: find.text(label),
+          ),
+        );
+        expect(indicator.left, closeTo(text.left, 1), reason: label);
+        expect(indicator.width, closeTo(text.width, 1), reason: label);
+        expect(indicator.top, greaterThan(text.bottom), reason: label);
+        expect(indicator.top - text.bottom, lessThan(10), reason: label);
+      }
+
+      expectUnder('Products');
+      t.router.go('/news');
+      await tester.pumpAndSettle();
+      expectUnder('News');
+
+      // No primary link is active on the home page.
+      t.router.go('/');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('nav-active-indicator')), findsNothing);
     });
 
     testWidgets('footer is reachable and lists legal links', (tester) async {

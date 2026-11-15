@@ -56,8 +56,14 @@ abstract final class AppSpacing {
   /// Inner padding of standard cards.
   static const cardPadding = ResponsiveValue<double>(mobile: 16, tablet: 20);
 
-  /// Header bar height.
-  static const headerHeight = ResponsiveValue<double>(mobile: 64, laptop: 80);
+  /// Header bar height at the top of the page.
+  static const headerHeight = ResponsiveValue<double>(mobile: 56, laptop: 72);
+
+  /// Header bar height once the page has scrolled.
+  static const headerHeightCondensed = ResponsiveValue<double>(
+    mobile: 56,
+    laptop: 60,
+  );
 
   // ---- Shape ---------------------------------------------------------------
   /// Tags, chips, tooltips.

@@ -19,7 +19,7 @@ class BrandWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mainSize = compact ? 18.0 : 20.0;
+    final mainSize = compact ? 17.0 : 19.0;
     return Semantics(
       container: true,
       link: true,
@@ -31,7 +31,7 @@ class BrandWordmark extends StatelessWidget {
           context.go(AppRoutes.home.path);
         },
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: 44),
           // Behaves like a logo image: fixed proportions (no text scaling)
           // and scales down rather than overflowing in tight spaces.
           child: MediaQuery.withNoTextScaling(
@@ -42,7 +42,7 @@ class BrandWordmark extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 4,
+                    width: 3,
                     height: mainSize * 1.9,
                     color: AppColors.accent,
                   ),

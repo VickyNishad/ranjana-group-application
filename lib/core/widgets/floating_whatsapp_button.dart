@@ -8,8 +8,8 @@ import '../constants/whatsapp_config.dart';
 /// Round WhatsApp click-to-chat button. Positioning is NOT handled here —
 /// the shell's floating-actions layer pins it to the viewport.
 ///
-/// * [WhatsAppButtonMode.active]: WhatsApp green, opens [uri].
-/// * [WhatsAppButtonMode.placeholder]: grey, disabled, "!" badge and a
+/// * [WhatsAppButtonMode.active]: brand navy (blue on hover), opens [uri].
+/// * [WhatsAppButtonMode.placeholder]: muted navy, disabled, "!" badge and a
 ///   placeholder tooltip; never clickable.
 /// * [WhatsAppButtonMode.hidden]: renders nothing.
 class FloatingWhatsAppButton extends StatefulWidget {
@@ -52,9 +52,13 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton> {
         : WhatsAppConfig.placeholderTooltip;
 
     final circle = Material(
-      color: active ? AppColors.whatsappGreen : AppColors.whatsappPlaceholder,
-      shape: const CircleBorder(),
-      elevation: _hovered && active ? 10 : 6,
+      color: !active
+          ? AppColors.primaryLight
+          : _hovered
+          ? AppColors.secondary
+          : AppColors.primary,
+      shape: const CircleBorder(side: BorderSide(color: Color(0x33FFFFFF))),
+      elevation: _hovered && active ? 6 : 3,
       shadowColor: AppColors.shadowStrong,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -68,10 +72,10 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton> {
           child: Center(
             child: FaIcon(
               FontAwesomeIcons.whatsapp,
-              size: widget.size * 0.54,
+              size: widget.size * 0.5,
               color: active
                   ? AppColors.white
-                  : AppColors.white.withValues(alpha: 0.8),
+                  : AppColors.white.withValues(alpha: 0.6),
             ),
           ),
         ),
@@ -89,8 +93,9 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton> {
       child: Tooltip(
         message: message,
         preferBelow: false,
-        child: AnimatedScale(
-          scale: _hovered && active ? 1.08 : 1,
+        child: AnimatedSlide(
+          // Subtle 2 px lift on hover instead of growing.
+          offset: Offset(0, _hovered && active ? -2 / widget.size : 0),
           duration: reduceMotion ? Duration.zero : AppMotion.fast,
           curve: AppMotion.standard,
           child: Stack(
@@ -129,19 +134,19 @@ class _PlaceholderBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 20,
-      height: 20,
+      width: 16,
+      height: 16,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.accent,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.white, width: 1.5),
+        border: Border.all(color: AppColors.primary, width: 1.5),
       ),
       child: const Text(
         '!',
         style: TextStyle(
           color: AppColors.primary,
-          fontSize: 12,
+          fontSize: 10,
           fontWeight: FontWeight.w700,
           height: 1,
         ),

@@ -165,14 +165,14 @@ void main() {
       expect(opened, hasLength(1));
     });
 
-    testWidgets('size: 52 px on mobile, 58 px on tablet and desktop', (
+    testWidgets('size: 48 px on mobile, 52 px on tablet and desktop', (
       tester,
     ) async {
       for (final (width, size) in [
-        (320.0, 52.0),
-        (599.0, 52.0),
-        (768.0, 58.0),
-        (1920.0, 58.0),
+        (320.0, 48.0),
+        (599.0, 48.0),
+        (768.0, 52.0),
+        (1920.0, 52.0),
       ]) {
         await _pump(
           tester,
@@ -244,14 +244,18 @@ void main() {
     testWidgets('adds no page height beyond the reserved footer space', (
       tester,
     ) async {
-      Future<double> extent(bool preview) async {
-        await _pump(tester, overrides: _config(preview: preview));
+      // Same build mode (production) both times, so only the button differs.
+      Future<double> extent(String? number) async {
+        await _pump(
+          tester,
+          overrides: _config(preview: false, number: number),
+        );
         return _page(tester).maxScrollExtent;
       }
 
-      final hidden = await extent(false);
-      final shown = await extent(true);
-      const reserved = 24 + 58 + 6 + 8.0; // margin + footprint + gap
+      final hidden = await extent(null);
+      final shown = await extent(_testNumber);
+      const reserved = 24 + 52 + 6 + 8.0; // margin + footprint + gap
       expect(
         FloatingActionsLayout.of(Breakpoint.laptop).reservedBottom(1),
         reserved,

@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
 import '../../../../core/widgets/header_scope.dart';
 import 'floating_actions_layer.dart';
@@ -139,6 +140,7 @@ class _SiteShellState extends State<SiteShell> {
     return Scaffold(
       key: _scaffoldKey,
       endDrawer: MobileNavDrawer(location: widget.location),
+      drawerScrimColor: AppColors.primaryDark.withValues(alpha: 0.55),
       body: HeaderScope(
         height: _headerHeight,
         extendBehindHeader: cinematic,

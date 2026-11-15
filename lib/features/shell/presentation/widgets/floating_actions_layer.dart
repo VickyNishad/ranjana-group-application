@@ -16,8 +16,8 @@ class FloatingActionsLayout {
   const FloatingActionsLayout({required this.buttonSize, required this.margin});
 
   factory FloatingActionsLayout.of(Breakpoint bp) => bp.isMobile
-      ? const FloatingActionsLayout(buttonSize: 52, margin: AppSpacing.md)
-      : const FloatingActionsLayout(buttonSize: 58, margin: AppSpacing.lg);
+      ? const FloatingActionsLayout(buttonSize: 48, margin: AppSpacing.md)
+      : const FloatingActionsLayout(buttonSize: 52, margin: AppSpacing.lg);
 
   /// Diameter of a round floating button.
   final double buttonSize;

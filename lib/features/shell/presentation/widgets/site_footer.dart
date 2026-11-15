@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/responsive/responsive.dart';
@@ -27,10 +26,12 @@ class SiteFooter extends StatelessWidget {
       container: true,
       label: 'Footer',
       child: DecoratedBox(
-        // Deep navy gradient with an orange→amber line on top.
-        decoration: const BoxDecoration(
-          gradient: AppEffects.navySurface,
-          border: Border(top: BorderSide(color: AppColors.accent, width: 3)),
+        // Solid deep navy; a hairline separates it from dark sections.
+        decoration: BoxDecoration(
+          color: AppColors.primaryDark,
+          border: Border(
+            top: BorderSide(color: AppColors.white.withValues(alpha: 0.06)),
+          ),
         ),
         child: Padding(
           padding: EdgeInsets.only(
@@ -61,7 +62,7 @@ class SiteFooter extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                const Divider(color: AppColors.primaryLight),
+                Divider(color: AppColors.white.withValues(alpha: 0.08)),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                   child: Wrap(
@@ -142,12 +143,10 @@ class _ColumnTitle extends StatelessWidget {
         children: [
           Text(
             title.toUpperCase(),
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: AppColors.white),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: AppColors.white.withValues(alpha: 0.72),
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Container(width: 28, height: 2, color: AppColors.accent),
         ],
       ),
     );
@@ -193,11 +192,15 @@ class _FooterLink extends StatelessWidget {
       style:
           TextButton.styleFrom(
             overlayColor: Colors.transparent,
-            minimumSize: const Size(0, 44),
+            minimumSize: const Size(0, 40),
+            // 40 px tall rows; no sideways tap padding, so short labels
+            // (e.g. "News") stay left-aligned with the rest.
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             padding: const EdgeInsets.symmetric(horizontal: 0),
             alignment: Alignment.centerLeft,
-            textStyle: (small ? text.bodySmall : text.bodyMedium)?.copyWith(
-              fontWeight: FontWeight.w500,
+            textStyle: text.bodySmall?.copyWith(
+              fontSize: small ? 13 : 14,
+              fontWeight: FontWeight.w400,
             ),
           ).copyWith(
             // Light-grey links; orange on hover / keyboard focus.
