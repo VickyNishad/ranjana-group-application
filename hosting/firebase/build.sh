@@ -8,6 +8,10 @@ set -euo pipefail
 hosting_dir="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$hosting_dir/../.." && pwd)"
 cd "$root"
+# Start from an empty build/web: an incremental build over output from a
+# different configuration can skip web/ files (favicon, manifest, service
+# worker).
+rm -rf "$root/build/web"
 args=(build web --release --no-web-resources-cdn --csp)
 if [[ -n "${SITE_URL:-}" ]]; then args+=("--dart-define=SITE_URL=$SITE_URL"); fi
 # Never PREVIEW_UNVERIFIED here: production hides unverified content.
