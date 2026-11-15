@@ -20,6 +20,7 @@ import '../../features/quality/presentation/pages/quality_page.dart';
 import '../../features/shell/presentation/pages/not_found_page.dart';
 import '../../features/shell/presentation/widgets/site_shell.dart';
 import '../../features/sustainability/presentation/pages/sustainability_page.dart';
+import '../theme/app_motion.dart';
 import 'app_routes.dart';
 
 /// App router, provided via Riverpod so tests can override the start location.
@@ -89,8 +90,8 @@ GoRoute _route(AppRoute route, Widget Function(GoRouterState) build) {
     path: route.path,
     pageBuilder: (context, state) => CustomTransitionPage<void>(
       key: state.pageKey,
-      transitionDuration: const Duration(milliseconds: 220),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: AppMotion.page,
+      reverseTransitionDuration: AppMotion.pageReverse,
       transitionsBuilder: (context, animation, _, child) =>
           MediaQuery.disableAnimationsOf(context)
           ? child

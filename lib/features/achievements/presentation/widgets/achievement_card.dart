@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_effects.dart';
+import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -17,7 +18,7 @@ class AchievementCard extends StatelessWidget {
 
   final Achievement achievement;
 
-  static const countUpDuration = Duration(milliseconds: 1200);
+  static const countUpDuration = AppMotion.countUp;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +40,7 @@ class AchievementCard extends StatelessWidget {
         : TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: value.toDouble()),
             duration: countUpDuration,
-            curve: Curves.easeOutCubic,
+            curve: AppMotion.standard,
             builder: (context, v, _) => Text(
               achievement.formatValue(
                 value is int ? v.round() : double.parse(v.toStringAsFixed(1)),

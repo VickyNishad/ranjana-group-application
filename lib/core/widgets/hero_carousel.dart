@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_effects.dart';
+import '../../app/theme/app_motion.dart';
 import '../../app/theme/app_spacing.dart';
 import '../constants/site_images.dart';
 import '../responsive/responsive.dart';
@@ -317,9 +318,9 @@ class _Background extends StatelessWidget {
           child: zoom
               ? TweenAnimationBuilder<double>(
                   key: const ValueKey('hero-zoom'),
-                  tween: Tween(begin: 1, end: 1.08),
-                  duration: AppEffects.heroZoom,
-                  curve: Curves.easeOut,
+                  tween: Tween(begin: 1, end: AppMotion.heroZoomScale),
+                  duration: AppMotion.heroInterval,
+                  curve: Curves.linear,
                   // Zoom anchored at the SAMPLE IMAGE tag so it never drifts
                   // off-screen.
                   builder: (_, s, child) => Transform.scale(

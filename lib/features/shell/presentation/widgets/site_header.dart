@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_effects.dart';
+import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/glass_surface.dart';
@@ -46,7 +47,7 @@ class SiteHeader extends StatelessWidget {
 
     final bar = AnimatedContainer(
       key: const Key('site-header-bar'),
-      duration: reduceMotion ? Duration.zero : AppEffects.hover,
+      duration: reduceMotion ? Duration.zero : AppMotion.base,
       curve: Curves.easeOut,
       // Vertically centre the bar's content within the header height.
       alignment: Alignment.center,

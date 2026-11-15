@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_effects.dart';
+import '../../app/theme/app_motion.dart';
 
 /// Gently zooms [child] (usually an image) while [active] or while the
 /// pointer hovers it. Clipped, so the zoom never spills over neighbours.
@@ -27,9 +27,9 @@ class _HoverZoomState extends State<HoverZoom> {
     final reduce = MediaQuery.disableAnimationsOf(context);
     final zoomed = ClipRect(
       child: AnimatedScale(
-        scale: on && !reduce ? AppEffects.hoverZoomScale : 1,
-        duration: reduce ? Duration.zero : AppEffects.reveal,
-        curve: Curves.easeOutCubic,
+        scale: on && !reduce ? AppMotion.hoverZoomScale : 1,
+        duration: reduce ? Duration.zero : AppMotion.reveal,
+        curve: AppMotion.standard,
         child: widget.child,
       ),
     );

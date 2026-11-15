@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_motion.dart';
 import '../../../../core/widgets/header_scope.dart';
 import 'floating_actions_layer.dart';
 import 'mobile_nav_drawer.dart';
@@ -98,8 +99,8 @@ class _SiteShellState extends State<SiteShell> {
       } else {
         position.animateTo(
           target,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
+          duration: AppMotion.base,
+          curve: AppMotion.standard,
         );
       }
     });

@@ -2,12 +2,12 @@ import 'package:flutter/painting.dart';
 
 import 'app_colors.dart';
 
-/// Visual-effect tokens for the cinematic design: glass, gradients,
-/// shadows and motion. Colours always come from [AppColors].
+/// Visual-effect tokens: glass, photo overlays, surfaces and shadows.
+/// Motion lives in [AppMotion] (app_motion.dart). Colours always come from [AppColors].
 ///
-/// Rules: blur only on small fixed surfaces (header, drawer, hero
-/// controls) — never inside scrolling lists; gradients are subtle and
-/// always keep text contrast (text sits on the darkest stop).
+/// Rules: restrained. Blur only on the scrolled header; buttons are flat;
+/// gradients only as photo overlays (text sits on the darkest stop);
+/// shadows are soft and navy-tinted.
 abstract final class AppEffects {
   // ---- Glass ---------------------------------------------------------------
   /// Backdrop blur sigma for glass surfaces.
@@ -94,55 +94,30 @@ abstract final class AppEffects {
     ],
   );
 
-  /// Glossy orange button fill (navy label ≥ 6:1 on every stop).
-  static const glossyOrange = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFFF9638), AppColors.accent, AppColors.accentPressed],
-    stops: [0, 0.55, 1],
-  );
-
-  /// Hovered glossy orange (lighter).
-  static const glossyOrangeHover = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFFFA552), AppColors.accentHover, AppColors.accent],
-    stops: [0, 0.55, 1],
-  );
-
   /// Orange accent bar (card tops, header underline).
   static const accentBar = LinearGradient(
     colors: [AppColors.accent, AppColors.highlight],
   );
 
   // ---- Shadows ---------------------------------------------------------------
+  /// Resting card: barely-there lift that separates it from the page.
   static const cardShadow = [
-    BoxShadow(color: AppColors.shadow, blurRadius: 18, offset: Offset(0, 6)),
+    BoxShadow(color: Color(0x0F071D3A), blurRadius: 3, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x0A071D3A), blurRadius: 2, offset: Offset(0, 1)),
   ];
 
+  /// Hovered / focused card.
   static const cardShadowRaised = [
-    BoxShadow(
-      color: AppColors.shadowStrong,
-      blurRadius: 32,
-      offset: Offset(0, 14),
-    ),
+    BoxShadow(color: Color(0x1A071D3A), blurRadius: 24, offset: Offset(0, 8)),
   ];
 
-  static final ctaShadow = [
-    BoxShadow(
-      color: AppColors.accent.withValues(alpha: 0.30),
-      blurRadius: 18,
-      offset: const Offset(0, 6),
-    ),
+  /// Hovered primary button: soft navy shadow (no coloured glow).
+  static const buttonHoverShadow = [
+    BoxShadow(color: Color(0x24071D3A), blurRadius: 10, offset: Offset(0, 3)),
   ];
 
-  // ---- Motion ------------------------------------------------------------------
-  static const hover = Duration(milliseconds: 220);
-  static const reveal = Duration(milliseconds: 600);
-
-  /// One slow hero zoom (Ken Burns) cycle.
-  static const heroZoom = Duration(seconds: 14);
-
-  /// Image zoom on hover.
-  static const double hoverZoomScale = 1.06;
+  /// Menus, dropdowns and floating panels.
+  static const menuShadow = [
+    BoxShadow(color: Color(0x1F071D3A), blurRadius: 32, offset: Offset(0, 12)),
+  ];
 }

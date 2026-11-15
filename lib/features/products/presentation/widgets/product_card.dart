@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_effects.dart';
+import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/widgets/hover_zoom.dart';
@@ -55,7 +56,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
     final detailsPath = AppRoutes.productPath(product.slug);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 200);
+        : AppMotion.base;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -67,8 +68,12 @@ class _ProductCardState extends ConsumerState<ProductCard> {
         child: AnimatedContainer(
           key: const Key('product-card-surface'),
           duration: duration,
-          curve: Curves.easeOut,
-          transform: Matrix4.translationValues(0, _raised ? -6 : 0, 0),
+          curve: AppMotion.standard,
+          transform: Matrix4.translationValues(
+            0,
+            _raised ? -AppMotion.hoverLift : 0,
+            0,
+          ),
           decoration: BoxDecoration(
             color: AppColors.white,
             border: Border(
@@ -262,12 +267,21 @@ class _Lines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fontSize = style?.fontSize ?? 14;
-    final lineHeight =
-        MediaQuery.textScalerOf(context).scale(fontSize) *
-        (style?.height ?? 1.4);
+    // Measure N real lines with the same style and text scale, so the
+    // reserved space matches the font's actual line metrics.
+    final painter = TextPainter(
+      text: TextSpan(
+        text: List.filled(lines, 'Xg').join('\n'),
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+      maxLines: lines,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: lineHeight * lines),
+      constraints: BoxConstraints(minHeight: height),
       child: Align(alignment: Alignment.topLeft, child: child),
     );
   }

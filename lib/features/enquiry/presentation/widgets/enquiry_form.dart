@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/countries.dart';
 import '../../../../core/errors/failure_message.dart';
@@ -157,7 +158,7 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
             alignment: 0.2,
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
-                : const Duration(milliseconds: 250),
+                : AppMotion.medium,
           );
         }
         _focus[f]!.requestFocus();

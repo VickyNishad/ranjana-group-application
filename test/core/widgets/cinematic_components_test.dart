@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/app/theme/app_colors.dart';
 import 'package:ranjana_group/app/theme/app_effects.dart';
+import 'package:ranjana_group/app/theme/app_motion.dart';
 import 'package:ranjana_group/app/theme/app_theme.dart';
 import 'package:ranjana_group/core/constants/site_images.dart';
 import 'package:ranjana_group/core/responsive/responsive.dart';
@@ -25,13 +26,13 @@ Widget _host(Widget child, {bool reduceMotion = false}) => MaterialApp(
 );
 
 void main() {
-  group('glossy orange keeps the navy label readable', () {
-    for (final (name, g) in [
-      ('rest', AppEffects.glossyOrange),
-      ('hover', AppEffects.glossyOrangeHover),
+  group('flat orange buttons keep the navy label readable', () {
+    for (final (name, colors) in [
+      ('rest', [AppColors.accent]),
+      ('hover / pressed', [AppColors.accentPressed]),
     ]) {
-      test('$name: every gradient stop ≥ 4.5:1 with navy', () {
-        for (final c in g.colors) {
+      test('$name: navy label ≥ 4.5:1', () {
+        for (final c in colors) {
           expect(
             contrastRatio(AppColors.primary, c),
             greaterThanOrEqualTo(WcagAA.normalText),
@@ -83,14 +84,14 @@ void main() {
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(tester.getCenter(find.byType(HoverZoom)));
       await tester.pump();
-      expect(scale(tester), AppEffects.hoverZoomScale);
+      expect(scale(tester), AppMotion.hoverZoomScale);
     });
 
     testWidgets('can be driven by a parent', (tester) async {
       await tester.pumpWidget(
         _host(const HoverZoom(active: true, child: SizedBox(width: 10))),
       );
-      expect(scale(tester), AppEffects.hoverZoomScale);
+      expect(scale(tester), AppMotion.hoverZoomScale);
     });
 
     testWidgets('no zoom with reduced motion', (tester) async {

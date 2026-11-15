@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_motion.dart';
 import '../constants/whatsapp_config.dart';
 
 /// Round WhatsApp click-to-chat button. Positioning is NOT handled here —
@@ -90,10 +91,8 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton> {
         preferBelow: false,
         child: AnimatedScale(
           scale: _hovered && active ? 1.08 : 1,
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
+          duration: reduceMotion ? Duration.zero : AppMotion.fast,
+          curve: AppMotion.standard,
           child: Stack(
             clipBehavior: Clip.none,
             children: [

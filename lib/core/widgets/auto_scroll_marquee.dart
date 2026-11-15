@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_motion.dart';
 import '../../app/theme/app_spacing.dart';
 import '../state/motion_providers.dart';
 
@@ -137,8 +138,8 @@ class AutoScrollMarqueeState extends ConsumerState<AutoScrollMarquee>
     } else {
       _controller.animateTo(
         target,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
+        duration: AppMotion.medium,
+        curve: AppMotion.standard,
       );
     }
   }

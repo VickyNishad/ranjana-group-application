@@ -38,18 +38,52 @@ abstract final class AppSpacing {
   static const sectionVertical = ResponsiveValue<double>(
     xs: 48,
     mobile: 56,
-    tablet: 72,
-    laptop: 96,
-    desktop: 112,
+    tablet: 64,
+    laptop: 80,
+    desktop: 88,
+    xl: 96,
   );
+
+  /// Gap between a section intro and its content.
+  static const sectionContentGap = ResponsiveValue<double>(
+    mobile: 32,
+    laptop: 40,
+  );
+
+  /// Gap between cards in a grid.
+  static const gridGap = ResponsiveValue<double>(mobile: 16, tablet: 24);
+
+  /// Inner padding of standard cards.
+  static const cardPadding = ResponsiveValue<double>(mobile: 16, tablet: 20);
 
   /// Header bar height.
   static const headerHeight = ResponsiveValue<double>(mobile: 64, laptop: 80);
 
   // ---- Shape ---------------------------------------------------------------
-  /// Industrial look: crisp, lightly rounded corners. Do not exceed [radiusMd].
-  static const double radiusSm = 4;
-  static const double radiusMd = 6;
+  /// Tags, chips, tooltips.
+  static const double radiusXs = 4;
+
+  /// Buttons, inputs, icon buttons.
+  static const double radiusSm = 8;
+
+  /// Compact cards, client cards, image frames, menus.
+  static const double radiusMd = 12;
+
+  /// Product / feature / news cards, form panels.
+  static const double radiusLg = 16;
+
+  // ---- Controls --------------------------------------------------------------
+  /// Visual heights of buttons (small / default / large CTA).
+  static const double buttonHeightSm = 36;
+  static const double buttonHeight = 44;
+  static const double buttonHeightLg = 48;
+
+  /// Visual height of single-line text inputs.
+  static const double inputHeight = 46;
+
+  /// Icon sizes inside buttons.
+  static const double iconSm = 16;
+  static const double icon = 18;
 
   // ---- Accessibility -------------------------------------------------------
   /// Minimum interactive target size (WCAG 2.5.5 / Material guidance).

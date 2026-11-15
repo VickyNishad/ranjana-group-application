@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ranjana_group/app/theme/app_motion.dart';
 import 'package:ranjana_group/app/theme/app_theme.dart';
 import 'package:ranjana_group/core/responsive/responsive.dart';
 import 'package:ranjana_group/features/achievements/presentation/content/achievements_content.dart';
@@ -103,7 +104,7 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(tester.getCenter(_homeCards.first));
       await tester.pumpAndSettle();
-      expect(transformOf()!.getTranslation().y, -6);
+      expect(transformOf()!.getTranslation().y, -AppMotion.hoverLift);
     });
 
     testWidgets('View Details and Request an Enquiry navigate', (tester) async {

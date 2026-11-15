@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/responsive/breakpoints.dart';
 import 'app_colors.dart';
 import 'app_effects.dart';
+import 'app_motion.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
@@ -17,8 +18,22 @@ abstract final class AppTheme {
   static ThemeData forBreakpoint(Breakpoint bp) =>
       _cache.putIfAbsent(bp, () => _build(bp));
 
-  static const _shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusSm)),
+  static const _radius = BorderRadius.all(Radius.circular(AppSpacing.radiusSm));
+  static const _shape = RoundedRectangleBorder(borderRadius: _radius);
+
+  /// Menus and dropdown panels: white, hairline border, 12 px corners.
+  static const _menuStyle = MenuStyle(
+    backgroundColor: WidgetStatePropertyAll(AppColors.white),
+    surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+    elevation: WidgetStatePropertyAll(6),
+    shadowColor: WidgetStatePropertyAll(AppColors.shadowStrong),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 6)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(
+        side: BorderSide(color: AppColors.border),
+        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusMd)),
+      ),
+    ),
   );
 
   /// Visible keyboard-focus outline for buttons (navy on light surfaces).
@@ -54,8 +69,10 @@ abstract final class AppTheme {
       outlineVariant: AppColors.border,
     );
 
-    const minSize = Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget);
-    const buttonPadding = EdgeInsets.symmetric(horizontal: 28, vertical: 16);
+    // Default button size (44 px); see AppButtons for small / large.
+    const minSize = Size(AppSpacing.buttonHeight, AppSpacing.buttonHeight);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 18);
+    const buttonIconSize = WidgetStatePropertyAll(AppSpacing.icon);
 
     return ThemeData(
       useMaterial3: true,
@@ -67,6 +84,7 @@ abstract final class AppTheme {
       hoverColor: AppColors.primary.withValues(alpha: 0.04),
       splashFactory: InkRipple.splashFactory,
       visualDensity: VisualDensity.standard,
+      // Buttons may be visually 36-44 px; touch targets stay >= 48 px.
       materialTapTargetSize: MaterialTapTargetSize.padded,
       dividerTheme: const DividerThemeData(
         color: AppColors.border,
@@ -74,7 +92,8 @@ abstract final class AppTheme {
         space: 1,
       ),
 
-      // Primary CTA: orange fill, NAVY label (6.4:1; white would be 2.6:1).
+      // Primary CTA: flat orange fill, NAVY label (6.4:1; white would be
+      // 2.6:1). Hover: slightly deeper orange + soft navy shadow.
       filledButtonTheme: FilledButtonThemeData(
         style:
             FilledButton.styleFrom(
@@ -84,16 +103,16 @@ abstract final class AppTheme {
               textStyle: text.labelLarge,
               elevation: 0,
             ).copyWith(
+              iconSize: buttonIconSize,
+              animationDuration: AppMotion.fast,
               backgroundColor: WidgetStateProperty.resolveWith((s) {
                 if (s.contains(WidgetState.disabled)) {
                   return AppColors.surfaceMuted;
                 }
-                if (s.contains(WidgetState.pressed)) {
-                  return AppColors.accentPressed;
-                }
-                if (s.contains(WidgetState.hovered) ||
+                if (s.contains(WidgetState.pressed) ||
+                    s.contains(WidgetState.hovered) ||
                     s.contains(WidgetState.focused)) {
-                  return AppColors.accentHover;
+                  return AppColors.accentPressed;
                 }
                 return AppColors.accent;
               }),
@@ -104,27 +123,20 @@ abstract final class AppTheme {
               ),
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
               side: _focusSide(AppColors.primary),
-              // Glossy finish: vertical orange gradient + soft orange glow.
-              // The solid backgroundColor above stays as the fallback and
-              // for the disabled state.
               backgroundBuilder: (context, states, child) {
-                if (states.contains(WidgetState.disabled)) {
-                  return child ?? const SizedBox.shrink();
-                }
-                final lit =
-                    states.contains(WidgetState.hovered) ||
-                    states.contains(WidgetState.focused);
-                return DecoratedBox(
+                final lift =
+                    !states.contains(WidgetState.disabled) &&
+                    !states.contains(WidgetState.pressed) &&
+                    (states.contains(WidgetState.hovered) ||
+                        states.contains(WidgetState.focused));
+                return AnimatedContainer(
+                  duration: AppMotion.of(context, AppMotion.fast),
+                  curve: AppMotion.standard,
                   decoration: BoxDecoration(
-                    gradient: states.contains(WidgetState.pressed)
-                        ? null
-                        : lit
-                        ? AppEffects.glossyOrangeHover
-                        : AppEffects.glossyOrange,
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(AppSpacing.radiusSm),
-                    ),
-                    boxShadow: lit ? AppEffects.ctaShadow : null,
+                    borderRadius: _radius,
+                    boxShadow: lift
+                        ? AppEffects.buttonHoverShadow
+                        : const <BoxShadow>[],
                   ),
                   child: child,
                 );
@@ -143,6 +155,8 @@ abstract final class AppTheme {
               shape: _shape,
               textStyle: text.labelLarge,
             ).copyWith(
+              iconSize: buttonIconSize,
+              animationDuration: AppMotion.fast,
               backgroundColor: WidgetStateProperty.resolveWith(
                 (s) =>
                     s.contains(WidgetState.hovered) ||
@@ -153,7 +167,8 @@ abstract final class AppTheme {
               side: _focusSide(AppColors.accent),
             ),
       ),
-      // Outline CTA on light surfaces: navy border/label, navy fill on hover.
+      // Outline CTA on light surfaces: 1 px navy border, faint navy tint on
+      // hover (no full inversion).
       outlinedButtonTheme: OutlinedButtonThemeData(
         style:
             OutlinedButton.styleFrom(
@@ -162,30 +177,30 @@ abstract final class AppTheme {
               shape: _shape,
               textStyle: text.labelLarge,
             ).copyWith(
-              foregroundColor: WidgetStateProperty.resolveWith((s) {
-                if (s.contains(WidgetState.disabled)) {
-                  return AppColors.textMuted;
-                }
-                return s.contains(WidgetState.hovered) ||
-                        s.contains(WidgetState.pressed)
-                    ? AppColors.white
-                    : AppColors.primary;
-              }),
-              backgroundColor: WidgetStateProperty.resolveWith(
-                (s) =>
-                    s.contains(WidgetState.hovered) ||
-                        s.contains(WidgetState.pressed)
-                    ? AppColors.primary
-                    : Colors.transparent,
+              iconSize: buttonIconSize,
+              animationDuration: AppMotion.fast,
+              foregroundColor: WidgetStateProperty.resolveWith(
+                (s) => s.contains(WidgetState.disabled)
+                    ? AppColors.textMuted
+                    : AppColors.primary,
               ),
+              backgroundColor: WidgetStateProperty.resolveWith((s) {
+                if (s.contains(WidgetState.pressed)) {
+                  return AppColors.primary.withValues(alpha: 0.10);
+                }
+                if (s.contains(WidgetState.hovered)) {
+                  return AppColors.primary.withValues(alpha: 0.05);
+                }
+                return Colors.transparent;
+              }),
               side: WidgetStateProperty.resolveWith((s) {
                 if (s.contains(WidgetState.disabled)) {
-                  return const BorderSide(color: AppColors.border, width: 1.5);
+                  return const BorderSide(color: AppColors.border);
                 }
                 if (s.contains(WidgetState.focused)) {
-                  return const BorderSide(color: AppColors.accent, width: 2.5);
+                  return const BorderSide(color: AppColors.accent, width: 2);
                 }
-                return const BorderSide(color: AppColors.primary, width: 1.5);
+                return const BorderSide(color: AppColors.primary);
               }),
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
             ),
@@ -194,12 +209,17 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           minimumSize: minSize,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           shape: _shape,
           textStyle: text.labelLarge,
-        ),
+        ).copyWith(iconSize: buttonIconSize),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(minimumSize: minSize, shape: _shape),
+        style: IconButton.styleFrom(
+          minimumSize: const Size(40, 40),
+          iconSize: 20,
+          shape: _shape,
+        ),
       ),
 
       cardTheme: const CardThemeData(
@@ -208,35 +228,43 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           side: BorderSide(color: AppColors.border),
-          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusMd)),
+          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg)),
         ),
       ),
 
       chipTheme: ChipThemeData(
-        shape: _shape,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusXs)),
+        ),
         side: const BorderSide(color: AppColors.border),
         backgroundColor: AppColors.white,
         labelStyle: text.labelMedium?.copyWith(color: AppColors.primary),
         selectedColor: AppColors.primary,
         secondaryLabelStyle: text.labelMedium?.copyWith(color: AppColors.white),
         checkmarkColor: AppColors.accent,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       ),
 
       checkboxTheme: CheckboxThemeData(
         side: const BorderSide(color: AppColors.inputBorder, width: 1.5),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusXs)),
+        ),
         fillColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? AppColors.primary : null,
         ),
         checkColor: const WidgetStatePropertyAll(AppColors.white),
       ),
 
+      // Inputs: 46 px tall (15 px text x 1.6 line height + 2 x 11 px),
+      // thin neutral border, 1.5 px navy border on focus.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
+        isDense: true,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
+          horizontal: 14,
+          vertical: 11,
         ),
         labelStyle: text.bodyMedium?.copyWith(color: AppColors.textMuted),
         floatingLabelStyle: text.bodyMedium?.copyWith(
@@ -249,10 +277,23 @@ abstract final class AppTheme {
         errorMaxLines: 3,
         border: _inputBorder(AppColors.inputBorder),
         enabledBorder: _inputBorder(AppColors.inputBorder),
-        focusedBorder: _inputBorder(AppColors.primary, width: 2),
+        focusedBorder: _inputBorder(AppColors.primary, width: 1.5),
         errorBorder: _inputBorder(AppColors.error),
-        focusedErrorBorder: _inputBorder(AppColors.error, width: 2),
+        focusedErrorBorder: _inputBorder(AppColors.error, width: 1.5),
         disabledBorder: _inputBorder(AppColors.border),
+      ),
+
+      menuTheme: const MenuThemeData(style: _menuStyle),
+      dropdownMenuTheme: const DropdownMenuThemeData(menuStyle: _menuStyle),
+      popupMenuTheme: const PopupMenuThemeData(
+        color: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: AppColors.shadowStrong,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: AppColors.border),
+          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusMd)),
+        ),
       ),
 
       progressIndicatorTheme: const ProgressIndicatorThemeData(
@@ -262,7 +303,7 @@ abstract final class AppTheme {
       tooltipTheme: TooltipThemeData(
         decoration: const BoxDecoration(
           color: AppColors.primary,
-          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusSm)),
+          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusXs)),
         ),
         textStyle: text.bodySmall?.copyWith(
           color: AppColors.white,
