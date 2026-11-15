@@ -68,7 +68,15 @@ void main() {
       }
       expect(find.text(ProductCard.pendingTag), findsNWidgets(3));
       expect(find.text(kBusinessDataPlaceholder), findsWidgets);
-      expect(find.text('DEMO DATA'), findsNothing);
+      // The catalogue itself is real (not demo); demo tags may appear
+      // elsewhere on the page (e.g. dummy contact details in the footer).
+      expect(
+        find.descendant(
+          of: find.byType(ProductCard),
+          matching: find.text('DEMO DATA'),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('no redundant category filter (one entry per category)', (

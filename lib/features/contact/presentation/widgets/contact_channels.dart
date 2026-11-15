@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/utils/contact_links.dart';
@@ -10,6 +11,8 @@ import '../../domain/contact_details.dart';
 import '../providers/contact_details_provider.dart';
 
 /// One contact method: label, value and (only for real values) a link.
+/// Dummy values ([CompanyInfo.demoValues]) are shown with a DEMO DATA tag
+/// and never linked.
 class ContactChannel {
   const ContactChannel({
     required this.icon,
@@ -36,7 +39,7 @@ class ContactChannel {
       icon: Icons.mail_outline,
       label: 'Email',
       value: details.email,
-      link: details.email == null
+      link: details.email == null || CompanyInfo.isDemo(details.email)
           ? null
           : ContactLinks.mailto(details.email!, subject: 'Product enquiry'),
       linkLabel: 'Send an email',
@@ -45,14 +48,16 @@ class ContactChannel {
       icon: Icons.phone_outlined,
       label: 'Phone',
       value: details.phone,
-      link: details.phone == null ? null : ContactLinks.tel(details.phone!),
+      link: details.phone == null || CompanyInfo.isDemo(details.phone)
+          ? null
+          : ContactLinks.tel(details.phone!),
       linkLabel: 'Call',
     ),
     ContactChannel(
       icon: Icons.chat_outlined,
       label: 'WhatsApp',
       value: details.whatsapp,
-      link: details.whatsapp == null
+      link: details.whatsapp == null || CompanyInfo.isDemo(details.whatsapp)
           ? null
           : ContactLinks.whatsapp(
               details.whatsapp!,
@@ -142,7 +147,14 @@ class _ChannelRow extends StatelessWidget {
                   channel.label,
                   style: text.bodySmall?.copyWith(color: tone.body),
                 ),
-                if (channel.link == null)
+                if (CompanyInfo.isDemo(channel.value))
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [valueText, const _DemoTag()],
+                  )
+                else if (channel.link == null)
                   valueText
                 else
                   Semantics(
@@ -165,6 +177,31 @@ class _ChannelRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Small DEMO DATA tag shown after dummy contact values.
+class _DemoTag extends StatelessWidget {
+  const _DemoTag();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('contact-demo-tag'),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: const BoxDecoration(
+        color: AppColors.noticeBg,
+        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusXs)),
+      ),
+      child: Text(
+        kDemoDataLabel,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: AppColors.noticeText,
+          fontSize: 10,
+          letterSpacing: 0.8,
+        ),
       ),
     );
   }

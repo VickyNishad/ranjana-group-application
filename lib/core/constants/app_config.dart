@@ -26,4 +26,11 @@ abstract final class AppConfig {
   /// (production) builds. Preview builds may show clearly labelled
   /// placeholder states that production builds hide.
   static bool get isPreviewBuild => kDebugMode || _previewFlag;
+
+  /// Show not-yet-configured social icons and the WhatsApp button on the
+  /// live site as greyed, NON-clickable "pending" placeholders (requested so
+  /// the elements are visible before real links exist). Unverified client
+  /// names are NOT affected: they stay preview-only. Set to false to hide
+  /// pending links in production again.
+  static const bool showPendingLinksInProduction = true;
 }

@@ -9,6 +9,15 @@ import '../utils/link_launcher.dart';
 /// states (overridable in tests).
 final previewBuildProvider = Provider<bool>((ref) => AppConfig.isPreviewBuild);
 
+/// Whether pending (not yet configured) social icons and the WhatsApp
+/// button are shown as non-clickable placeholders: always in preview
+/// builds, and in production while [AppConfig.showPendingLinksInProduction]
+/// is on (overridable in tests).
+final showPendingLinksProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(previewBuildProvider) || AppConfig.showPendingLinksInProduction,
+);
+
 /// Configured social links (overridable in tests).
 final socialLinksSourceProvider = Provider<List<SocialLink>>(
   (ref) => SocialMediaConfig.links,
@@ -18,7 +27,7 @@ final socialLinksSourceProvider = Provider<List<SocialLink>>(
 final visibleSocialLinksProvider = Provider<List<SocialLink>>(
   (ref) => SocialMediaConfig.visible(
     ref.watch(socialLinksSourceProvider),
-    preview: ref.watch(previewBuildProvider),
+    preview: ref.watch(showPendingLinksProvider),
   ),
 );
 
@@ -42,7 +51,7 @@ final whatsAppButtonProvider = Provider<({WhatsAppButtonMode mode, Uri? uri})>((
   return (
     mode: WhatsAppConfig.modeFor(
       number,
-      preview: ref.watch(previewBuildProvider),
+      preview: ref.watch(showPendingLinksProvider),
     ),
     uri: WhatsAppConfig.chatUri(number),
   );

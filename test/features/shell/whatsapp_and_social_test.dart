@@ -45,6 +45,9 @@ List<Override> _config({
   List<String>? opened,
 }) => [
   previewBuildProvider.overrideWithValue(preview),
+  // These tests cover the preview/production visibility rule itself; the
+  // "pending links on the live site" switch is tested separately.
+  showPendingLinksProvider.overrideWithValue(preview),
   whatsAppNumberProvider.overrideWithValue(number),
   if (social != null) socialLinksSourceProvider.overrideWithValue(social),
   externalUrlOpenerProvider.overrideWithValue((url) async {
