@@ -1,51 +1,66 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
-import '../content/achievements_content.dart';
-import 'achievement_card.dart';
+import '../content/milestones_content.dart';
+import 'milestones_timeline.dart';
 
-/// Achievements / Our Strength section (navy band).
+/// Homepage "Our Milestones & Achievements": centred heading, demo notice,
+/// year filters and the interactive timeline on a deep navy band.
+///
+/// Content is DEMO data (see [MilestonesContent]) until verified
+/// milestones are supplied.
 class AchievementsSection extends StatelessWidget {
   const AchievementsSection({super.key});
 
+  /// Subtle glow behind the timeline (navy → deeper navy).
+  static const _background = RadialGradient(
+    center: Alignment(0, -0.6),
+    radius: 1.2,
+    colors: [AppColors.secondary, AppColors.primary, AppColors.primaryDark],
+    stops: [0, 0.45, 1],
+  );
+
   @override
   Widget build(BuildContext context) {
-    final anyPlaceholder = AchievementsContent.items.any(
-      (a) => a.isPlaceholder,
-    );
+    final text = Theme.of(context).textTheme;
+    final anyDemo =
+        MilestonesContent.subtitleIsDemo ||
+        MilestonesContent.items.any((m) => m.isDemo);
+
     return SiteSection(
-      // Cinematic dark photo band (sample image, tagged).
-      backgroundImage: SiteImages.refinery,
-      semanticLabel: 'Our strength',
+      key: const Key('achievements-section'),
+      tone: SectionTone.navy,
+      gradient: _background,
+      semanticLabel: 'Milestones and achievements',
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeading(
-            eyebrow: AchievementsContent.eyebrow,
-            title: AchievementsContent.title,
-            trailing: anyPlaceholder ? const PlaceholderNotice() : null,
+          const SectionHeading(
+            centered: true,
+            eyebrow: MilestonesContent.eyebrow,
+            title: MilestonesContent.title,
           ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            MilestonesContent.subtitle,
+            key: const Key('milestones-subtitle'),
+            textAlign: TextAlign.center,
+            style: text.headlineSmall?.copyWith(color: AppColors.highlight),
+          ),
+          if (anyDemo) ...[
+            const SizedBox(height: AppSpacing.md),
+            const PlaceholderNotice.demo(),
+          ],
           SizedBox(
             height: AppSpacing.sectionContentGap.resolve(context.breakpoint),
           ),
-          ResponsiveGrid(
-            key: const Key('achievements-grid'),
-            columns: const ResponsiveValue(
-              xs: 1,
-              mobile: 2,
-              tablet: 3,
-              laptop: 5,
-            ),
-            minItemWidth: 150,
-            children: [
-              for (final a in AchievementsContent.items)
-                AchievementCard(achievement: a),
-            ],
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1040),
+            child: const MilestonesTimeline(items: MilestonesContent.items),
           ),
         ],
       ),

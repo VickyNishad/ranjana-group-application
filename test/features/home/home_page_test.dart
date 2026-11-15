@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/app/router/app_routes.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/widgets/reveal.dart';
-import 'package:ranjana_group/features/achievements/presentation/content/achievements_content.dart';
+import 'package:ranjana_group/features/achievements/presentation/content/milestones_content.dart';
 import 'package:ranjana_group/features/achievements/presentation/widgets/achievements_section.dart';
 import 'package:ranjana_group/features/clients/presentation/widgets/clients_section.dart';
 import 'package:ranjana_group/features/home/presentation/content/hero_slides.dart';
@@ -70,7 +70,7 @@ void main() {
         find.text(HomeContent.introTitle),
         find.text(HomeContent.productsTitle),
         find.byKey(const Key('clients-section')), // debug = preview build
-        find.text(AchievementsContent.title),
+        find.text(MilestonesContent.title),
         find.text(HomeContent.processTitle),
         find.text(HomeContent.qualityTitle),
         find.byKey(const Key('home-enquiry-section')),
@@ -92,19 +92,25 @@ void main() {
       // Product categories are real names with pending details.
       expect(find.text(ProductCard.pendingTag), findsWidgets);
       expect(find.text(kBusinessDataPlaceholder), findsWidgets);
-      expect(find.text(kDemoDataLabel), findsNothing);
-      await scrollPageTo(tester, find.text(AchievementsContent.title));
-      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('home-products-grid')),
+          matching: find.text(kDemoDataLabel),
+        ),
+        findsNothing,
+      );
+      // Milestones are dummy content: every card is tagged DEMO DATA.
+      await scrollPageTo(tester, find.text(MilestonesContent.title));
+      expect(find.text(kDemoDataLabel), findsWidgets);
     });
 
-    testWidgets('achievements: only "3" is filled, the rest show a dash', (
+    testWidgets('milestones timeline shows the newest milestone', (
       tester,
     ) async {
       await _pumpHome(tester, _desktop);
-      await scrollPageTo(tester, find.text(AchievementsContent.title));
-      await tester.pumpAndSettle();
-      expect(find.text('3'), findsOneWidget);
-      expect(find.text('—'), findsNWidgets(4));
+      await scrollPageTo(tester, find.text(MilestonesContent.title));
+      expect(find.text(MilestonesContent.subtitle), findsOneWidget);
+      expect(find.byKey(const Key('milestone-filter-all')), findsOneWidget);
     });
   });
 
