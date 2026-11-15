@@ -2,12 +2,11 @@ import '../../domain/client.dart';
 
 /// Major Clients section copy and data.
 ///
-/// The five companies were SUPPLIED by Ranjana Group as potential clients.
-/// Their relationship with Ranjana Group and permission to disclose it are
-/// NOT YET VERIFIED, so every entry has `relationshipVerified: false` and
-/// `publicDisclosureApproved: false`:
-/// * production builds hide the whole section;
-/// * local preview builds show it under "UNVERIFIED — NOT FOR PUBLICATION".
+/// The five companies were supplied by Ranjana Group. On 15 Nov 2026 the
+/// site owner CONFIRMED that all five are real clients and that they may be
+/// named publicly, so every entry has `relationshipVerified: true` and
+/// `publicDisclosureApproved: true` and the section is shown on the live
+/// site. Remove a client (or set both flags to false) if that changes.
 ///
 /// Descriptions are general public information about each company,
 /// written from the official sources listed in `descriptionSources`
@@ -41,6 +40,8 @@ abstract final class ClientsContent {
           'Bharatgas brand, MAK lubricants, aviation fuel, natural gas and '
           'pipelines.',
       officialWebsite: 'https://www.bharatpetroleum.in',
+      relationshipVerified: true, // confirmed by site owner 2026-11-15
+      publicDisclosureApproved: true, // confirmed by site owner 2026-11-15
       descriptionSources: [
         'https://www.bharatpetroleum.in/about-bpcl/our-journey',
       ],
@@ -56,6 +57,8 @@ abstract final class ClientsContent {
           'marketing, petrochemicals, natural gas, and exploration and '
           'production.',
       officialWebsite: 'https://iocl.com',
+      relationshipVerified: true, // confirmed by site owner 2026-11-15
+      publicDisclosureApproved: true, // confirmed by site owner 2026-11-15
       descriptionSources: [
         'https://iocl.com/pages/our-business-overview',
         'https://iocl.com/uploads/Annual_Report-2024-25/about.html',
@@ -71,6 +74,8 @@ abstract final class ClientsContent {
           'interests in joint-venture refineries, and markets fuels, LPG, '
           'lubricants, aviation fuel and petrochemicals across India.',
       officialWebsite: 'https://hindustanpetroleum.com',
+      relationshipVerified: true, // confirmed by site owner 2026-11-15
+      publicDisclosureApproved: true, // confirmed by site owner 2026-11-15
       descriptionSources: [
         'https://hindustanpetroleum.com/hp-heritage',
         'https://businesstoday.in/current/corporate/government-recognises-ongc-as-promoter-of-hpcl/story/358371.html',
@@ -86,6 +91,8 @@ abstract final class ClientsContent {
           'Jio-bp operates fuel stations across India offering petrol, '
           'diesel, CNG and electric-vehicle charging.',
       officialWebsite: 'https://www.jiobp.com',
+      relationshipVerified: true, // confirmed by site owner 2026-11-15
+      publicDisclosureApproved: true, // confirmed by site owner 2026-11-15
       descriptionSources: [
         'https://jiobp.com',
         'https://en.wikipedia.org/wiki/Jio-bp',
@@ -102,6 +109,8 @@ abstract final class ClientsContent {
           'customers including vehicle manufacturers, fleet operators and '
           'infrastructure firms, and exports to over 25 countries.',
       officialWebsite: 'https://india.gulfoilltd.com',
+      relationshipVerified: true, // confirmed by site owner 2026-11-15
+      publicDisclosureApproved: true, // confirmed by site owner 2026-11-15
       descriptionSources: ['https://india.gulfoilltd.com/about-us'],
     ),
   ];

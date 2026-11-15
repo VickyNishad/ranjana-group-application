@@ -50,11 +50,11 @@ void main() {
       ]);
     });
 
-    test('nothing is verified or permitted yet; no logo files', () {
+    test('all five confirmed by the site owner; still no logo files', () {
       for (final c in _clients) {
-        expect(c.relationshipVerified, isFalse, reason: c.id);
-        expect(c.publicDisclosureApproved, isFalse, reason: c.id);
-        expect(c.isPublishable, isFalse, reason: c.id);
+        expect(c.relationshipVerified, isTrue, reason: c.id);
+        expect(c.publicDisclosureApproved, isTrue, reason: c.id);
+        expect(c.isPublishable, isTrue, reason: c.id);
         expect(
           c.imagePermissionStatus,
           ImagePermissionStatus.notRequested,
@@ -121,11 +121,12 @@ void main() {
   });
 
   group('visibility rules', () {
-    test('production hides all five; preview shows all with the warning', () {
-      expect(ClientVisibility.visible(_clients, preview: false), isEmpty);
-      final shown = ClientVisibility.visible(_clients, preview: true);
-      expect(shown, hasLength(5));
-      expect(ClientVisibility.needsUnverifiedBanner(shown), isTrue);
+    test('confirmed clients show in production and preview, no warning', () {
+      for (final preview in [false, true]) {
+        final shown = ClientVisibility.visible(_clients, preview: preview);
+        expect(shown, hasLength(5), reason: 'preview: $preview');
+        expect(ClientVisibility.needsUnverifiedBanner(shown), isFalse);
+      }
     });
 
     test('production needs BOTH relationship and disclosure approval', () {
@@ -140,7 +141,7 @@ void main() {
     });
 
     test('provider follows the build mode', () {
-      for (final (preview, count) in [(false, 0), (true, 5)]) {
+      for (final (preview, count) in [(false, 5), (true, 5)]) {
         final c = ProviderContainer(
           overrides: [clientsPreviewModeProvider.overrideWithValue(preview)],
         );
@@ -173,7 +174,7 @@ void main() {
       return opened;
     }
 
-    testWidgets('preview: warning, note, five cards, placeholders, status', (
+    testWidgets('preview: note, five cards, logo placeholders, status', (
       tester,
     ) async {
       final opened = await openHome(tester, [
@@ -181,7 +182,8 @@ void main() {
       ]);
       await scrollPageTo(tester, find.byKey(const Key('clients-marquee')));
 
-      expect(find.text(ClientVisibility.unverifiedBanner), findsOneWidget);
+      // All five are confirmed: no "unverified" warning any more.
+      expect(find.text(ClientVisibility.unverifiedBanner), findsNothing);
       expect(
         find.byKey(const Key('clients-general-info-note')),
         findsOneWidget,
@@ -204,7 +206,7 @@ void main() {
       );
       expect(find.text(ClientCard.logoPendingLabel), findsNWidgets(5));
       expect(find.text('Logo permission: Not requested'), findsNWidgets(5));
-      expect(find.text('Relationship unverified'), findsNWidgets(5));
+      expect(find.text('Relationship verified'), findsNWidgets(5));
 
       // Official website link opens externally.
       final link = find.byKey(const Key('client-website-iocl'));
@@ -234,16 +236,47 @@ void main() {
       }
     });
 
-    testWidgets('production: the section is not rendered at all', (
+    testWidgets(
+      'production: the five confirmed clients are shown, no warning',
+      (tester) async {
+        await openHome(tester, [
+          clientsPreviewModeProvider.overrideWithValue(false),
+        ]);
+        await scrollPageTo(tester, find.byKey(const Key('clients-marquee')));
+        expect(find.byKey(const Key('clients-section')), findsOneWidget);
+        for (final c in _clients) {
+          expect(
+            find.byKey(Key('client-card-${c.id}')),
+            findsOneWidget,
+            reason: c.id,
+          );
+        }
+        expect(find.text(ClientVisibility.unverifiedBanner), findsNothing);
+        // No empty logo frames on the live site (no approved logos yet).
+      expect(find.byKey(const Key('client-logo-box')), findsNothing);
+      // Status chips and the general-info note are preview-only.
+        expect(find.text('Relationship verified'), findsNothing);
+        expect(
+          find.byKey(const Key('clients-general-info-note')),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets('production: unconfirmed clients are not rendered at all', (
       tester,
     ) async {
       await openHome(tester, [
         clientsPreviewModeProvider.overrideWithValue(false),
+        clientsSourceProvider.overrideWithValue([_sample(id: 'pending')]),
       ]);
-      await scrollToEnd(tester);
-      expect(find.byKey(const Key('clients-section')), findsNothing);
-      expect(find.text('BPCL'), findsNothing);
-      expect(find.text(ClientVisibility.unverifiedBanner), findsNothing);
+      // Check every scroll position (sections are built lazily).
+      final page = find.byType(Scrollable).first;
+      for (var i = 0; i < 40; i++) {
+        expect(find.byKey(const Key('clients-section')), findsNothing);
+        await tester.drag(page, const Offset(0, -400));
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('production with a fully approved company: shown without '

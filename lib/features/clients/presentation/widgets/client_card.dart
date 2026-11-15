@@ -13,7 +13,8 @@ import '../../domain/client.dart';
 ///
 /// * Logo: rendered only with written permission
 ///   ([ImagePermissionStatus.granted]); otherwise a fixed-size
-///   "Logo — permission required" frame. Logos are never stretched
+///   "Logo — permission required" frame in preview builds
+///   (omitted on the live site). Logos are never stretched
 ///   (`BoxFit.contain`).
 /// * Height: the marquee gives every card the tallest card's height; the
 ///   website link is pinned to the bottom so cards line up.
@@ -49,41 +50,44 @@ class ClientCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            key: const Key('client-logo-box'),
-            height: logoBoxHeight,
-            color: AppColors.surfaceMuted,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            alignment: Alignment.center,
-            child: logo != null
-                ? Image.asset(
-                    logo,
-                    fit: BoxFit.contain, // keep original proportions
-                    semanticLabel: '${client.companyName} logo',
-                  )
-                : Semantics(
-                    label: '${client.shortName}: $logoPendingLabel',
-                    excludeSemantics: true,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.image_outlined,
-                          color: AppColors.textMuted,
-                          size: 20,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Flexible(
-                          child: Text(
-                            logoPendingLabel,
-                            style: text.bodySmall?.copyWith(fontSize: 12),
-                            textAlign: TextAlign.center,
+          // Live site without an approved logo: no empty frame. Preview
+          // builds keep the "permission required" frame as a reminder.
+          if (logo != null || showStatus)
+            Container(
+              key: const Key('client-logo-box'),
+              height: logoBoxHeight,
+              color: AppColors.surfaceMuted,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              alignment: Alignment.center,
+              child: logo != null
+                  ? Image.asset(
+                      logo,
+                      fit: BoxFit.contain, // keep original proportions
+                      semanticLabel: '${client.companyName} logo',
+                    )
+                  : Semantics(
+                      label: '${client.shortName}: $logoPendingLabel',
+                      excludeSemantics: true,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.image_outlined,
+                            color: AppColors.textMuted,
+                            size: 20,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              logoPendingLabel,
+                              style: text.bodySmall?.copyWith(fontSize: 12),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-          ),
+            ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
