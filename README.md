@@ -60,3 +60,8 @@ test/         mirrors lib/; test/helpers/responsive_harness.dart = layout checks
   WhatsApp button and all social icons; preview builds
   (`--dart-define=PREVIEW_UNVERIFIED=true`) show disabled, labelled
   placeholders.
+
+## Hosting
+
+Firebase Hosting configuration is isolated in `hosting/firebase/` (see its README). Build with `./hosting/firebase/build.ps1`. Nothing is deployed automatically.
+

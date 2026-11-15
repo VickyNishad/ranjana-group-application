@@ -1,0 +1,6 @@
+# Build output copied in by build.ps1 / build.sh — never commit.
+/public/
+# Firebase CLI local state.
+/.firebase/
+/.firebaserc
+firebase-debug*.log

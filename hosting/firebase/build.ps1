@@ -1,0 +1,27 @@
+# Builds the PRODUCTION site and stages it for Firebase Hosting.
+# It does NOT deploy. Deploying is a separate, manual, approved step.
+#
+#   ./hosting/firebase/build.ps1                     # no canonical URLs
+#   $env:SITE_URL = 'https://www.example.com'; ./hosting/firebase/build.ps1
+$ErrorActionPreference = 'Stop'
+$hostingDir = $PSScriptRoot
+$root = Resolve-Path (Join-Path $hostingDir '..\..')
+Push-Location $root
+try {
+  $flutterArgs = @('build', 'web', '--release', '--no-web-resources-cdn', '--csp')
+  if ($env:SITE_URL) { $flutterArgs += "--dart-define=SITE_URL=$($env:SITE_URL)" }
+  # Never PREVIEW_UNVERIFIED here: production hides unverified content.
+  # Native stderr (informational messages) must not abort the script in
+  # Windows PowerShell 5.1; success is judged by the exit code.
+  $ErrorActionPreference = 'Continue'
+  & flutter @flutterArgs 2>&1 | ForEach-Object { "$_" }
+  $ErrorActionPreference = 'Stop'
+  if ($LASTEXITCODE -ne 0) { throw "flutter build failed ($LASTEXITCODE)" }
+
+  $public = Join-Path $hostingDir 'public'
+  if (Test-Path $public) { Remove-Item -Recurse -Force $public -Confirm:$false }
+  Copy-Item -Recurse (Join-Path $root 'build\web') $public
+  Write-Host "Staged production build in $public"
+} finally {
+  Pop-Location
+}
