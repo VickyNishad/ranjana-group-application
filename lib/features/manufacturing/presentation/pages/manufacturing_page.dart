@@ -26,6 +26,7 @@ class ManufacturingPage extends StatelessWidget {
     return SitePage(
       sections: [
         PageHeader(
+          image: SiteImages.plantInterior,
           eyebrow: 'Operations',
           title: AppRoutes.manufacturing.title,
           intro:

@@ -1,40 +1,37 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../../../app/router/app_routes.dart';
+import '../../../../core/widgets/header_scope.dart';
 import 'floating_actions_layer.dart';
 import 'mobile_nav_drawer.dart';
 import 'site_header.dart';
+
+export '../../../../core/widgets/header_scope.dart';
 
 /// Routes whose first section is a dark, full-bleed cinematic image (hero or
 /// banner). On these the header floats transparently over the image at the
 /// top of the page; everywhere else (and after scrolling) it is navy glass
 /// and the page starts below it.
-bool hasCinematicTop(String location) => location == '/';
+bool hasCinematicTop(String location) => _cinematicTops.contains(location);
 
-/// Shares the floating header's layout with the page below it.
-class HeaderScope extends InheritedWidget {
-  const HeaderScope({
-    super.key,
-    required this.height,
-    required this.extendBehindHeader,
-    required super.child,
-  });
-
-  /// Measured height of the (expanded) header.
-  final ValueListenable<double> height;
-
-  /// The page's first section runs underneath the header.
-  final bool extendBehindHeader;
-
-  static HeaderScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<HeaderScope>();
-
-  @override
-  bool updateShouldNotify(HeaderScope old) =>
-      old.extendBehindHeader != extendBehindHeader || old.height != height;
-}
+/// Home (hero) and every page that opens with a [PageHeader] banner.
+/// Product details, news articles and the 404 page open with content and
+/// keep the glass header with a spacer.
+final _cinematicTops = {
+  AppRoutes.home.path,
+  AppRoutes.about.path,
+  AppRoutes.products.path,
+  AppRoutes.manufacturing.path,
+  AppRoutes.quality.path,
+  AppRoutes.sustainability.path,
+  AppRoutes.industries.path,
+  AppRoutes.news.path,
+  AppRoutes.contact.path,
+  AppRoutes.privacy.path,
+  AppRoutes.terms.path,
+};
 
 /// Persistent layout around every route: floating header over the page,
 /// plus the navigation drawer.

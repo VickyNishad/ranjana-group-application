@@ -25,6 +25,7 @@ class IndustriesPage extends StatelessWidget {
     return SitePage(
       sections: [
         PageHeader(
+          image: SiteImages.lubricants,
           eyebrow: 'Markets',
           title: AppRoutes.industries.title,
           intro: IndustriesContent.intro,

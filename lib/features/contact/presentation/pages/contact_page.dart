@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/site_images.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -23,6 +24,7 @@ class ContactPage extends StatelessWidget {
     return SitePage(
       sections: [
         PageHeader(
+          image: SiteImages.productionLine,
           eyebrow: 'Get in touch',
           title: AppRoutes.contact.title,
           intro:

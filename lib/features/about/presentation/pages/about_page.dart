@@ -26,6 +26,7 @@ class AboutPage extends StatelessWidget {
     return SitePage(
       sections: [
         PageHeader(
+          image: SiteImages.refinery,
           eyebrow: 'Company',
           title: AppRoutes.about.title,
           intro: AboutContent.intro,

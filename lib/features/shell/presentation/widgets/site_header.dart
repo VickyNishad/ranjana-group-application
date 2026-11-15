@@ -75,6 +75,9 @@ class SiteHeader extends StatelessWidget {
       child: transparent
           ? bar
           : GlassSurface(
+              // Solid navy at rest on light-topped pages; frosted glass
+              // once content scrolls underneath.
+              tint: condensed ? null : AppColors.primary,
               border: Border(bottom: BorderSide(color: AppEffects.glassBorder)),
               child: bar,
             ),

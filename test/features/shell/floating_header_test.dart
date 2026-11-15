@@ -28,7 +28,12 @@ bool _isGlass(WidgetTester t) => find
 void main() {
   test('cinematic-top rule', () {
     expect(hasCinematicTop('/'), isTrue);
-    expect(hasCinematicTop('/about'), isFalse);
+    for (final p in ['/about', '/products', '/contact', '/terms']) {
+      expect(hasCinematicTop(p), isTrue, reason: p);
+    }
+    for (final p in ['/products/base-oil', '/news/x', '/missing']) {
+      expect(hasCinematicTop(p), isFalse, reason: p);
+    }
   });
 
   for (final size in [const Size(1280, 900), const Size(375, 812)]) {
@@ -52,7 +57,7 @@ void main() {
     testWidgets('inner page: glass header and a spacer of its height ($w px)', (
       tester,
     ) async {
-      await _pump(tester, '/about', size);
+      await _pump(tester, '/products/base-oil', size);
       expect(_header(tester).transparent, isFalse);
       expect(_isGlass(tester), isTrue);
       final header = tester.getRect(find.byType(SiteHeader));
@@ -109,4 +114,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(button).dy, greaterThanOrEqualTo(header.bottom));
   });
+
+  for (final location in [
+    '/about',
+    '/products',
+    '/manufacturing',
+    '/quality',
+    '/sustainability',
+    '/industries',
+    '/news',
+    '/contact',
+    '/privacy-policy',
+    '/terms',
+  ]) {
+    testWidgets('$location: banner runs under a transparent header', (
+      tester,
+    ) async {
+      await _pump(tester, location, const Size(1280, 900));
+      expect(_header(tester).transparent, isTrue);
+      final banner = tester.getRect(find.byKey(const Key('page-banner')));
+      expect(banner.top, 0);
+      expect(find.byKey(const Key('header-spacer')), findsNothing);
+      final title = tester.getRect(
+        find
+            .descendant(
+              of: find.byKey(const Key('page-banner')),
+              matching: find.byType(Text),
+            )
+            .first,
+      );
+      expect(
+        title.top,
+        greaterThan(tester.getRect(find.byType(SiteHeader)).bottom),
+      );
+    });
+  }
 }

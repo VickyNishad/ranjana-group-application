@@ -24,6 +24,7 @@ class SustainabilityPage extends StatelessWidget {
     return SitePage(
       sections: [
         PageHeader(
+          image: SiteImages.sustainability,
           eyebrow: 'Responsibility',
           title: AppRoutes.sustainability.title,
           intro: SustainabilityContent.intro,

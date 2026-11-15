@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
@@ -22,6 +23,7 @@ class NewsPage extends ConsumerWidget {
     return SitePage(
       sections: [
         PageHeader(
+          image: SiteImages.usedOilDrums,
           eyebrow: 'Insights',
           title: AppRoutes.news.title,
           intro: 'Company news, product updates and industry insights.',
