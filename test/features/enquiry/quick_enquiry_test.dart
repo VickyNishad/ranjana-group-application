@@ -9,6 +9,7 @@ import 'package:ranjana_group/core/errors/failure.dart';
 import 'package:ranjana_group/core/errors/result.dart';
 import 'package:ranjana_group/core/responsive/responsive.dart';
 import 'package:ranjana_group/core/state/provider_retry.dart';
+import 'package:ranjana_group/core/widgets/labeled_field.dart';
 import 'package:ranjana_group/features/enquiry/data/mock_enquiry_repository.dart';
 import 'package:ranjana_group/features/enquiry/domain/enquiry.dart';
 import 'package:ranjana_group/features/enquiry/domain/enquiry_validators.dart';
@@ -57,7 +58,11 @@ const _sample = QuickEnquiry(
   message: 'Please share details.',
 );
 
-Finder _field(String label) => find.widgetWithText(TextFormField, label);
+/// The input under the visible label (labels sit above the fields).
+Finder _field(String label) => find.descendant(
+  of: find.widgetWithText(LabeledField, label),
+  matching: find.byType(TextFormField),
+);
 
 EditableText _editable(WidgetTester tester, String label) =>
     tester.widget<EditableText>(

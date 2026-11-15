@@ -15,6 +15,13 @@ import 'app_typography.dart';
 abstract final class AppTheme {
   static final Map<Breakpoint, ThemeData> _cache = {};
 
+  /// Text style for typed input (15 px body text). Material 3 fields default
+  /// to bodyLarge (the lead-paragraph size); pass this as `style:` so every
+  /// single-line input is [AppSpacing.inputHeight] tall.
+  static TextStyle? inputText(BuildContext context) => Theme.of(
+    context,
+  ).textTheme.bodyMedium?.copyWith(color: AppColors.textPrimary);
+
   static ThemeData forBreakpoint(Breakpoint bp) =>
       _cache.putIfAbsent(bp, () => _build(bp));
 

@@ -13,7 +13,7 @@ class ProductImage extends StatelessWidget {
   const ProductImage({
     super.key,
     required this.product,
-    this.aspectRatio = 16 / 10,
+    this.aspectRatio = 3 / 2,
   });
 
   final Product product;

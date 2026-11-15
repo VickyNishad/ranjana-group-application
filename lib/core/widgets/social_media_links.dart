@@ -73,19 +73,14 @@ class SocialMediaLinks extends ConsumerWidget {
             container: true,
             header: true,
             // Same style as the footer column headings.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title!.toUpperCase(),
-                  style: text.labelSmall?.copyWith(color: AppColors.white),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Container(width: 28, height: 2, color: AppColors.accent),
-              ],
+            child: Text(
+              title!.toUpperCase(),
+              style: text.labelSmall?.copyWith(
+                color: AppColors.white.withValues(alpha: 0.72),
+              ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
         ],
         buttons,
         if (anyPending) ...[

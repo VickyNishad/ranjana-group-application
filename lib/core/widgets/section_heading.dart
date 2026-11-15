@@ -13,7 +13,7 @@ class SectionHeading extends StatelessWidget {
     this.intro,
     this.trailing,
     this.centered = false,
-    this.maxWidth = 720,
+    this.maxWidth = 680,
   });
 
   final String title;
@@ -45,7 +45,7 @@ class SectionHeading extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(width: 32, height: 2, color: AppColors.accent),
+                  Container(width: 24, height: 2, color: AppColors.accent),
                   const SizedBox(width: AppSpacing.sm),
                   Flexible(
                     child: Text(
@@ -55,7 +55,7 @@ class SectionHeading extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
             ],
             Semantics(
               container: true,
@@ -67,7 +67,7 @@ class SectionHeading extends StatelessWidget {
               ),
             ),
             if (intro != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 intro!,
                 textAlign: textAlign,
@@ -75,7 +75,7 @@ class SectionHeading extends StatelessWidget {
               ),
             ],
             if (trailing != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
               trailing!,
             ],
           ],

@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_buttons.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/hover_zoom.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/usecases/catalogue_rules.dart';
@@ -20,7 +22,7 @@ import 'product_image.dart';
 ///
 /// Consistent dimensions: description and applications use fixed line
 /// counts, so cards in a row match in height. Hover / keyboard focus lifts
-/// the card with a gold accent (instant when reduced motion is requested).
+/// the card slightly with a deeper shadow (instant when reduced motion is requested).
 class ProductCard extends ConsumerStatefulWidget {
   const ProductCard({super.key, required this.product});
 
@@ -58,6 +60,9 @@ class _ProductCardState extends ConsumerState<ProductCard> {
         ? Duration.zero
         : AppMotion.base;
 
+    final pad = AppSpacing.cardPadding.resolve(context.breakpoint);
+    const radius = BorderRadius.all(Radius.circular(AppSpacing.radiusLg));
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -76,14 +81,9 @@ class _ProductCardState extends ConsumerState<ProductCard> {
           ),
           decoration: BoxDecoration(
             color: AppColors.white,
-            border: Border(
-              top: BorderSide(
-                color: _raised ? AppColors.accent : AppColors.border,
-                width: _raised ? 3 : 1,
-              ),
-              left: const BorderSide(color: AppColors.border),
-              right: const BorderSide(color: AppColors.border),
-              bottom: const BorderSide(color: AppColors.border),
+            borderRadius: radius,
+            border: Border.all(
+              color: _raised ? AppColors.inputBorder : AppColors.border,
             ),
             boxShadow: _raised
                 ? AppEffects.cardShadowRaised
@@ -104,65 +104,73 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                       child: ProductImage(product: product),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        AppSpacing.lg,
-                        AppSpacing.lg,
-                        0,
-                      ),
+                      padding: EdgeInsets.fromLTRB(pad, pad, pad, 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Wrap(
-                            spacing: AppSpacing.xs,
-                            runSpacing: AppSpacing.xxs,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                (category ?? 'Product category').toUpperCase(),
-                                style: text.labelSmall,
-                              ),
-                              if (product.isDemo) const _Tag(kDemoDataLabel),
-                              if (product.isContentPending)
-                                const _Tag(ProductCard.pendingTag),
+                          // Category label only when it adds information;
+                          // status tags always stay visible.
+                          if (category != null ||
+                              product.isDemo ||
+                              product.isContentPending) ...[
+                            Wrap(
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xxs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if (category != null)
+                                  Text(
+                                    category.toUpperCase(),
+                                    style: text.labelSmall,
+                                  ),
+                                if (product.isDemo) const _Tag(kDemoDataLabel),
+                                if (product.isContentPending)
+                                  const _Tag(ProductCard.pendingTag),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                          ],
+                          // Title + description share one reserved block, so
+                          // spare space falls below the text (not under a
+                          // one-line title) and cards in a row line up.
+                          _Lines(
+                            segments: [
+                              (text.titleLarge, 2),
+                              (text.bodyMedium, 2),
                             ],
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          _Lines(
-                            lines: 2,
-                            style: text.titleLarge,
-                            child: Semantics(
-                              container: true,
-                              header: true,
-                              child: Text(
-                                product.name,
-                                style: text.titleLarge,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                            gap: AppSpacing.xxs,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Semantics(
+                                  container: true,
+                                  header: true,
+                                  child: Text(
+                                    product.name,
+                                    style: text.titleLarge,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xxs),
+                                Text(
+                                  product.shortDescription,
+                                  style: text.bodyMedium,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.xs),
+                          const SizedBox(height: AppSpacing.sm),
                           _Lines(
-                            lines: 3,
-                            style: text.bodyMedium,
-                            child: Text(
-                              product.shortDescription,
-                              style: text.bodyMedium,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          _Lines(
-                            lines: 2,
-                            style: text.bodySmall,
+                            segments: [(text.bodySmall, 1)],
                             child: Text.rich(
                               TextSpan(
                                 children: [
                                   TextSpan(
                                     text: 'Applications: ',
-                                    style: text.labelMedium?.copyWith(
+                                    style: text.bodySmall?.copyWith(
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -174,7 +182,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                                 ],
                               ),
                               key: const Key('product-card-applications'),
-                              maxLines: 2,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -185,37 +193,38 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg - 4,
+                padding: EdgeInsets.fromLTRB(
+                  pad - AppSpacing.xxs,
                   AppSpacing.sm,
-                  AppSpacing.lg,
-                  AppSpacing.md,
+                  pad,
+                  pad - AppSpacing.xxs,
                 ),
                 child: Wrap(
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xs,
+                  alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     TextButton.icon(
                       onPressed: () => context.go(detailsPath),
                       iconAlignment: IconAlignment.end,
-                      icon: const Icon(Icons.arrow_forward, size: 18),
+                      icon: const Icon(Icons.arrow_forward),
                       label: Text(
                         'View Details',
                         semanticsLabel: 'View details of ${product.name}',
                       ),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.accentText,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                      ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xxs,
+                        ),
+                      ).merge(AppButtons.small),
                     ),
                     OutlinedButton(
                       onPressed: () => context.go(
                         AppRoutes.contactPath(product: product.slug),
                       ),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                      ),
+                      style: AppButtons.small,
                       child: Text(
                         ProductCard.enquiryLabel,
                         semanticsLabel:
@@ -242,7 +251,10 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      color: AppColors.noticeBg,
+      decoration: const BoxDecoration(
+        color: AppColors.noticeBg,
+        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusXs)),
+      ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -255,31 +267,35 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// Reserves [lines] lines of height for [child] (scaled with the user's
-/// text size), so cards with shorter text keep the same height as their
-/// neighbours.
+/// Reserves the height of [segments] — each `(style, lines)` — plus [gap]
+/// between segments (scaled with the user's text size), so cards with
+/// shorter text keep the same height as their neighbours.
 class _Lines extends StatelessWidget {
-  const _Lines({required this.lines, required this.style, required this.child});
+  const _Lines({required this.segments, this.gap = 0, required this.child});
 
-  final int lines;
-  final TextStyle? style;
+  final List<(TextStyle?, int)> segments;
+  final double gap;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    // Measure N real lines with the same style and text scale, so the
+    // Measure real lines with the same style and text scale, so the
     // reserved space matches the font's actual line metrics.
-    final painter = TextPainter(
-      text: TextSpan(
-        text: List.filled(lines, 'Xg').join('\n'),
-        style: DefaultTextStyle.of(context).style.merge(style),
-      ),
-      textScaler: MediaQuery.textScalerOf(context),
-      textDirection: Directionality.of(context),
-      maxLines: lines,
-    )..layout();
-    final height = painter.height;
-    painter.dispose();
+    final base = DefaultTextStyle.of(context).style;
+    var height = gap * (segments.length - 1);
+    for (final (style, lines) in segments) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: List.filled(lines, 'Xg').join('\n'),
+          style: base.merge(style),
+        ),
+        textScaler: MediaQuery.textScalerOf(context),
+        textDirection: Directionality.of(context),
+        maxLines: lines,
+      )..layout();
+      height += painter.height;
+      painter.dispose();
+    }
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: height),
       child: Align(alignment: Alignment.topLeft, child: child),

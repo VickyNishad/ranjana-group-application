@@ -41,10 +41,12 @@ class ClientsSection extends ConsumerWidget {
             title: ClientsContent.title,
             intro: ClientsContent.intro,
           ),
-          const SizedBox(height: AppSpacing.xl),
+          SizedBox(
+            height: AppSpacing.sectionContentGap.resolve(context.breakpoint),
+          ),
           if (preview) ...[
             const _GeneralInfoNote(),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
           ],
           AutoScrollMarquee(
             key: const Key('clients-marquee'),
@@ -117,9 +119,9 @@ double _cardWidth(BuildContext context) {
   final bp = context.breakpoint;
   if (bp.isMobile) {
     final gutter = AppSpacing.pageGutter.resolve(bp);
-    return (width - 2 * gutter - AppSpacing.xxl).clamp(240, 300);
+    return (width - 2 * gutter - AppSpacing.xxl).clamp(240, 280);
   }
-  return bp.isTablet ? 320 : 340;
+  return bp.isTablet ? 280 : 300;
 }
 
 class _GeneralInfoNote extends StatelessWidget {

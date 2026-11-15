@@ -69,6 +69,26 @@ void main() {
       });
     }
 
+    testWidgets('description sits right under a one-line title', (
+      tester,
+    ) async {
+      setViewport(tester, const Size(1280, 1400));
+      await tester.pumpWidget(buildTestApp().app);
+      await tester.pumpAndSettle();
+      await _toProducts(tester);
+      final title = tester.getRect(
+        find.descendant(of: _homeCards.first, matching: find.text('Base Oil')),
+      );
+      final body = tester.getRect(
+        find.descendant(
+          of: _homeCards.first,
+          matching: find.textContaining('Base Oil product details'),
+        ),
+      );
+      // No reserved empty title line between them.
+      expect(body.top - title.bottom, lessThan(8));
+    });
+
     testWidgets('tablet: the lone third card is centred', (tester) async {
       setViewport(tester, const Size(768, 1024));
       await tester.pumpWidget(buildTestApp().app);

@@ -57,18 +57,24 @@ class _StepNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Compact rounded badge: light tint, accessible orange numerals.
     return Container(
-      width: 40,
-      height: 40,
+      width: 32,
+      height: 32,
       alignment: Alignment.center,
-      color: AppColors.primary,
+      decoration: BoxDecoration(
+        color: AppColors.accent.withValues(alpha: 0.10),
+        borderRadius: const BorderRadius.all(
+          Radius.circular(AppSpacing.radiusSm),
+        ),
+      ),
       child: Text(
         number.toString().padLeft(2, '0'),
         style: const TextStyle(
           fontFamily: AppTypography.headingFamily,
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
-          color: AppColors.accent,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+          color: AppColors.accentText,
         ),
       ),
     );
@@ -105,7 +111,7 @@ class _ColumnStep extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Icon(icon, color: AppColors.accentText, size: 28),
+          Icon(icon, color: AppColors.accentText, size: 24),
           const SizedBox(height: AppSpacing.sm),
           Text(title, style: text.titleLarge),
           const SizedBox(height: AppSpacing.xxs),
@@ -149,7 +155,7 @@ class _TimelineStep extends StatelessWidget {
                 _StepNumber(number),
                 if (!isLast)
                   const Expanded(
-                    child: VerticalDivider(color: AppColors.border, width: 40),
+                    child: VerticalDivider(color: AppColors.border, width: 32),
                   ),
               ],
             ),
@@ -162,7 +168,7 @@ class _TimelineStep extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(icon, color: AppColors.accentText, size: 22),
+                        Icon(icon, color: AppColors.accentText, size: 20),
                         const SizedBox(width: AppSpacing.xs),
                         Expanded(child: Text(title, style: text.titleLarge)),
                       ],

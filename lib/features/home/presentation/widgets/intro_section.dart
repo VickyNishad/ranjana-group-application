@@ -41,40 +41,28 @@ class IntroSection extends StatelessWidget {
   }
 }
 
-/// Editorial photo: offset orange frame behind, soft shadow, subtle zoom on
-/// hover. The frame stays inside the layout (no overflow).
+/// Editorial photo: 12 px rounded frame, soft shadow, subtle zoom on hover.
 class _FramedImage extends StatelessWidget {
   const _FramedImage();
 
-  static const double _offset = 16;
+  static const _radius = BorderRadius.all(Radius.circular(AppSpacing.radiusMd));
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.only(right: _offset, bottom: _offset),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: _offset,
-            top: _offset,
-            right: -_offset,
-            bottom: -_offset,
-            child: DecoratedBox(
-              decoration: BoxDecoration(gradient: AppEffects.accentBar),
-            ),
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: _radius,
+        boxShadow: AppEffects.cardShadowRaised,
+      ),
+      child: ClipRRect(
+        borderRadius: _radius,
+        child: HoverZoom(
+          child: SiteImageView(
+            semanticLabel: 'Ranjana Group facility',
+            image: SiteImages.steelTanks,
+            icon: Icons.apartment_outlined,
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(boxShadow: AppEffects.cardShadowRaised),
-            child: HoverZoom(
-              child: SiteImageView(
-                semanticLabel: 'Ranjana Group facility',
-                image: SiteImages.steelTanks,
-                icon: Icons.apartment_outlined,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

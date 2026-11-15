@@ -30,7 +30,9 @@ class ManufacturingQualitySection extends StatelessWidget {
             title: HomeContent.processTitle,
             intro: HomeContent.processIntro,
           ),
-          const SizedBox(height: AppSpacing.xl),
+          SizedBox(
+            height: AppSpacing.sectionContentGap.resolve(context.breakpoint),
+          ),
           const ProcessStepsView(steps: HomeContent.processSteps),
           const SizedBox(height: AppSpacing.xxl),
           Semantics(
@@ -38,7 +40,7 @@ class ManufacturingQualitySection extends StatelessWidget {
             header: true,
             child: Text(HomeContent.qualityTitle, style: text.headlineSmall),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           ResponsiveGrid(
             columns: GridPresets.features,
             children: [
@@ -52,7 +54,7 @@ class ManufacturingQualitySection extends StatelessWidget {
             children: [
               const Icon(
                 Icons.info_outline,
-                size: 20,
+                size: 18,
                 color: AppColors.textMuted,
               ),
               const SizedBox(width: AppSpacing.xs),

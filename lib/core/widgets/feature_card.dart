@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_effects.dart';
 import '../../app/theme/app_spacing.dart';
+import '../responsive/responsive.dart';
 import 'site_section.dart';
 
 /// Content for a [FeatureCard]: icon, title, body.
 typedef FeatureItem = ({IconData icon, String title, String body});
 
-/// Icon + title + body card with a hairline border. Adapts to dark tones.
+/// Icon + title + body card (16 px corners, hairline border, soft shadow on
+/// light tones; flat translucent on navy).
 class FeatureCard extends StatelessWidget {
   const FeatureCard({
     super.key,
@@ -36,30 +37,11 @@ class FeatureCard extends StatelessWidget {
     final dark = tone.isDark;
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: dark
-            ? null
-            : (tone == SectionTone.grey
-                  ? AppColors.white
-                  : AppColors.surfaceMuted),
-        // Dark bands: translucent glass card; light: soft shadow.
-        gradient: dark ? AppEffects.darkCardSurface : null,
-        boxShadow: dark ? null : AppEffects.cardShadow,
-        border: Border(
-          top: const BorderSide(color: AppColors.accent, width: 2),
-          left: BorderSide(
-            color: dark ? AppEffects.glassBorder : AppColors.border,
-          ),
-          right: BorderSide(
-            color: dark ? AppEffects.glassBorder : AppColors.border,
-          ),
-          bottom: BorderSide(
-            color: dark ? AppEffects.glassBorder : AppColors.border,
-          ),
-        ),
-      ),
+      decoration: tone.cardDecoration(),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: EdgeInsets.all(
+          AppSpacing.cardPadding.resolve(context.breakpoint),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -68,11 +50,11 @@ class FeatureCard extends StatelessWidget {
             else if (icon != null)
               Icon(
                 icon,
-                size: 32,
+                size: 24,
                 color: dark ? AppColors.accent : AppColors.accentText,
               ),
             if (leading != null || icon != null)
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
             Semantics(
               container: true,
               header: true,

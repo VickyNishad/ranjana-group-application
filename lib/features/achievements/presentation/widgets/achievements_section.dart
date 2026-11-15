@@ -30,7 +30,9 @@ class AchievementsSection extends StatelessWidget {
             title: AchievementsContent.title,
             trailing: anyPlaceholder ? const PlaceholderNotice() : null,
           ),
-          const SizedBox(height: AppSpacing.xl),
+          SizedBox(
+            height: AppSpacing.sectionContentGap.resolve(context.breakpoint),
+          ),
           ResponsiveGrid(
             key: const Key('achievements-grid'),
             columns: const ResponsiveValue(
@@ -40,8 +42,6 @@ class AchievementsSection extends StatelessWidget {
               laptop: 5,
             ),
             minItemWidth: 150,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.md,
             children: [
               for (final a in AchievementsContent.items)
                 AchievementCard(achievement: a),

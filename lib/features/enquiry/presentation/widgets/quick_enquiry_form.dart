@@ -7,7 +7,9 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../../../core/errors/failure_message.dart';
+import '../../../../core/widgets/labeled_field.dart';
 import '../../domain/enquiry_validators.dart';
 import '../../domain/quick_enquiry.dart';
 import '../quick_enquiry_controller.dart';
@@ -206,27 +208,28 @@ class _QuickEnquiryFormState extends ConsumerState<QuickEnquiryForm> {
     TextCapitalization capitalization = TextCapitalization.none,
   }) {
     final isLast = field == _Field.message;
-    return TextFormField(
-      key: _keys[field],
-      controller: _text[field],
-      focusNode: _focus[field],
-      validator: validator,
-      keyboardType: keyboard,
-      inputFormatters: formatters,
-      textCapitalization: capitalization,
-      autofillHints: autofill == null ? null : [autofill],
-      maxLines: maxLines,
-      minLines: maxLines > 1 ? 4 : null,
-      maxLength: maxLength,
-      textInputAction: isLast ? TextInputAction.newline : TextInputAction.next,
-      onFieldSubmitted: isLast
-          ? null
-          : (_) => _focus[_Field.values[field.index + 1]]!.requestFocus(),
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: helper,
-        helperMaxLines: 2,
-        alignLabelWithHint: maxLines > 1,
+    return LabeledField(
+      label: label,
+      child: TextFormField(
+        key: _keys[field],
+        style: AppTheme.inputText(context),
+        controller: _text[field],
+        focusNode: _focus[field],
+        validator: validator,
+        keyboardType: keyboard,
+        inputFormatters: formatters,
+        textCapitalization: capitalization,
+        autofillHints: autofill == null ? null : [autofill],
+        maxLines: maxLines,
+        minLines: maxLines > 1 ? 4 : null,
+        maxLength: maxLength,
+        textInputAction: isLast
+            ? TextInputAction.newline
+            : TextInputAction.next,
+        onFieldSubmitted: isLast
+            ? null
+            : (_) => _focus[_Field.values[field.index + 1]]!.requestFocus(),
+        decoration: InputDecoration(helperText: helper, helperMaxLines: 2),
       ),
     );
   }
@@ -280,6 +283,9 @@ class _ErrorBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.white,
           border: Border.all(color: AppColors.error),
+          borderRadius: const BorderRadius.all(
+            Radius.circular(AppSpacing.radiusSm),
+          ),
         ),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -327,11 +333,11 @@ class _SentView extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
               color: delivered ? AppColors.white : AppColors.noticeBg,
-              border: Border(
-                left: BorderSide(
-                  color: delivered ? AppColors.success : AppColors.accent,
-                  width: 4,
-                ),
+              borderRadius: const BorderRadius.all(
+                Radius.circular(AppSpacing.radiusMd),
+              ),
+              border: Border.all(
+                color: delivered ? AppColors.success : AppColors.accent,
               ),
             ),
             child: Row(
@@ -339,7 +345,7 @@ class _SentView extends StatelessWidget {
               children: [
                 Icon(
                   delivered ? Icons.check_circle_outline : Icons.info_outline,
-                  size: 32,
+                  size: 24,
                   color: delivered ? AppColors.success : AppColors.noticeText,
                 ),
                 const SizedBox(width: AppSpacing.md),

@@ -314,8 +314,11 @@ class _ControlButton extends StatelessWidget {
       style: IconButton.styleFrom(
         foregroundColor: AppColors.primary,
         side: const BorderSide(color: AppColors.border),
-        shape: const RoundedRectangleBorder(),
-        minimumSize: const Size(44, 44),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusSm)),
+        ),
+        minimumSize: const Size(40, 40),
+        iconSize: 18,
       ),
     );
   }

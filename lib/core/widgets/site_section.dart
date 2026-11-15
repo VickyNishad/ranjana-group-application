@@ -29,6 +29,22 @@ enum SectionTone {
   /// Eyebrow / accent text colour on this tone (contrast-safe).
   Color get accent => isDark ? AppColors.accent : AppColors.accentText;
 
+  /// Standard card surface on this tone: flat translucent white on navy;
+  /// white with a hairline border and a soft shadow on light tones.
+  BoxDecoration cardDecoration({double radius = AppSpacing.radiusLg}) =>
+      BoxDecoration(
+        color: isDark
+            ? AppColors.white.withValues(alpha: 0.06)
+            : AppColors.white,
+        borderRadius: BorderRadius.all(Radius.circular(radius)),
+        border: Border.all(
+          color: isDark
+              ? AppColors.white.withValues(alpha: 0.12)
+              : AppColors.border,
+        ),
+        boxShadow: isDark ? null : AppEffects.cardShadow,
+      );
+
   static SectionTone of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SectionToneScope>()?.tone ??
       SectionTone.white;

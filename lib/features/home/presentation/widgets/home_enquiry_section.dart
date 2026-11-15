@@ -5,6 +5,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/site_images.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/arrow_link.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -52,11 +53,13 @@ class HomeEnquirySection extends StatelessWidget {
           // Light card inside the dark band: content uses light-tone colours.
           tone: SectionTone.white,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: EdgeInsets.all(
+              context.breakpoint.isMobile ? AppSpacing.lg - 4 : AppSpacing.xl,
+            ),
             decoration: const BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.all(
-                Radius.circular(AppSpacing.radiusMd),
+                Radius.circular(AppSpacing.radiusLg),
               ),
               boxShadow: AppEffects.cardShadowRaised,
             ),

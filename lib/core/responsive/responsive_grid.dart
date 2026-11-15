@@ -18,16 +18,19 @@ class ResponsiveGrid extends StatelessWidget {
     super.key,
     required this.children,
     this.columns = GridPresets.products,
-    this.spacing = AppSpacing.lg,
-    this.runSpacing = AppSpacing.lg,
+    this.spacing,
+    this.runSpacing,
     this.minItemWidth = 140,
     this.alignment = WrapAlignment.start,
   });
 
   final List<Widget> children;
   final ResponsiveValue<int> columns;
-  final double spacing;
-  final double runSpacing;
+
+  /// Gaps between items; default to [AppSpacing.gridGap] (16 px on
+  /// phones, 24 px from tablet up).
+  final double? spacing;
+  final double? runSpacing;
   final double minItemWidth;
 
   /// Horizontal alignment of rows (e.g. centre a lone card in the last row).
@@ -60,6 +63,9 @@ class ResponsiveGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wanted = columns.resolve(context.breakpoint);
+    final gap = AppSpacing.gridGap.resolve(context.breakpoint);
+    final spacing = this.spacing ?? gap;
+    final runSpacing = this.runSpacing ?? gap;
     return LayoutBuilder(
       builder: (context, constraints) {
         final cols = fitColumns(

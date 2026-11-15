@@ -246,10 +246,7 @@ void main() {
     ) async {
       // Same build mode (production) both times, so only the button differs.
       Future<double> extent(String? number) async {
-        await _pump(
-          tester,
-          overrides: _config(preview: false, number: number),
-        );
+        await _pump(tester, overrides: _config(preview: false, number: number));
         return _page(tester).maxScrollExtent;
       }
 

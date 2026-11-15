@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../domain/achievement.dart';
 
 /// Key-figure card: icon, value and label.
 ///
-/// Real values count up once (1.2 s, ease-out) when the card is first
+/// Real values count up once (0.9 s, ease-out) when the card is first
 /// built; instant when reduced motion is requested. Placeholders show "—"
 /// and are announced as "not yet provided".
 class AchievementCard extends StatelessWidget {
@@ -29,8 +29,9 @@ class AchievementCard extends StatelessWidget {
     final valueStyle = TextStyle(
       fontFamily: AppTypography.headingFamily,
       fontWeight: FontWeight.w700,
-      fontSize: 40,
+      fontSize: context.breakpoint.isMobile ? 30 : 34,
       height: 1.1,
+      letterSpacing: -0.5,
       // Real figures are orange on navy; placeholder dashes stay neutral.
       color: tone.isDark && value != null ? AppColors.accent : tone.foreground,
     );
@@ -56,31 +57,15 @@ class AchievementCard extends StatelessWidget {
           '${value == null ? 'not yet provided' : achievement.formatValue()}',
       excludeSemantics: true,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 168),
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: tone.isDark ? null : AppColors.white,
-          // Dark bands: translucent glass card; light: soft shadow.
-          gradient: tone.isDark ? AppEffects.darkCardSurface : null,
-          boxShadow: tone.isDark ? null : AppEffects.cardShadow,
-          border: Border(
-            top: const BorderSide(color: AppColors.accent, width: 2),
-            left: BorderSide(
-              color: tone.isDark ? AppEffects.glassBorder : AppColors.border,
-            ),
-            right: BorderSide(
-              color: tone.isDark ? AppEffects.glassBorder : AppColors.border,
-            ),
-            bottom: BorderSide(
-              color: tone.isDark ? AppEffects.glassBorder : AppColors.border,
-            ),
-          ),
+        padding: EdgeInsets.all(
+          AppSpacing.cardPadding.resolve(context.breakpoint),
         ),
+        decoration: tone.cardDecoration(radius: AppSpacing.radiusMd),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(achievement.icon, color: tone.accent, size: 28),
-            const SizedBox(height: AppSpacing.md),
+            Icon(achievement.icon, color: tone.accent, size: 22),
+            const SizedBox(height: AppSpacing.sm),
             valueText,
             const SizedBox(height: AppSpacing.xs),
             Text(

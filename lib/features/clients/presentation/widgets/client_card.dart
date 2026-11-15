@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/theme/app_buttons.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
 import '../../../../core/state/site_links_providers.dart';
 import '../../domain/client.dart';
 
@@ -24,7 +25,7 @@ class ClientCard extends ConsumerWidget {
   /// Show permission / verification chips (preview builds only).
   final bool showStatus;
 
-  static const double logoBoxHeight = 96;
+  static const double logoBoxHeight = 72;
   static const logoPendingLabel = 'Logo — permission required';
   static const websiteLabel = 'Official website';
 
@@ -34,18 +35,16 @@ class ClientCard extends ConsumerWidget {
     final logo = client.displayLogo;
     final website = client.websiteUri;
 
-    return DecoratedBox(
+    return Container(
       key: Key('client-card-${client.id}'),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.white,
         border: Border.all(color: AppColors.border),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        borderRadius: const BorderRadius.all(
+          Radius.circular(AppSpacing.radiusMd),
+        ),
+        boxShadow: AppEffects.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,10 +84,9 @@ class ClientCard extends ConsumerWidget {
                     ),
                   ),
           ),
-          Container(height: 2, color: AppColors.accent),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -97,11 +95,8 @@ class ClientCard extends ConsumerWidget {
                     header: true,
                     child: Text(
                       client.shortName,
-                      style: const TextStyle(
-                        fontFamily: AppTypography.headingFamily,
+                      style: text.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
-                        fontSize: 24,
-                        height: 1.2,
                         color: AppColors.primary,
                       ),
                     ),
@@ -113,16 +108,27 @@ class ClientCard extends ConsumerWidget {
                       color: AppColors.accentText,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    client.shortDescription,
-                    key: const Key('client-description'),
-                    style: text.bodyMedium,
+                  const SizedBox(height: AppSpacing.xs),
+                  // Two lines keep cards compact; the full text is in the
+                  // tooltip and is read in full by screen readers.
+                  Tooltip(
+                    message: client.shortDescription,
+                    waitDuration: const Duration(milliseconds: 400),
+                    child: Text(
+                      client.shortDescription,
+                      key: const Key('client-description'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
                   const Spacer(),
                   if (website != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
                       child: TextButton.icon(
                         key: Key('client-website-${client.id}'),
                         onPressed: () => ref.read(externalUrlOpenerProvider)(
@@ -131,9 +137,9 @@ class ClientCard extends ConsumerWidget {
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
                           foregroundColor: AppColors.accentText,
-                        ),
+                        ).merge(AppButtons.small),
                         iconAlignment: IconAlignment.end,
-                        icon: const Icon(Icons.open_in_new, size: 16),
+                        icon: const Icon(Icons.open_in_new),
                         label: Text(
                           websiteLabel,
                           semanticsLabel:
@@ -143,7 +149,7 @@ class ClientCard extends ConsumerWidget {
                       ),
                     ),
                   if (showStatus) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.xs),
                     Wrap(
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
@@ -177,12 +183,16 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: const BoxDecoration(color: AppColors.noticeBg),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: const BoxDecoration(
+        color: AppColors.noticeBg,
+        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusXs)),
+      ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: AppColors.noticeText,
+          fontSize: 11,
           letterSpacing: 0.2,
         ),
       ),
