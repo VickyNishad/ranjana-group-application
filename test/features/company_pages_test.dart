@@ -83,7 +83,7 @@ void main() {
     testWidgets('renders all sections in order', (tester) async {
       await _open(tester, '/about');
       await _expectSectionsInOrder(tester, [
-        AboutContent.overviewTitle,
+        AboutContent.aboutTitle,
         'Vision & mission',
         AboutContent.historyTitle,
         AboutContent.expertiseTitle,

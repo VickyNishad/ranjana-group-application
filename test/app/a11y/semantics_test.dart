@@ -54,8 +54,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.getSemantics(find.text('Company overview')),
-      isSemantics(label: 'Company overview', isHeader: true),
+      tester.getSemantics(find.text('Building value through responsible recycling.')),
+      isSemantics(label: 'Building value through responsible recycling.', isHeader: true),
     );
     semantics.dispose();
   });

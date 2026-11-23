@@ -109,7 +109,7 @@ class ManufacturingPage extends StatelessWidget {
             endFirstWhenStacked: true,
             start: SiteImageView(
               semanticLabel: 'Ranjana Group production facilities',
-              image: SiteImages.productionLine,
+              image: SiteImages.productionInfrastructure,
               icon: Icons.precision_manufacturing_outlined,
             ),
             end: Column(

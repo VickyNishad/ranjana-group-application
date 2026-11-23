@@ -29,7 +29,7 @@ class QualityPage extends StatelessWidget {
     return SitePage(
       sections: [
         PageHeader(
-          image: SiteImages.steelTanks,
+          image: SiteImages.qualityBanner,
           eyebrow: 'Quality',
           title: AppRoutes.quality.title,
           intro: QualityContent.intro,

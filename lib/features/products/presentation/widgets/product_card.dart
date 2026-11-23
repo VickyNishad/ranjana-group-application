@@ -18,7 +18,7 @@ import 'product_image.dart';
 
 /// Catalogue card used on the homepage, the Products page and in related
 /// products: image, category, name, short description, applications,
-/// "View Details" and "Request an Enquiry".
+/// "Request an Enquiry".
 ///
 /// Consistent dimensions: description and applications use fixed line
 /// counts, so cards in a row match in height. Hover / keyboard focus lifts
@@ -206,21 +206,6 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    TextButton.icon(
-                      onPressed: () => context.go(detailsPath),
-                      iconAlignment: IconAlignment.end,
-                      icon: const Icon(Icons.arrow_forward),
-                      label: Text(
-                        'View Details',
-                        semanticsLabel: 'View details of ${product.name}',
-                      ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.accentText,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xxs,
-                        ),
-                      ).merge(AppButtons.small),
-                    ),
                     OutlinedButton(
                       onPressed: () => context.go(
                         AppRoutes.contactPath(product: product.slug),

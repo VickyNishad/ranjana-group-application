@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../app/theme/app_effects.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/constants/site_images.dart';
 import '../../../../core/widgets/arrow_link.dart';
-import '../../../../core/widgets/hover_zoom.dart';
 import '../../../../core/widgets/section_heading.dart';
-import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../content/home_content.dart';
+import 'who_we_are_gallery.dart';
 
 /// Company introduction. (Key figures live in the Achievements section.)
 class IntroSection extends StatelessWidget {
@@ -29,42 +27,66 @@ class IntroSection extends StatelessWidget {
             const SectionHeading(
               eyebrow: HomeContent.introEyebrow,
               title: HomeContent.introTitle,
-              intro: HomeContent.introBody,
+            ),
+            // Lead paragraph slightly larger and darker; the rest as calm
+            // body copy with generous line spacing, at a reading width.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 620),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < HomeContent.introParagraphs.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: Text.rich(
+                        _withBold(
+                          HomeContent.introParagraphs[i],
+                          i == 0
+                              ? Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                  fontSize: 17,
+                                  height: 1.7,
+                                  color: AppColors.textPrimary,
+                                )
+                              : Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.copyWith(
+                                  fontSize: 15.5,
+                                  height: 1.75,
+                                  color: AppColors.textSecondary,
+                                ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             ArrowLink(label: 'About Ranjana Group', path: AppRoutes.about.path),
           ],
         ),
-        end: const _FramedImage(),
+        end: const WhoWeAreGallery(),
       ),
     );
   }
 }
 
-/// Editorial photo: 12 px rounded frame, soft shadow, subtle zoom on hover.
-class _FramedImage extends StatelessWidget {
-  const _FramedImage();
-
-  static const _radius = BorderRadius.all(Radius.circular(AppSpacing.radiusMd));
-
-  @override
-  Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: _radius,
-        boxShadow: AppEffects.cardShadowRaised,
-      ),
-      child: ClipRRect(
-        borderRadius: _radius,
-        child: HoverZoom(
-          imageOnly: true,
-          child: SiteImageView(
-            semanticLabel: 'Ranjana Group facility',
-            image: SiteImages.steelTanks,
-            icon: Icons.apartment_outlined,
+/// Splits [text] on *asterisks*: odd segments are bold.
+TextSpan _withBold(String text, TextStyle? style) {
+  final parts = text.split('*');
+  return TextSpan(
+    style: style,
+    children: [
+      for (var i = 0; i < parts.length; i++)
+        if (parts[i].isNotEmpty)
+          TextSpan(
+            text: parts[i],
+            style: i.isOdd
+                ? const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  )
+                : null,
           ),
-        ),
-      ),
-    );
-  }
+    ],
+  );
 }

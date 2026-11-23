@@ -72,7 +72,7 @@ class SiteFooter extends StatelessWidget {
                     spacing: AppSpacing.lg,
                     children: [
                       Text(
-                        '© ${DateTime.now().year} ${CompanyInfo.brandName}. All rights reserved.',
+                        '© ${DateTime.now().year} ${CompanyInfo.legalEntityName ?? CompanyInfo.brandName}. All rights reserved.',
                         style: text.bodySmall?.copyWith(
                           color: AppColors.onPrimaryMuted,
                         ),

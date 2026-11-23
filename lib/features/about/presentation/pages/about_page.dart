@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
@@ -11,10 +12,10 @@ import '../../../../core/widgets/key_figures.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
-import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../../../../core/widgets/timeline.dart';
+import '../../../home/presentation/widgets/who_we_are_gallery.dart';
 import '../../../shell/presentation/widgets/site_page.dart';
 import '../content/about_content.dart';
 
@@ -26,7 +27,7 @@ class AboutPage extends StatelessWidget {
     return SitePage(
       sections: [
         PageHeader(
-          image: SiteImages.refinery,
+          image: SiteImages.aboutBanner,
           eyebrow: 'Company',
           title: AppRoutes.about.title,
           intro: AboutContent.intro,
@@ -60,18 +61,39 @@ class _OverviewSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SplitLayout(
+          SplitLayout(
             startFlex: 6,
             endFlex: 5,
-            start: SectionHeading(
-              eyebrow: 'Who We Are',
-              title: AboutContent.overviewTitle,
-              intro: AboutContent.overviewBody,
+            start: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionHeading(
+                  eyebrow: AboutContent.aboutEyebrow,
+                  title: AboutContent.aboutTitle,
+                ),
+                for (final p in AboutContent.aboutParagraphs) ...[
+                  Text(p, style: Theme.of(context).textTheme.bodyLarge),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                for (final c in AboutContent.capabilities) ...[
+                  _CapabilityBlock(
+                    number: c.number,
+                    title: c.title,
+                    body: c.body,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+              ],
             ),
-            end: SiteImageView(
-              semanticLabel: 'Ranjana Group facility',
-              image: SiteImages.plantInterior,
-              icon: Icons.apartment_outlined,
+            end: const WhoWeAreGallery(
+              semanticLabel: 'Photos of Ranjana Group operations and products',
+              images: [
+                SiteImages.whoWeAre3, // top-left: processing facility
+                SiteImages.whoWeAre4, // bottom-left: processing machinery
+                SiteImages.baseOil, // top-right: re-refined base oil
+                SiteImages.grease, // bottom-right: grease
+              ],
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
@@ -194,6 +216,60 @@ class _ExpertiseSection extends StatelessWidget {
             path: AppRoutes.manufacturing.path,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Numbered capability: large accent number, title and one-line detail,
+/// separated from the text above by a hairline.
+class _CapabilityBlock extends StatelessWidget {
+  const _CapabilityBlock({
+    required this.number,
+    required this.title,
+    required this.body,
+  });
+
+  final String number;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 64,
+              child: Text(
+                number,
+                softWrap: false,
+                style: text.headlineMedium?.copyWith(
+                  color: AppColors.accentText,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: text.titleMedium),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(body, style: text.bodyMedium),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

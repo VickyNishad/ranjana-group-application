@@ -134,6 +134,24 @@ abstract final class AppRoutes {
         'export orders from India and international markets.',
   );
 
+  static const partner = AppRoute(
+    path: '/partner-with-us',
+    label: 'Partner With Us',
+    title: 'Partner With Us',
+    description:
+        'Become a Ranjana Group distributor, dealer or supply partner for '
+        'base oils, lubricants and grease.',
+  );
+
+  static const career = AppRoute(
+    path: '/career',
+    label: 'Career',
+    title: 'Career',
+    description:
+        'Explore career opportunities at Ranjana Group in manufacturing, '
+        'quality, sales and operations.',
+  );
+
   static const privacy = AppRoute(
     path: '/privacy-policy',
     label: 'Privacy Policy',
@@ -162,6 +180,8 @@ abstract final class AppRoutes {
     news,
     newsArticle,
     contact,
+    partner,
+    career,
     privacy,
     terms,
   ];

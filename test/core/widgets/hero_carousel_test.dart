@@ -97,7 +97,7 @@ void main() {
     await _pump(tester);
     expect(_state(tester).index, 0);
     expect(_state(tester).isAutoplaying, isTrue);
-    for (final expected in [1, 2, 0]) {
+    for (final expected in [1, 2, 3, 0]) {
       await tester.pump(_interval);
       await tester.pumpAndSettle();
       expect(_state(tester).index, expected);
@@ -112,7 +112,7 @@ void main() {
     await tester.tap(find.byKey(const Key('hero-prev')));
     await tester.tap(find.byKey(const Key('hero-prev')));
     await tester.pumpAndSettle();
-    expect(_state(tester).index, 2);
+    expect(_state(tester).index, 3);
   });
 
   testWidgets('pagination dots jump to a slide', (tester) async {
@@ -189,7 +189,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
-    expect(_state(tester).index, 2);
+    expect(_state(tester).index, 3);
   });
 
   testWidgets('swipe left/right changes slides', (tester) async {
@@ -222,8 +222,8 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester);
-    expect(_announced(tester), contains('Slide 1 of 3'));
-    expect(_announced(tester), isNot(contains('Slide 2 of 3')));
+    expect(_announced(tester), contains('Slide 1 of 4'));
+    expect(_announced(tester), isNot(contains('Slide 2 of 4')));
 
     final hiddenButton = find.descendant(
       of: find.byKey(const Key('hero-slide-1')),
@@ -236,8 +236,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('hero-next')));
     await tester.pumpAndSettle();
-    expect(_announced(tester), contains('Slide 2 of 3'));
-    expect(_announced(tester), isNot(contains('Slide 1 of 3')));
+    expect(_announced(tester), contains('Slide 2 of 4'));
+    expect(_announced(tester), isNot(contains('Slide 1 of 4')));
     semantics.dispose();
   });
 
@@ -256,7 +256,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const Key('hero-slide-0')),
-        matching: find.text('Request a Quote'),
+        matching: find.text('Get a Quote'),
       ),
     );
     await tester.pumpAndSettle();
@@ -436,10 +436,10 @@ void main() {
           )
           .text
           .toPlainText();
-      expect(counter(), '01 / 03');
+      expect(counter(), '01 / 04');
       await tester.tap(find.byKey(const Key('hero-next')));
       await tester.pumpAndSettle();
-      expect(counter(), '02 / 03');
+      expect(counter(), '02 / 04');
     });
 
     testWidgets('reduced motion: new text is shown immediately', (

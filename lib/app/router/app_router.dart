@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/seo/page_meta.dart';
 import '../../core/seo/seo_page.dart';
 import '../../features/about/presentation/pages/about_page.dart';
+import '../../features/careers/presentation/pages/career_page.dart';
 import '../../features/contact/presentation/pages/contact_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/industries/presentation/pages/industries_page.dart';
@@ -13,6 +14,7 @@ import '../../features/legal/presentation/pages/terms_page.dart';
 import '../../features/manufacturing/presentation/pages/manufacturing_page.dart';
 import '../../features/news/presentation/pages/news_article_page.dart';
 import '../../features/news/presentation/pages/news_page.dart';
+import '../../features/partner/presentation/pages/partner_page.dart';
 import '../../features/products/domain/entities/product_query.dart';
 import '../../features/products/presentation/pages/product_details_page.dart';
 import '../../features/products/presentation/pages/products_page.dart';
@@ -75,6 +77,8 @@ GoRouter createAppRouter({String initialLocation = '/'}) {
             AppRoutes.contact,
             (s) => ContactPage(productSlug: s.uri.queryParameters['product']),
           ),
+          _route(AppRoutes.partner, (_) => const PartnerPage()),
+          _route(AppRoutes.career, (_) => const CareerPage()),
           _route(AppRoutes.privacy, (_) => const PrivacyPolicyPage()),
           _route(AppRoutes.terms, (_) => const TermsPage()),
         ],

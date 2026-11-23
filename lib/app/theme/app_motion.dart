@@ -30,7 +30,7 @@ abstract final class AppMotion {
   static const stagger = Duration(milliseconds: 60);
 
   /// Time each hero slide stays on screen.
-  static const heroInterval = Duration(seconds: 7);
+  static const heroInterval = Duration(seconds: 5);
 
   /// Number count-up on statistic cards.
   static const countUp = Duration(milliseconds: 900);

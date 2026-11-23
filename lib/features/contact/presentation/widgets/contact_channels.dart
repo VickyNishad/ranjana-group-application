@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -68,8 +69,17 @@ class ContactChannel {
     ContactChannel(
       icon: Icons.location_on_outlined,
       label: 'Address',
-      value: details.address,
+      value: details.address == null
+          ? null
+          : '${CompanyInfo.legalEntityName}\n${CompanyInfo.recognition}\n'
+                '${details.address}',
     ),
+    if (details.gstin != null)
+      ContactChannel(
+        icon: Icons.receipt_long_outlined,
+        label: 'GSTIN',
+        value: details.gstin,
+      ),
     ContactChannel(
       icon: Icons.schedule_outlined,
       label: 'Office hours',
@@ -117,8 +127,11 @@ class _ChannelRow extends StatelessWidget {
             color: tone.accent,
             fontWeight: FontWeight.w600,
           )
-        : text.bodyMedium?.copyWith(
+        // Footer (compact) uses the smaller size so the multi-line address
+        // stays in proportion with the other links.
+        : (compact ? text.bodySmall : text.bodyMedium)?.copyWith(
             color: tone.foreground,
+            height: 1.5,
             fontWeight: channel.link != null ? FontWeight.w600 : null,
             decoration: channel.link != null ? TextDecoration.underline : null,
             decorationColor: tone.accent,
@@ -154,6 +167,8 @@ class _ChannelRow extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [valueText, const _DemoTag()],
                   )
+                else if (channel.label == 'GSTIN')
+                  _CopyableValue(value: channel.value!, child: valueText)
                 else if (channel.link == null)
                   valueText
                 else
@@ -203,6 +218,51 @@ class _DemoTag extends StatelessWidget {
           letterSpacing: 0.8,
         ),
       ),
+    );
+  }
+}
+
+/// Value with a small copy button (e.g. GSTIN), confirming with a snack bar.
+class _CopyableValue extends StatelessWidget {
+  const _CopyableValue({required this.value, required this.child});
+
+  final String value;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = SectionTone.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: SelectableText.rich(
+            TextSpan(text: value),
+            style: (child as Text).style,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xxs),
+        IconButton(
+          key: Key('copy-$value'),
+          tooltip: 'Copy GSTIN',
+          visualDensity: VisualDensity.compact,
+          iconSize: 18,
+          color: tone.accent,
+          icon: const Icon(Icons.content_copy_rounded),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: value));
+            if (!context.mounted) return;
+            ScaffoldMessenger.maybeOf(context)
+              ?..hideCurrentSnackBar()
+              ..showSnackBar(
+                const SnackBar(
+                  content: Text('GSTIN copied'),
+                  duration: Duration(seconds: 2),
+                ),
+              );
+          },
+        ),
+      ],
     );
   }
 }

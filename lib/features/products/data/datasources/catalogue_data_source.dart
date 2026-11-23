@@ -27,8 +27,8 @@ class CatalogueProductDataSource implements ProductDataSource {
   Future<List<Map<String, dynamic>>> fetchProducts() async => _products;
 
   static const _categories = <Map<String, dynamic>>[
-    {'slug': 'base-oil', 'name': 'Base Oil'},
-    {'slug': 'lubricants', 'name': 'Lubricants'},
+    {'slug': 'base-oil', 'name': 'Re-Refine Base Oil'},
+    {'slug': 'lubricants', 'name': 'Lubricant Oil'},
     {'slug': 'grease', 'name': 'Grease'},
   ];
 
@@ -41,21 +41,19 @@ class CatalogueProductDataSource implements ProductDataSource {
     required String slug,
     required String name,
     required String image,
+    required String description,
+    required List<String> applications,
   }) => {
     'slug': slug,
     'name': name,
     'category': slug,
     'featured': true,
-    'contentPending': true,
-    'shortDescription':
-        '$name product details to be supplied by Ranjana Group.',
-    'fullDescription':
-        'Detailed information for $name — product description, available '
-        'grades, technical specifications, applications and packaging '
-        'options — will be published here once supplied by Ranjana Group.',
+    'contentPending': false,
+    'shortDescription': description,
+    'fullDescription': description,
     'image': image,
     'grades': <String>[],
-    'applications': <String>[],
+    'applications': applications,
     'packaging': <String>[],
     'specifications': <Map<String, dynamic>>[],
     'documents': _pendingDocuments,
@@ -64,18 +62,30 @@ class CatalogueProductDataSource implements ProductDataSource {
   static final _products = <Map<String, dynamic>>[
     _category(
       slug: 'base-oil',
-      name: 'Base Oil',
-      image: 'assets/images/sample/base-oil.jpg',
+      name: 'Re-Refine Base Oil',
+      image: 'assets/images/products/base-oil.jpg',
+      description:
+          'High-quality base oil produced by re-refining used oil, for '
+          'blending lubricants and industrial applications.',
+      applications: ['Lubricant blending', 'Industrial oils', 'Process oils'],
     ),
     _category(
       slug: 'lubricants',
-      name: 'Lubricants',
-      image: 'assets/images/sample/lubricants.jpg',
+      name: 'Lubricant Oil',
+      image: 'assets/images/products/lubricant-oil.jpg',
+      description:
+          'Lubricant oil made from re-refined base oil for reliable '
+          'performance and longer equipment life.',
+      applications: ['Automotive', 'Industrial machinery', 'Hydraulics'],
     ),
     _category(
       slug: 'grease',
       name: 'Grease',
-      image: 'assets/images/sample/grease.jpg',
+      image: 'assets/images/products/grease.jpg',
+      description:
+          'Industrial grease for dependable lubrication of bearings, gears '
+          'and heavy machinery.',
+      applications: ['Bearings', 'Gears', 'Heavy machinery'],
     ),
   ];
 }

@@ -6,10 +6,14 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/constants/company_info.dart';
 
-/// TEMPORARY typographic wordmark until the official logo (SVG) is supplied.
+/// Brand mark: official logo plus the RANJANA GROUP wordmark.
 /// Links to the home page.
 class BrandWordmark extends StatelessWidget {
   const BrandWordmark({super.key, this.compact = false, this.onNavigate});
+
+  /// Official logo artwork (150×200 source; replace with an SVG or a
+  /// ≥1000 px PNG for sharper rendering at large sizes).
+  static const logoAsset = 'assets/images/brand/logo.jpg';
 
   /// Slightly smaller variant for the condensed header.
   final bool compact;
@@ -41,10 +45,22 @@ class BrandWordmark extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Official logo on a white tile (the artwork has a white
+                  // background and red lettering, so it needs a light base
+                  // over the navy header and photos).
                   Container(
-                    width: 3,
-                    height: mainSize * 1.9,
-                    color: AppColors.accent,
+                    height: mainSize * 2.3,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Image.asset(
+                      logoAsset,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                      isAntiAlias: true,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Column(

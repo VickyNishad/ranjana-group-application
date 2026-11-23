@@ -204,7 +204,7 @@ class _DesktopNavState extends State<_DesktopNav> {
                 verifiedOnly: true,
                 padding: EdgeInsets.only(left: AppSpacing.xs),
               ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.sm),
             const _QuoteButton(),
           ],
         ),
@@ -249,7 +249,7 @@ class _HeaderLink extends StatelessWidget {
   final Widget? trailing;
 
   /// Horizontal padding inside each link (the indicator spans the text).
-  static const double hPad = 12;
+  static const double hPad = 6;
 
   @override
   Widget build(BuildContext context) {

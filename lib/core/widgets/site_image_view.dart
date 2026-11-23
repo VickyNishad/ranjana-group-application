@@ -20,7 +20,15 @@ class SiteImageView extends StatelessWidget {
     this.icon = Icons.factory_outlined,
     this.aspectRatio = 4 / 3,
     this.sampleTagAlignment = Alignment.bottomLeft,
+    this.imageAlignment = Alignment.center,
+    this.fit = BoxFit.cover,
   });
+
+  /// Which part of the photo stays in view when it is cropped to cover.
+  final AlignmentGeometry imageAlignment;
+
+  /// How the photo fills its box (cover by default).
+  final BoxFit fit;
 
   /// Fills its parent (no aspect ratio), e.g. a full-bleed background.
   const SiteImageView.fill({
@@ -29,6 +37,8 @@ class SiteImageView extends StatelessWidget {
     this.image,
     this.icon = Icons.factory_outlined,
     this.sampleTagAlignment = Alignment.topRight,
+    this.imageAlignment = Alignment.center,
+    this.fit = BoxFit.cover,
   }) : aspectRatio = null;
 
   /// Alt text for the placeholder shown when there is no image (describes
@@ -91,12 +101,16 @@ class SiteImageView extends StatelessWidget {
                     isNetwork
                         ? Image.network(
                             src,
-                            fit: BoxFit.cover,
+                            fit: fit,
+                            alignment: imageAlignment,
+                            filterQuality: FilterQuality.high,
                             errorBuilder: errorFallback,
                           )
                         : Image.asset(
                             src,
-                            fit: BoxFit.cover,
+                            fit: fit,
+                            alignment: imageAlignment,
+                            filterQuality: FilterQuality.high,
                             errorBuilder: errorFallback,
                           ),
                   );

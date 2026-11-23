@@ -10,15 +10,17 @@ class ContactDetails {
     this.address,
     this.officeHours,
     this.mapsQuery,
+    this.gstin,
   });
 
   factory ContactDetails.fromCompanyInfo() => const ContactDetails(
     phone: CompanyInfo.businessPhone,
-    whatsapp: CompanyInfo.whatsappNumber,
+    whatsapp: CompanyInfo.whatsappDisplay,
     email: CompanyInfo.enquiryEmail,
     address: CompanyInfo.registeredAddress,
     officeHours: CompanyInfo.officeHours,
     mapsQuery: CompanyInfo.mapsQuery,
+    gstin: CompanyInfo.gstin,
   );
 
   final String? phone;
@@ -26,6 +28,7 @@ class ContactDetails {
   final String? email;
   final String? address;
   final String? officeHours;
+  final String? gstin;
 
   /// Google Maps search text for the location (usually the address).
   final String? mapsQuery;

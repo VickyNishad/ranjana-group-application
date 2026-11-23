@@ -36,6 +36,50 @@ abstract final class AppEffects {
     stops: const [0, 0.5, 1],
   );
 
+  /// Homepage carousel, wide screens: a light scrim only behind the text
+  /// column (left); the right half of the photo is untouched.
+  static final carouselScrimWide = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [
+      AppColors.primaryDark.withValues(alpha: 0.66),
+      AppColors.primaryDark.withValues(alpha: 0.42),
+      AppColors.primaryDark.withValues(alpha: 0),
+    ],
+    stops: const [0, 0.40, 0.62],
+  );
+
+  /// Homepage carousel, light slide: soft white wash behind dark text on the
+  /// left, clear photo on the right.
+  static final carouselLightWide = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [
+      AppColors.white.withValues(alpha: 0.94),
+      AppColors.white.withValues(alpha: 0.80),
+      AppColors.white.withValues(alpha: 0),
+    ],
+    stops: const [0, 0.32, 0.52],
+  );
+
+  /// Homepage carousel, narrow screens: text sits over the lower part, so the
+  /// scrim is clear at the top and deepens only towards the bottom.
+  static final carouselScrimNarrow = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      AppColors.primaryDark.withValues(alpha: 0.10),
+      AppColors.primaryDark.withValues(alpha: 0.35),
+      AppColors.primaryDark.withValues(alpha: 0.72),
+    ],
+    stops: const [0, 0.45, 1],
+  );
+
+  /// Soft shadow that keeps white hero text legible over bright photos.
+  static const heroTextShadow = [
+    Shadow(color: Color(0x99000000), blurRadius: 12, offset: Offset(0, 2)),
+  ];
+
   /// Hero / banner overlay, narrow screens: text covers the full width, so
   /// the overlay is uniformly strong, darkest at the bottom.
   static final heroOverlayNarrow = LinearGradient(

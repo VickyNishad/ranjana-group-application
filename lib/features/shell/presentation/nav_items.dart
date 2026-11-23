@@ -37,8 +37,9 @@ final class NavGroup extends NavEntry {
 
 /// Single source for all site navigation menus.
 abstract final class SiteNavigation {
-  /// Desktop header (Home is reached via the logo).
+  /// Desktop header.
   static const primary = <NavEntry>[
+    NavLink(AppRoutes.home),
     NavLink(AppRoutes.products),
     NavGroup('Company', [
       NavLink(AppRoutes.about),
@@ -48,6 +49,10 @@ abstract final class SiteNavigation {
     ]),
     NavLink(AppRoutes.industries),
     NavLink(AppRoutes.news),
+    NavGroup('Join Us', [
+      NavLink(AppRoutes.partner),
+      NavLink(AppRoutes.career),
+    ]),
     NavLink(AppRoutes.contact),
   ];
 
@@ -61,6 +66,8 @@ abstract final class SiteNavigation {
     NavLink(AppRoutes.sustainability),
     NavLink(AppRoutes.industries),
     NavLink(AppRoutes.news),
+    NavLink(AppRoutes.partner),
+    NavLink(AppRoutes.career),
     NavLink(AppRoutes.contact),
   ];
 
@@ -69,12 +76,14 @@ abstract final class SiteNavigation {
     NavLink(AppRoutes.manufacturing),
     NavLink(AppRoutes.quality),
     NavLink(AppRoutes.sustainability),
+    NavLink(AppRoutes.career),
   ];
 
   static const footerExplore = <NavLink>[
     NavLink(AppRoutes.products),
     NavLink(AppRoutes.industries),
     NavLink(AppRoutes.news),
+    NavLink(AppRoutes.partner),
     NavLink(AppRoutes.contact),
   ];
 

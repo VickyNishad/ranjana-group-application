@@ -17,11 +17,29 @@ abstract final class AboutContent {
       'and selling of refined oil products.';
 
   // ---- Company overview ----------------------------------------------------
-  static const overviewTitle = 'Company overview';
-  static const overviewBody =
-      'Ranjana Group re-refines used oil and manufactures refined oil '
-      'products for business customers in India and international markets. '
-      'A full company profile will be added here once supplied.';
+  // ---- About Ranjana (supplied text, use verbatim) ------------------------
+  static const aboutEyebrow = 'About Ranjana';
+  static const aboutTitle = 'Building value through responsible recycling.';
+  static const aboutParagraphs = [
+    'Ranjana Group of Industries was established in 2020 by Jaisingh K. '
+        'Chavhan, Vijaysingh K. Chavhan and Vikramsingh Chavhan.',
+    'The company focuses on processing domestically sourced used oil and '
+        'manufacturing three product categories: Recycled Re-Refined Base Oil '
+        '(RRBO), lubricants and grease. Its operations bring together oil '
+        'recovery, processing and product manufacturing under one roof.',
+  ];
+  static const capabilities = [
+    (
+      number: '01',
+      title: 'Domestic sourcing',
+      body: 'Used oil sourced from across India.',
+    ),
+    (
+      number: '02',
+      title: 'In-house capabilities',
+      body: 'Processing and manufacturing at the facility.',
+    ),
+  ];
 
   static final keyFacts = <KeyFigure>[
     (label: 'Established', value: CompanyInfo.yearEstablished),

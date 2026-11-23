@@ -5,6 +5,8 @@
 /// value that the business has not yet supplied is `null` and the UI renders
 /// [kBusinessDataPlaceholder] instead. Because contact values are null,
 /// no `tel:`, `mailto:` or WhatsApp links are generated for fake numbers.
+// Fields stay nullable so any value can be set back to null (placeholder).
+// ignore_for_file: unnecessary_nullable_for_final_variable_declarations
 library;
 
 /// Shown wherever real business information has not yet been supplied.
@@ -20,43 +22,51 @@ abstract final class CompanyInfo {
   /// Suggested tagline from the brief — pending final approval.
   static const String tagline = 'Refined Products. Responsible Manufacturing.';
 
+  // ---- Supplied by Ranjana Group (use verbatim) ----------------------------
+  static const String? legalEntityName =
+      'Ranjana Group of Industries Pvt. Ltd.';
+
+  /// Recognition line shown with the legal name.
+  static const String recognition = '(A National Award Winner Industries)';
+
+  static const String? yearEstablished = '2020';
+
+  /// Postal address (plant at MIDC Butibori), one line per row for display.
+  static const String? registeredAddress =
+      'Plot No. B-95 & B-96, MIDC - Butibori,\n'
+      'Village - Tembhari, Taluka - Hingana,\n'
+      'Dist - Nagpur - 441122, Maharashtra';
+  static const String? plantAddress = registeredAddress;
+  static const String? gstin = '27AAKCR0736P1ZT';
+
   // ---- PLACEHOLDER — BUSINESS DATA REQUIRED --------------------------------
-  static const String? legalEntityName = null;
-  static const String? yearEstablished = null;
-  static const String? registeredAddress = null;
-  static const String? plantAddress = null;
-  static const String? gstin = null;
   static const String? cin = null;
 
-  /// E.164 format, e.g. +91XXXXXXXXXX.
-  ///
-  /// DEMO (dummy value, requested as a placeholder): "+91 12345 67890" is
-  /// not a valid Indian mobile number (those start with 6-9), so it cannot
-  /// reach a real person. Listed in [demoValues]: shown with a DEMO DATA
-  /// tag and never turned into a tel: link. Replace with the real number.
-  // Nullable on purpose: set back to null to show the placeholder again.
-  // ignore: unnecessary_nullable_for_final_variable_declarations
-  static const String? businessPhone = '+91 12345 67890';
+  // ---- Contact details supplied by Ranjana Group (Nov 2026) ---------------
+  /// Business phone (shown as a tap-to-call link).
+  static const String? businessPhone = '+91 87968 79876';
 
-  /// E.164 digits only (no +), used to build a `https://wa.me/` link.
-  static const String? whatsappNumber = null;
+  /// WhatsApp number, E.164 digits only (no +), for `https://wa.me/` links.
+  static const String? whatsappNumber = '917897789731';
 
-  /// DEMO (dummy value): example.com is reserved for documentation
-  /// (RFC 2606), so no real inbox receives it. Listed in [demoValues].
-  /// Replace with the real enquiry address.
-  // ignore: unnecessary_nullable_for_final_variable_declarations
-  static const String? enquiryEmail = 'info@example.com';
+  /// The same WhatsApp number formatted for display.
+  static const String? whatsappDisplay = '+91 78977 89731';
+
+  /// Enquiry email (shown as a mailto: link).
+  static const String? enquiryEmail = 'info@rgoipl.com';
   static const String? officeHours = null;
 
   /// Google Maps search query or place URL for the plant/office.
-  static const String? mapsQuery = null;
+  static const String? mapsQuery =
+      'Plot No. B-95 & B-96, MIDC Butibori, Tembhari, Hingana, Nagpur 441122, '
+      'Maharashtra';
 
   // Social media profile URLs: see social_links.dart (SocialMediaConfig).
 
   /// Dummy values currently in use. They are tagged DEMO DATA in the UI and
   /// are never rendered as tel: / mailto: / WhatsApp links. Remove a value
   /// from this set when replacing it with the real one.
-  static const Set<String> demoValues = {'+91 12345 67890', 'info@example.com'};
+  static const Set<String> demoValues = {};
 
   /// Whether [value] is a dummy placeholder value.
   static bool isDemo(String? value) =>

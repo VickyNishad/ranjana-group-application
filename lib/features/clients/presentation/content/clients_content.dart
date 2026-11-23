@@ -17,7 +17,21 @@ import '../../domain/client.dart';
 /// granted: add the supplied file under assets/images/clients/, set
 /// `logoAssetPath`, `imageSourceUrl` and
 /// `imagePermissionStatus: ImagePermissionStatus.granted`.
+/// A client logo (image only; [name] is the screen-reader label).
+class ClientLogo {
+  const ClientLogo(this.name, this.asset);
+  final String name;
+  final String asset;
+}
+
 abstract final class ClientsContent {
+  /// Logos supplied by Ranjana Group (Nov 2026), shown on the home page.
+  static const logos = [
+    ClientLogo('Bharat Petroleum', 'assets/images/clients/bpcl.png'),
+    ClientLogo('Hindustan Petroleum', 'assets/images/clients/hpcl.png'),
+    ClientLogo('IndianOil', 'assets/images/clients/indianoil.png'),
+  ];
+
   static const eyebrow = 'Major Clients';
   static const title = 'Our clients';
   static const intro =

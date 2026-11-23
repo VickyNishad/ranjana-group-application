@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,9 +16,22 @@ import 'site_image_view.dart';
 
 /// A call-to-action button on a slide.
 class SlideAction {
-  const SlideAction(this.label, this.path);
+  const SlideAction(this.label, this.path, {this.icon});
   final String label;
   final String path;
+
+  /// Optional icon (trailing on the primary button, leading otherwise).
+  final IconData? icon;
+}
+
+/// A feature badge on a slide.
+class SlideFeature {
+  const SlideFeature(this.icon, this.label, {this.detail});
+  final IconData icon;
+  final String label;
+
+  /// Optional one-line description under the label.
+  final String? detail;
 }
 
 /// One carousel slide (content supplied from a feature content file).
@@ -29,7 +43,86 @@ class HeroSlide {
     required this.primary,
     this.secondary,
     this.highlight,
+    this.eyebrow,
+    this.tagline,
+    this.taglineHighlights = const [],
+    this.features = const [],
+    this.imageFocus = Alignment.center,
+    this.showFullImage = false,
+    this.light = false,
+    this.canvas,
+    this.canvasSize,
+    this.featuresBeside = false,
+    this.mobileImage,
+    this.mobileImageAspect,
+    this.imageOnly = false,
   });
+
+  /// Finished banner artwork (text is part of the image): shown whole on
+  /// every screen size, with no slide text or buttons on top.
+  final bool imageOnly;
+
+  /// Optional picture for the phone band (e.g. a crop of designed artwork
+  /// that leaves out its empty text boxes), with its width / height.
+  final SiteImage? mobileImage;
+  final double? mobileImageAspect;
+
+  /// Show [features] as a column of cards on the right (laptop and up),
+  /// also on dark slides.
+  final bool featuresBeside;
+
+  /// Designed-artwork slide (laptop and up, landscape): [canvas] is a text
+  /// layer laid out in the artwork's own pixel space ([canvasSize]); artwork
+  /// and text are scaled together so labels stay on their boxes. The
+  /// regular headline / body / buttons are used on smaller screens.
+  final Widget? canvas;
+  final Size? canvasSize;
+
+  /// Whether the designed-artwork layout applies on the current screen.
+  bool canvasOn(Size screen) =>
+      (imageOnly && canvasSize != null) ||
+      canvas != null &&
+          canvasSize != null &&
+          screen.width >= 1024 &&
+          screen.width / screen.height >= 1.3;
+
+  /// Light layout (wide screens): white wash on the left with navy text,
+  /// pill buttons and the feature badges stacked on the right.
+  final bool light;
+
+  /// Whether this slide uses the full-image band on the current screen.
+  bool fullImageOn(Size screen) =>
+      showFullImage && screen.width / screen.height < 1.3;
+
+  /// Height of the full-image band: artwork keeps its own proportions,
+  /// photos use a fixed banner shape.
+  double bandHeight(Size screen) => mobileImageAspect != null
+      ? screen.width / mobileImageAspect!
+      : canvasSize == null
+      ? screen.width / 2.6
+      : screen.width * canvasSize!.height / canvasSize!.width;
+
+  /// Whether the light layout applies on the current screen.
+  bool lightOn(Size screen) => light && !fullImageOn(screen);
+
+  /// On portrait / narrow screens, show the whole photo as a band at the top
+  /// (fit to width) instead of cropping it to fill the hero.
+  final bool showFullImage;
+
+  /// Part of the photo kept in view when cropped (e.g. the product group).
+  final Alignment imageFocus;
+
+  /// Small lead-in above the headline (e.g. "Introducing").
+  final String? eyebrow;
+
+  /// Secondary line under the headline.
+  final String? tagline;
+
+  /// Words in [tagline] shown in the accent colour.
+  final List<String> taglineHighlights;
+
+  /// Short feature badges shown with the slide.
+  final List<SlideFeature> features;
 
   final String headline;
 
@@ -110,8 +203,6 @@ class HeroCarouselState extends State<HeroCarousel>
 
   Timer? _timer;
   bool _pausedByUser = false;
-  bool _hovered = false;
-  bool _focused = false;
   bool _reduceMotion = false;
 
   /// Incoming background opacity (0 → 1).
@@ -135,8 +226,9 @@ class HeroCarouselState extends State<HeroCarousel>
 
   int get _count => widget.slides.length;
 
-  bool get _shouldAutoplay =>
-      _count > 1 && !_reduceMotion && !_pausedByUser && !_hovered && !_focused;
+  // Keeps rotating under the mouse and after clicking a control; only the
+  // pause button (or the reduced-motion setting) stops it.
+  bool get _shouldAutoplay => _count > 1 && !_reduceMotion && !_pausedByUser;
 
   bool get _animateProgress => widget.ambientMotion && !_reduceMotion;
 
@@ -276,6 +368,7 @@ class HeroCarouselState extends State<HeroCarousel>
           child: Semantics(
             container: true,
             child: _Background(
+              topInset: widget.topInset,
               slide: widget.slides[i],
               zoom: zoom,
               zoomDuration: widget.interval + widget.transition,
@@ -291,7 +384,24 @@ class HeroCarouselState extends State<HeroCarousel>
     if (_count == 0) return const SizedBox.shrink();
     final bp = context.breakpoint;
     final screenH = MediaQuery.sizeOf(context).height;
-    final minH = HeroCarousel.targetHeight(bp, screenH);
+    final screenW = MediaQuery.sizeOf(context).width;
+    // Laptop and up, landscape: a 16:9 picture area below the header (so
+    // 16:9 artwork fills it exactly), as long as it fits on the screen.
+    final allImageOnly = widget.slides.every(
+      (s) => s.imageOnly && s.canvasSize != null,
+    );
+    final artRatio = allImageOnly
+        ? widget.slides.first.canvasSize!.height /
+              widget.slides.first.canvasSize!.width
+        : 9 / 16;
+    // Banner-image carousel: exactly the artwork's shape below the header
+    // on every screen. Otherwise laptop and up get a 16:9 picture area.
+    final minH = allImageOnly
+        // Full width, artwork height, but never taller than the screen.
+        ? math.min(screenH, widget.topInset + screenW * artRatio)
+        : bp >= Breakpoint.laptop && screenW / screenH >= 1.3
+        ? math.min(screenH, widget.topInset + screenW * 9 / 16)
+        : HeroCarousel.targetHeight(bp, screenH);
     final vPad = AppSpacing.sectionVertical.resolve(bp) * 0.6;
     final outgoing = _previous;
 
@@ -301,19 +411,7 @@ class HeroCarouselState extends State<HeroCarousel>
       label: '${widget.semanticLabel} carousel',
       child: Focus(
         onKeyEvent: _onKey,
-        onFocusChange: (f) {
-          _focused = f;
-          _syncTimer(restart: !f);
-        },
         child: MouseRegion(
-          onEnter: (_) {
-            _hovered = true;
-            _syncTimer();
-          },
-          onExit: (_) {
-            _hovered = false;
-            _syncTimer(restart: true);
-          },
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onHorizontalDragEnd: (d) {
@@ -340,8 +438,12 @@ class HeroCarouselState extends State<HeroCarousel>
                         top: widget.topInset + vPad,
                         bottom: vPad + 64,
                       ),
+                      // Phones: text sits low so the photo subject stays
+                      // visible above it.
                       child: Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: context.breakpoint.isMobile
+                            ? Alignment.bottomLeft
+                            : Alignment.centerLeft,
                         child: ContentContainer(
                           child: Stack(
                             children: [
@@ -367,17 +469,25 @@ class HeroCarouselState extends State<HeroCarousel>
                     right: 0,
                     bottom: AppSpacing.lg,
                     child: ContentContainer(
-                      child: _Controls(
-                        count: _count,
-                        index: _index,
-                        paused: _pausedByUser,
-                        autoplayAvailable: !_reduceMotion && _count > 1,
-                        progress: _progress,
-                        animateProgress: _animateProgress,
-                        onPrevious: previous,
-                        onNext: next,
-                        onSelect: (i) => _goTo(i, manual: true),
-                        onTogglePause: togglePause,
+                      child: _controlsBackdrop(
+                        widget.slides[_index].lightOn(
+                              MediaQuery.sizeOf(context),
+                            ) ||
+                            widget.slides[_index].canvasOn(
+                              MediaQuery.sizeOf(context),
+                            ),
+                        _Controls(
+                          count: _count,
+                          index: _index,
+                          paused: _pausedByUser,
+                          autoplayAvailable: !_reduceMotion && _count > 1,
+                          progress: _progress,
+                          animateProgress: _animateProgress,
+                          onPrevious: previous,
+                          onNext: next,
+                          onSelect: (i) => _goTo(i, manual: true),
+                          onTogglePause: togglePause,
+                        ),
                       ),
                     ),
                   ),
@@ -393,6 +503,7 @@ class HeroCarouselState extends State<HeroCarousel>
 
 class _Background extends StatelessWidget {
   const _Background({
+    required this.topInset,
     required this.slide,
     required this.zoom,
     required this.zoomDuration,
@@ -402,6 +513,9 @@ class _Background extends StatelessWidget {
 
   final HeroSlide slide;
 
+  /// Height of the floating header over the hero.
+  final double topInset;
+
   /// Slow, subtle zoom (1.00 → 1.04) while this slide is shown.
   final bool zoom;
   final Duration zoomDuration;
@@ -409,12 +523,78 @@ class _Background extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = context.breakpoint.isDesktop;
+    final size = MediaQuery.sizeOf(context);
+    // Narrow / portrait viewport: cover-cropping a wide banner would leave
+    // only a sliver of it, so show the full photo across the top instead.
+    if (slide.canvasOn(size)) {
+      final c = slide.canvasSize!;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Solid navy strip behind the floating header, so it reads as the
+          // header bar rather than empty space above the artwork.
+          Container(height: topInset, color: AppColors.primaryDark),
+          // Artwork is always shown whole — never cut on any side. Where the
+          // screen shape differs from the artwork, the spare space is navy.
+          Expanded(
+            child: ColoredBox(
+              color: AppColors.primaryDark,
+              child: FittedBox(
+                // Full width always; on short windows only a thin strip is
+                // trimmed top and bottom (never the sides).
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: c.width,
+                  height: c.height,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        slide.image.asset,
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.high,
+                        semanticLabel: slide.image.alt,
+                      ),
+                      ?slide.canvas,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    final fullWidth = slide.fullImageOn(size);
+    final shown = fullWidth && slide.mobileImage != null
+        ? slide.mobileImage!
+        : slide.image;
     final image = SiteImageView.fill(
-      semanticLabel: slide.image.alt,
-      image: slide.image,
+      semanticLabel: shown.alt,
+      image: shown,
       // Just below a floating header, clear of the controls.
       sampleTagAlignment: _tagAt,
+      imageAlignment: slide.imageFocus,
     );
+    if (fullWidth) {
+      return ColoredBox(
+        color: AppColors.primaryDark,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: EdgeInsets.only(top: topInset),
+            // Fixed banner proportion so the band always ends above the
+            // slide text, whatever the photo's own aspect ratio.
+            child: SizedBox(
+              width: double.infinity,
+              // Artwork slides keep their own proportions (nothing cut off).
+              height: slide.bandHeight(size),
+              child: image,
+            ),
+          ),
+        ),
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -439,9 +619,11 @@ class _Background extends StatelessWidget {
         // Readability overlay: strong on the text side, lighter elsewhere.
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: wide
-                ? AppEffects.heroOverlayWide
-                : AppEffects.heroOverlayNarrow,
+            gradient: slide.lightOn(size)
+                ? AppEffects.carouselLightWide
+                : wide
+                ? AppEffects.carouselScrimWide
+                : AppEffects.carouselScrimNarrow,
           ),
         ),
       ],
@@ -509,7 +691,10 @@ class _SlideContentState extends State<_SlideContent>
   @override
   void initState() {
     super.initState();
-    if (widget.active && !widget.reduceMotion) _enter.forward();
+    // Create the controller now (not lazily), so dispose() never has to
+    // create it while the slide is being torn down.
+    final enter = _enter;
+    if (widget.active && !widget.reduceMotion) enter.forward();
   }
 
   @override
@@ -547,12 +732,33 @@ class _SlideContentState extends State<_SlideContent>
 
   @override
   Widget build(BuildContext context) {
+    // Image-only slides carry all their text in the artwork.
+    if (widget.slide.imageOnly) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
     final width = MediaQuery.sizeOf(context).width;
     final tabletUp = !context.breakpoint.isMobile;
     // Full-width stacked buttons only on the narrowest phones.
     final stacked = width < 360;
     final slide = widget.slide;
+    final light = slide.lightOn(MediaQuery.sizeOf(context));
+    // Designed-artwork slides carry their own text in the background.
+    final hidden = slide.canvasOn(MediaQuery.sizeOf(context));
+    // Artwork slide on a small screen: the image already shows the lead-in
+    // and tagline, so only headline, body and buttons are repeated.
+    final compactArtwork = slide.canvas != null && !hidden;
+    // Full-image band on a small screen: start the text below the band
+    // (the content area already begins vPad below the band's top edge).
+    final screen = MediaQuery.sizeOf(context);
+    final vPad = AppSpacing.sectionVertical.resolve(context.breakpoint) * 0.6;
+    final bandPad = slide.fullImageOn(screen)
+        ? math.max(0.0, slide.bandHeight(screen) - vPad + AppSpacing.md)
+        : 0.0;
+    final fg = light ? AppColors.primary : AppColors.white;
+    final shadows = light ? null : AppEffects.heroTextShadow;
+    final badgesBeside =
+        (light || slide.featuresBeside) &&
+        slide.features.isNotEmpty &&
+        context.breakpoint >= Breakpoint.laptop;
 
     final content = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 680),
@@ -560,8 +766,28 @@ class _SlideContentState extends State<_SlideContent>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _step(0, Container(width: 40, height: 3, color: AppColors.accent)),
-          const SizedBox(height: AppSpacing.lg),
+          if (!light) ...[
+            _step(0, Container(width: 40, height: 3, color: AppColors.accent)),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          if (slide.eyebrow != null && !compactArtwork)
+            _step(
+              1,
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Text(
+                  slide.eyebrow!,
+                  style: text.headlineSmall?.copyWith(
+                    color: light
+                        ? AppColors.primary
+                        : AppColors.white.withValues(alpha: 0.95),
+                    shadows: shadows,
+                    fontStyle: FontStyle.italic,
+                    fontWeight: light ? FontWeight.w600 : null,
+                  ),
+                ),
+              ),
+            ),
           _step(
             1,
             Semantics(
@@ -569,10 +795,38 @@ class _SlideContentState extends State<_SlideContent>
               header: true,
               child: Text.rich(
                 _headlineSpan(slide),
-                style: text.displayLarge?.copyWith(color: AppColors.white),
+                style: text.displayLarge?.copyWith(color: fg, shadows: shadows),
               ),
             ),
           ),
+          if (light)
+            _step(
+              1,
+              Container(
+                margin: const EdgeInsets.only(top: AppSpacing.xs),
+                width: 120,
+                height: 4,
+                decoration: const BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.all(Radius.circular(2)),
+                ),
+              ),
+            ),
+          if (slide.tagline != null && !compactArtwork)
+            _step(
+              1,
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Text.rich(
+                  _accentSpan(slide.tagline!, slide.taglineHighlights),
+                  style: text.headlineSmall?.copyWith(
+                    color: fg,
+                    shadows: shadows,
+                    fontWeight: light ? FontWeight.w700 : null,
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: AppSpacing.md),
           _step(
             2,
@@ -581,7 +835,10 @@ class _SlideContentState extends State<_SlideContent>
               child: Text(
                 slide.body,
                 style: text.bodyLarge?.copyWith(
-                  color: AppColors.white.withValues(alpha: 0.88),
+                  color: light
+                      ? AppColors.textPrimary
+                      : AppColors.white.withValues(alpha: 0.95),
+                  shadows: shadows,
                 ),
               ),
             ),
@@ -598,6 +855,7 @@ class _SlideContentState extends State<_SlideContent>
                   primary: true,
                   large: tabletUp,
                   full: stacked,
+                  light: light,
                 ),
                 if (slide.secondary != null)
                   _ActionButton(
@@ -605,10 +863,27 @@ class _SlideContentState extends State<_SlideContent>
                     primary: false,
                     large: tabletUp,
                     full: stacked,
+                    light: light,
                   ),
               ],
             ),
           ),
+          if (!light &&
+              !slide.featuresBeside &&
+              slide.features.isNotEmpty &&
+              context.breakpoint >= Breakpoint.xl) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _step(
+              3,
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final f in slide.features) _FeatureBadge(feature: f),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -630,7 +905,49 @@ class _SlideContentState extends State<_SlideContent>
                   ? Duration.zero
                   : AppMotion.heroTextOut,
               curve: AppMotion.exit,
-              child: content,
+              child: hidden
+                  ? Visibility(
+                      visible: false,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: content,
+                    )
+                  : badgesBeside
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: content,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.lg),
+                        _step(
+                          3,
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final f in slide.features)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.sm,
+                                  ),
+                                  child: _FeatureBadge(
+                                    feature: f,
+                                    light: light,
+                                    beside: true,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  : Padding(
+                      padding: EdgeInsets.only(top: bandPad),
+                      child: content,
+                    ),
             ),
           ),
         ),
@@ -645,7 +962,11 @@ class _ActionButton extends StatelessWidget {
     required this.primary,
     required this.large,
     required this.full,
+    this.light = false,
   });
+
+  /// Light slide: pill buttons; the secondary one is solid white.
+  final bool light;
 
   final SlideAction action;
   final bool primary;
@@ -673,18 +994,51 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = large ? AppButtons.large : AppButtons.medium;
-    final button = primary
-        ? FilledButton(
-            onPressed: () => context.go(action.path),
-            style: size,
-            child: Text(action.label),
+    final base = large ? AppButtons.large : AppButtons.medium;
+    final size = light
+        ? base.merge(
+            const ButtonStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
           )
-        : OutlinedButton(
-            onPressed: () => context.go(action.path),
-            style: size.merge(_onImage),
-            child: Text(action.label),
-          );
+        : base;
+    final icon = action.icon == null ? null : Icon(action.icon, size: 20);
+    final label = Text(action.label);
+    void go() => context.go(action.path);
+    final Widget button;
+    if (primary) {
+      button = icon == null
+          ? FilledButton(onPressed: go, style: size, child: label)
+          : FilledButton.icon(
+              onPressed: go,
+              style: size,
+              icon: icon,
+              label: label,
+              iconAlignment: IconAlignment.end,
+            );
+    } else if (light) {
+      final style = size.merge(
+        ButtonStyle(
+          foregroundColor: const WidgetStatePropertyAll(AppColors.primary),
+          backgroundColor: const WidgetStatePropertyAll(AppColors.white),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: AppColors.primary.withValues(alpha: 0.15)),
+          ),
+        ),
+      );
+      button = icon == null
+          ? OutlinedButton(onPressed: go, style: style, child: label)
+          : OutlinedButton.icon(
+              onPressed: go,
+              style: style,
+              icon: icon,
+              label: label,
+            );
+    } else {
+      button = OutlinedButton(
+        onPressed: go,
+        style: size.merge(_onImage),
+        child: label,
+      );
+    }
     return full ? SizedBox(width: double.infinity, child: button) : button;
   }
 }
@@ -873,3 +1227,123 @@ TextSpan _headlineSpan(HeroSlide slide) {
     ],
   );
 }
+
+/// Text with each of [words] shown in the accent colour.
+TextSpan _accentSpan(String text, List<String> words) {
+  if (words.isEmpty) return TextSpan(text: text);
+  final pattern = RegExp(words.map(RegExp.escape).join('|'));
+  final spans = <TextSpan>[];
+  var last = 0;
+  for (final m in pattern.allMatches(text)) {
+    if (m.start > last) {
+      spans.add(TextSpan(text: text.substring(last, m.start)));
+    }
+    spans.add(
+      TextSpan(
+        text: m.group(0),
+        style: const TextStyle(
+          color: AppColors.accent,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+    last = m.end;
+  }
+  if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
+  return TextSpan(children: spans);
+}
+
+/// Glass pill with an icon and a short label.
+class _FeatureBadge extends StatelessWidget {
+  const _FeatureBadge({
+    required this.feature,
+    this.light = false,
+    this.beside = false,
+  });
+
+  final SlideFeature feature;
+
+  /// Stacked in the right-hand column (fixed width; dark slides get a navy
+  /// glass card so white text stays readable over bright photos).
+  final bool beside;
+
+  /// Frosted white tile with navy text (light slide, stacked on the right).
+  final bool light;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      width: beside ? (feature.detail != null ? 270 : 200) : null,
+      padding: beside
+          ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+          : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: light
+            ? AppColors.white.withValues(alpha: 0.82)
+            : beside
+            ? AppColors.primaryDark.withValues(alpha: 0.62)
+            : AppColors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(light ? 16 : 12),
+        border: Border.all(
+          color: AppColors.white.withValues(alpha: light ? 0.9 : 0.35),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            feature.icon,
+            size: light ? 26 : 20,
+            color: light ? AppColors.secondary : AppColors.accent,
+          ),
+          SizedBox(width: light ? 12 : 8),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  feature.label,
+                  style: (beside ? text.titleSmall : text.labelLarge)?.copyWith(
+                    color: light ? AppColors.primary : AppColors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (feature.detail != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    feature.detail!,
+                    style: text.bodySmall?.copyWith(
+                      color: light
+                          ? AppColors.textSecondary
+                          : AppColors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// On light slides the white controls sit on a translucent navy pill so
+/// they stay visible over bright parts of the photo.
+Widget _controlsBackdrop(bool light, Widget controls) => light
+    ? Align(
+        alignment: Alignment.centerLeft,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.primaryDark.withValues(alpha: 0.55),
+            borderRadius: const BorderRadius.all(Radius.circular(28)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: IntrinsicWidth(child: controls),
+          ),
+        ),
+      )
+    : controls;
