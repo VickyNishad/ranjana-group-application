@@ -17,15 +17,16 @@ abstract final class QualityContent {
   // ---- Quality assurance ----------------------------------------------------
   static const qaTitle = 'Quality assurance';
   static const qaBody =
-      'Quality assurance covers the procedures that keep refined oil products '
-      'consistent from incoming material to dispatch. Details of the Ranjana '
-      'Group quality system will be published once confirmed.';
+      'Our in-house laboratory plays an important role in our manufacturing '
+      'process. Through product testing and quality checks, we focus on '
+      'maintaining consistency and delivering dependable RRBO, lubricants '
+      'and grease for industrial applications.';
 
   // ---- Laboratory testing ------------------------------------------------------
   static const labTitle = 'Laboratory testing';
   static const labIntro =
-      'Testing stages in refined oil production. The exact tests, methods and '
-      'instruments used are to be confirmed.';
+      'Dedicated laboratory facilities for product testing at each stage of '
+      'production.';
   static const labStages = <FeatureItem>[
     (
       icon: Icons.input,
@@ -47,7 +48,8 @@ abstract final class QualityContent {
   // ---- Quality control ----------------------------------------------------------
   static const qcTitle = 'Quality control';
   static const qcIntro =
-      'Typical control points before a batch is released. To be confirmed.';
+      'Monitoring product quality during manufacturing, before a batch is '
+      'released.';
   static const qcSteps = <ProcessStep>[
     (
       icon: Icons.colorize_outlined,

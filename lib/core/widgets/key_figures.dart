@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_spacing.dart';
 import '../responsive/responsive.dart';
-import 'placeholder_notice.dart';
 import 'stat_tile.dart';
 
 /// A labelled figure; null [value] = not yet verified/supplied.
@@ -17,22 +16,19 @@ class KeyFigures extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final anyMissing = figures.any((f) => f.value == null);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // Only supplied figures are shown; unsupplied ones are left out rather
+    // than shown as placeholders.
+    final shown = [
+      for (final f in figures)
+        if (f.value != null) f,
+    ];
+    if (shown.isEmpty) return const SizedBox.shrink();
+    return ResponsiveGrid(
+      columns: GridPresets.stats,
+      spacing: AppSpacing.lg,
+      runSpacing: AppSpacing.xl,
       children: [
-        if (anyMissing) ...[
-          const PlaceholderNotice(),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        ResponsiveGrid(
-          columns: GridPresets.stats,
-          spacing: AppSpacing.lg,
-          runSpacing: AppSpacing.xl,
-          children: [
-            for (final f in figures) StatTile(label: f.label, value: f.value),
-          ],
-        ),
+        for (final f in shown) StatTile(label: f.label, value: f.value),
       ],
     );
   }

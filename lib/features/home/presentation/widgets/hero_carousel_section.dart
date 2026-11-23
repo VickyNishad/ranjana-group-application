@@ -23,6 +23,8 @@ class HeroCarouselSection extends ConsumerWidget {
       semanticLabel: 'Ranjana Group highlights',
       topInset: inset,
       ambientMotion: ambient,
+      // Banner images only: no counter, progress bars, pause or arrows.
+      showControls: false,
     );
 
     if (header == null || !header.extendBehindHeader) return carousel(0);

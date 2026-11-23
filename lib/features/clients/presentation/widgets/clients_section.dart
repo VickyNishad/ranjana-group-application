@@ -24,6 +24,7 @@ class ClientsSection extends StatelessWidget {
       child: Column(
         children: [
           const SectionHeading(
+            centered: true,
             eyebrow: ClientsContent.eyebrow,
             title: ClientsContent.title,
           ),

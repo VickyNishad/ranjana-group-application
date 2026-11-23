@@ -8,19 +8,19 @@ typedef FacilityArea = ({IconData icon, String label, String? detail});
 
 /// Manufacturing & Infrastructure page copy.
 ///
-/// CONTENT RULES: the process below is a GENERIC used-oil re-refining flow
-/// and is labelled "to be confirmed" on screen. All capacities, locations,
-/// equipment and storage details are null until verified data is supplied.
+/// Process steps and copy supplied by Ranjana Group (Nov 2026). Capacities
+/// and other figures stay null (hidden) until supplied.
 abstract final class ManufacturingContent {
   // ---- Refinery overview ---------------------------------------------------
   static const overviewTitle = 'Refinery overview';
   static const overviewBody =
-      'Ranjana Group re-refines used oil and manufactures refined oil '
-      'products for business customers in India and international markets. '
-      'Details of the refinery site, processing capacity and operations will '
-      'be published here once confirmed.';
+      'We source used oil from across India and process it through our '
+      'in-house manufacturing facilities at MIDC Butibori, Nagpur. Our '
+      'operations bring together oil recovery, processing and product '
+      'manufacturing under one roof, producing Re-Refined Base Oil (RRBO), '
+      'lubricants and grease for industrial applications.';
   static const overviewFigures = <KeyFigure>[
-    (label: 'Plant location', value: null),
+    (label: 'Plant location', value: 'MIDC Butibori, Nagpur'),
     (label: 'Processing capacity', value: null),
     (label: 'Storage capacity', value: null),
     (label: 'Site area', value: null),
@@ -29,41 +29,41 @@ abstract final class ManufacturingContent {
   // ---- Processing capabilities ---------------------------------------------
   static const processTitle = 'Processing capabilities';
   static const processIntro =
-      'A typical used oil re-refining flow. The exact Ranjana Group process '
-      'stages, technology and controls are to be confirmed.';
+      'Used oil is processed through key stages such as dehydration, '
+      'filtration, distillation, re-refining and blending.';
   static const processSteps = <ProcessStep>[
     (
       icon: Icons.local_shipping_outlined,
       title: 'Collection',
-      body: 'Sourcing and receiving used oil for processing.',
+      body: 'Sourcing used oil domestically from across India.',
+    ),
+    (
+      icon: Icons.water_drop_outlined,
+      title: 'Dehydration',
+      body: 'Removing water content for efficient processing.',
+    ),
+    (
+      icon: Icons.local_fire_department_outlined,
+      title: 'Distillation',
+      body: 'Separating oil components to recover valuable base oil.',
+    ),
+    (
+      icon: Icons.filter_alt_outlined,
+      title: 'Filtration',
+      body: 'Removing suspended impurities.',
     ),
     (
       icon: Icons.science_outlined,
-      title: 'Testing',
-      body: 'Assessment of incoming material before processing.',
-    ),
-    (
-      icon: Icons.precision_manufacturing_outlined,
-      title: 'Re-refining',
-      body: 'Processing of used oil into refined oil products.',
-    ),
-    (
-      icon: Icons.fact_check_outlined,
-      title: 'Quality Control',
-      body: 'Verification of output against product specifications.',
-    ),
-    (
-      icon: Icons.inventory_2_outlined,
-      title: 'Packaging & Dispatch',
-      body: 'Packing and delivery to domestic and export customers.',
+      title: 'Blending',
+      body: 'Formulating RRBO, lubricants and grease.',
     ),
   ];
 
   // ---- Machinery -----------------------------------------------------------
   static const machineryTitle = 'Machinery & equipment';
   static const machineryIntro =
-      'Equipment used across processing, testing and handling. Specific '
-      'machinery, makes and capacities will be listed once confirmed.';
+      'Equipment used across processing, testing and handling at our '
+      'facility.';
   static const machineryGroups = <FeatureItem>[
     (
       icon: Icons.precision_manufacturing_outlined,
@@ -104,8 +104,8 @@ abstract final class ManufacturingContent {
   // ---- Storage -------------------------------------------------------------
   static const storageTitle = 'Storage facilities';
   static const storageBody =
-      'Storage for incoming used oil and finished refined products. Storage '
-      'types and capacities will be published once confirmed.';
+      'Tank storage for incoming used oil and finished refined products, '
+      'with drum handling for dispatch.';
   static const storageFigures = <KeyFigure>[
     (label: 'Raw material storage', value: null),
     (label: 'Finished product storage', value: null),

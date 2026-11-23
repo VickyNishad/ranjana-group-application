@@ -155,6 +155,7 @@ class HeroCarousel extends StatefulWidget {
     super.key,
     required this.slides,
     this.interval = AppMotion.heroInterval,
+    this.showControls = true,
     this.transition = AppMotion.hero,
     this.semanticLabel = 'Highlights',
     this.topInset = 0,
@@ -186,6 +187,9 @@ class HeroCarousel extends StatefulWidget {
   static const double maxHeight = 1600;
 
   /// Target height for a viewport of [screenHeight] at breakpoint [bp].
+  /// Show the counter, progress bars, pause and arrow buttons.
+  final bool showControls;
+
   static double targetHeight(Breakpoint bp, double screenHeight) =>
       (screenHeight * viewportFraction.resolve(bp)).clamp(0.0, maxHeight);
 
@@ -464,33 +468,34 @@ class HeroCarouselState extends State<HeroCarousel>
                   ),
                   // Controls pinned to the bottom-left (the bottom-right
                   // corner is reserved for the floating WhatsApp button).
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: AppSpacing.lg,
-                    child: ContentContainer(
-                      child: _controlsBackdrop(
-                        widget.slides[_index].lightOn(
-                              MediaQuery.sizeOf(context),
-                            ) ||
-                            widget.slides[_index].canvasOn(
-                              MediaQuery.sizeOf(context),
-                            ),
-                        _Controls(
-                          count: _count,
-                          index: _index,
-                          paused: _pausedByUser,
-                          autoplayAvailable: !_reduceMotion && _count > 1,
-                          progress: _progress,
-                          animateProgress: _animateProgress,
-                          onPrevious: previous,
-                          onNext: next,
-                          onSelect: (i) => _goTo(i, manual: true),
-                          onTogglePause: togglePause,
+                  if (widget.showControls)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: AppSpacing.lg,
+                      child: ContentContainer(
+                        child: _controlsBackdrop(
+                          widget.slides[_index].lightOn(
+                                MediaQuery.sizeOf(context),
+                              ) ||
+                              widget.slides[_index].canvasOn(
+                                MediaQuery.sizeOf(context),
+                              ),
+                          _Controls(
+                            count: _count,
+                            index: _index,
+                            paused: _pausedByUser,
+                            autoplayAvailable: !_reduceMotion && _count > 1,
+                            progress: _progress,
+                            animateProgress: _animateProgress,
+                            onPrevious: previous,
+                            onNext: next,
+                            onSelect: (i) => _goTo(i, manual: true),
+                            onTogglePause: togglePause,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),

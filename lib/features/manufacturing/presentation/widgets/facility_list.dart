@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/constants/company_info.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../content/manufacturing_content.dart';
 
@@ -42,13 +41,13 @@ class FacilityList extends StatelessWidget {
                           color: tone.foreground,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        CompanyInfo.display(area.detail),
-                        style: area.detail == null
-                            ? text.labelMedium?.copyWith(color: tone.accent)
-                            : text.bodySmall?.copyWith(color: tone.body),
-                      ),
+                      if (area.detail != null) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          area.detail!,
+                          style: text.bodySmall?.copyWith(color: tone.body),
+                        ),
+                      ],
                     ],
                   ),
                 ),

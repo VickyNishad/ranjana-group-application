@@ -10,7 +10,6 @@ import '../../../../core/utils/link_launcher.dart';
 import '../../../../core/widgets/cta_band.dart';
 import '../../../../core/widgets/feature_card.dart';
 import '../../../../core/widgets/page_header.dart';
-import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -43,11 +42,10 @@ class QualityPage extends StatelessWidget {
               eyebrow: 'Assurance',
               title: QualityContent.qaTitle,
               intro: QualityContent.qaBody,
-              trailing: PlaceholderNotice(),
             ),
             end: SiteImageView(
               semanticLabel: 'Ranjana Group quality laboratory',
-              image: SiteImages.laboratory,
+              image: SiteImages.laboratoryHero,
               icon: Icons.biotech_outlined,
             ),
           ),
@@ -89,7 +87,8 @@ class QualityPage extends StatelessWidget {
             ],
           ),
         ),
-        const _CertificationsSection(),
+        // Shown once verified certificates are supplied.
+        if (verifiedCertifications.isNotEmpty) const _CertificationsSection(),
         CtaBand(
           title: 'Need product documentation?',
           body:

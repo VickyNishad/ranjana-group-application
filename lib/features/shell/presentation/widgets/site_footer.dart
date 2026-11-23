@@ -122,6 +122,7 @@ class _BrandColumn extends StatelessWidget {
         ),
         const SocialMediaLinks(
           title: 'Follow us',
+          verifiedOnly: true,
           padding: EdgeInsets.only(top: AppSpacing.lg),
         ),
       ],

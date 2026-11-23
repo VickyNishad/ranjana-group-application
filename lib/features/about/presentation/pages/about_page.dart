@@ -33,8 +33,12 @@ class AboutPage extends StatelessWidget {
           intro: AboutContent.intro,
         ),
         const _OverviewSection(),
-        const _VisionMissionSection(),
-        const _HistorySection(),
+        // Vision/mission and history are shown once supplied (no
+        // placeholder sections on the live site).
+        if (AboutContent.vision != null || AboutContent.mission != null)
+          const _VisionMissionSection(),
+        if (AboutContent.history.any((h) => h.title != null))
+          const _HistorySection(),
         const _ExpertiseSection(),
         CtaBand(
           title: 'Work with Ranjana Group',
@@ -71,6 +75,7 @@ class _OverviewSection extends StatelessWidget {
                   eyebrow: AboutContent.aboutEyebrow,
                   title: AboutContent.aboutTitle,
                 ),
+                const SizedBox(height: AppSpacing.sm),
                 for (final p in AboutContent.aboutParagraphs) ...[
                   Text(p, style: Theme.of(context).textTheme.bodyLarge),
                   const SizedBox(height: AppSpacing.md),

@@ -104,7 +104,9 @@ class ContactChannelList extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final c in channels)
-          if (!compact || c.label != 'Office hours')
+          // Unsupplied details (e.g. office hours) are left out, not shown
+          // as placeholders.
+          if (c.value != null && (!compact || c.label != 'Office hours'))
             _ChannelRow(channel: c, compact: compact),
       ],
     );

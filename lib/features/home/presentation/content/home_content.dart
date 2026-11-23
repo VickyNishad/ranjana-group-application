@@ -45,8 +45,8 @@ abstract final class HomeContent {
   static const productsEyebrow = 'Products';
   static const productsTitle = 'Our products';
   static const productsIntro =
-      'Base oil, lubricants and grease. Grades, technical specifications '
-      'and TDS/SDS documents will be published for each product.';
+      'Re-Refined Base Oil (RRBO), lubricants and grease, manufactured '
+      'in-house for industrial applications.';
 
   // ---- Manufacturing & Quality (supplied by Ranjana Group) ---------------
   static const manufacturingQualityEyebrow = 'Manufacturing & Quality';

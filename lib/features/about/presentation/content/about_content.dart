@@ -44,7 +44,7 @@ abstract final class AboutContent {
   static final keyFacts = <KeyFigure>[
     (label: 'Established', value: CompanyInfo.yearEstablished),
     (label: 'Legal entity', value: CompanyInfo.legalEntityName),
-    (label: 'Headquarters', value: CompanyInfo.registeredAddress),
+    (label: 'Headquarters', value: 'Butibori, Nagpur, Maharashtra'),
     // Target markets are stated in the project brief.
     (label: 'Markets', value: 'India & International'),
   ];

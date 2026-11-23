@@ -8,7 +8,6 @@ import '../../../../core/widgets/cta_band.dart';
 import '../../../../core/widgets/feature_card.dart';
 import '../../../../core/widgets/key_figures.dart';
 import '../../../../core/widgets/page_header.dart';
-import '../../../../core/widgets/placeholder_notice.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_image_view.dart';
 import '../../../../core/widgets/site_section.dart';
@@ -26,7 +25,7 @@ class ManufacturingPage extends StatelessWidget {
     return SitePage(
       sections: [
         PageHeader(
-          image: SiteImages.plantInterior,
+          image: SiteImages.plantHero,
           eyebrow: 'Operations',
           title: AppRoutes.manufacturing.title,
           intro:
@@ -48,7 +47,7 @@ class ManufacturingPage extends StatelessWidget {
                 ),
                 end: SiteImageView(
                   semanticLabel: 'Ranjana Group refinery',
-                  image: SiteImages.refinery,
+                  image: SiteImages.whoWeAre1,
                   icon: Icons.factory_outlined,
                 ),
               ),
@@ -67,7 +66,6 @@ class ManufacturingPage extends StatelessWidget {
                 eyebrow: 'Process',
                 title: ManufacturingContent.processTitle,
                 intro: ManufacturingContent.processIntro,
-                trailing: PlaceholderNotice(label: 'PROCESS TO BE CONFIRMED'),
               ),
               SizedBox(height: AppSpacing.xl),
               ProcessStepsView(steps: ManufacturingContent.processSteps),
@@ -89,12 +87,7 @@ class ManufacturingPage extends StatelessWidget {
                 columns: GridPresets.features,
                 children: [
                   for (final m in ManufacturingContent.machineryGroups)
-                    FeatureCard(
-                      icon: m.icon,
-                      title: m.title,
-                      body: m.body,
-                      footer: const PlaceholderNotice(),
-                    ),
+                    FeatureCard(icon: m.icon, title: m.title, body: m.body),
                 ],
               ),
             ],
@@ -141,7 +134,7 @@ class ManufacturingPage extends StatelessWidget {
                 ),
                 end: SiteImageView(
                   semanticLabel: 'Ranjana Group storage tanks',
-                  image: SiteImages.storageTanks,
+                  image: SiteImages.aboutBanner,
                   icon: Icons.warehouse_outlined,
                 ),
               ),
