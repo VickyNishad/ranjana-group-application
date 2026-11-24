@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/errors/failure.dart';
 import 'package:ranjana_group/core/errors/result.dart';
 import 'package:ranjana_group/core/widgets/labeled_field.dart';
@@ -86,9 +85,12 @@ Future<void> _fillValid(WidgetTester tester) async {
 }
 
 Future<void> _submit(WidgetTester tester) async {
-  await tester.ensureVisible(find.byKey(const Key('enquiry-submit')));
+  // Centre the button (clear of the floating header) before tapping.
+  final submit = find.byKey(const Key('enquiry-submit'));
+  await tester.ensureVisible(submit);
+  await Scrollable.ensureVisible(tester.element(submit), alignment: 0.5);
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('enquiry-submit')));
+  await tester.tap(submit);
   await tester.pumpAndSettle();
 }
 
@@ -186,7 +188,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(DropdownButtonFormField<String>).first,
-          matching: find.text('Lubricants'),
+          matching: find.text('Lubricant Oil'),
         ),
         findsOneWidget,
       );
@@ -195,7 +197,7 @@ void main() {
       await _fillValid(tester);
       await _submit(tester);
       expect(repo.last!.productSlug, 'lubricants');
-      expect(repo.last!.productName, 'Lubricants');
+      expect(repo.last!.productName, 'Lubricant Oil');
     });
 
     testWidgets('unknown product in URL is ignored safely', (tester) async {
@@ -260,13 +262,20 @@ void main() {
   });
 
   group('contact channels and map', () {
-    testWidgets('placeholders, no links, no map button by default', (
+    testWidgets('supplied details by default: links and a map button', (
       tester,
     ) async {
+      final semantics = tester.ensureSemantics();
       await _open(tester);
       expect(find.byKey(const Key('contact-Email')), findsWidgets);
-      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
-      expect(find.byKey(const Key('open-in-maps')), findsNothing);
+      expect(
+        find.bySemanticsLabel('Send an email: info@rgoipl.com'),
+        findsWidgets,
+      );
+      // Unsupplied details (office hours) are hidden, not placeholders.
+      expect(find.text('Office hours'), findsNothing);
+      expect(find.byKey(const Key('open-in-maps')), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('real values render as links and enable the map button', (

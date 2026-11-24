@@ -76,6 +76,9 @@ class _LeaderCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Semantics(
       container: true,
+      // Keep role, name (heading) and details as separate nodes so the
+      // heading is announced on its own.
+      explicitChildNodes: true,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(

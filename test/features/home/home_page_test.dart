@@ -4,15 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/app/router/app_routes.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/widgets/reveal.dart';
-import 'package:ranjana_group/features/achievements/presentation/content/milestones_content.dart';
+import 'package:ranjana_group/features/achievements/presentation/content/award_content.dart';
 import 'package:ranjana_group/features/achievements/presentation/widgets/achievements_section.dart';
 import 'package:ranjana_group/features/clients/presentation/widgets/clients_section.dart';
-import 'package:ranjana_group/features/home/presentation/content/hero_slides.dart';
 import 'package:ranjana_group/features/home/presentation/content/home_content.dart';
+import 'package:ranjana_group/features/home/presentation/content/leadership_content.dart';
 import 'package:ranjana_group/features/home/presentation/pages/home_page.dart';
 import 'package:ranjana_group/features/home/presentation/widgets/hero_carousel_section.dart';
 import 'package:ranjana_group/features/home/presentation/widgets/home_enquiry_section.dart';
 import 'package:ranjana_group/features/home/presentation/widgets/intro_section.dart';
+import 'package:ranjana_group/features/home/presentation/widgets/leadership_section.dart';
 import 'package:ranjana_group/features/home/presentation/widgets/manufacturing_quality_section.dart';
 import 'package:ranjana_group/features/home/presentation/widgets/products_section.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
@@ -57,6 +58,7 @@ void main() {
         IntroSection,
         ProductsSection,
         ClientsSection,
+        LeadershipSection,
         AchievementsSection,
         ManufacturingQualitySection,
         HomeEnquirySection,
@@ -66,11 +68,12 @@ void main() {
     testWidgets('all home sections render in order', (tester) async {
       await _pumpHome(tester, _desktop);
       final finders = [
-        find.text(HeroSlides.slides.first.headline),
+        find.byKey(const Key('hero-carousel')),
         find.text(HomeContent.introTitle),
         find.text(HomeContent.productsTitle),
-        find.byKey(const Key('clients-section')), // debug = preview build
-        find.text(MilestonesContent.title),
+        find.byKey(const Key('clients-section')),
+        find.text(LeadershipContent.title),
+        find.text(AwardContent.title),
         find.text(HomeContent.processTitle),
         find.text(HomeContent.qualityTitle),
         find.byKey(const Key('home-enquiry-section')),
@@ -84,61 +87,71 @@ void main() {
       }
     });
 
-    testWidgets('pending and placeholder content is visibly labelled', (
+    testWidgets('products show their supplied details, no placeholders', (
       tester,
     ) async {
       await _pumpHome(tester, _desktop);
       await scrollPageTo(tester, find.text(HomeContent.productsTitle));
-      // Product categories are real names with pending details.
-      expect(find.text(ProductCard.pendingTag), findsWidgets);
-      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('home-products-grid')),
-          matching: find.text(kDemoDataLabel),
-        ),
-        findsNothing,
-      );
-      // Milestones are dummy content: every card is tagged DEMO DATA.
-      await scrollPageTo(tester, find.text(MilestonesContent.title));
-      expect(find.text(kDemoDataLabel), findsWidgets);
+      final grid = find.byKey(const Key('home-products-grid'));
+      for (final label in [
+        ProductCard.pendingTag,
+        kBusinessDataPlaceholder,
+        kDemoDataLabel,
+      ]) {
+        expect(
+          find.descendant(of: grid, matching: find.text(label)),
+          findsNothing,
+          reason: label,
+        );
+      }
     });
 
-    testWidgets('milestones timeline shows the newest milestone', (
+    testWidgets('award section shows the National Award and its gallery', (
       tester,
     ) async {
       await _pumpHome(tester, _desktop);
-      await scrollPageTo(tester, find.text(MilestonesContent.title));
-      expect(find.text(MilestonesContent.subtitle), findsOneWidget);
-      expect(find.byKey(const Key('milestone-filter-all')), findsOneWidget);
+      await scrollPageTo(tester, find.text(AwardContent.title));
+      expect(find.text(AwardContent.awardName), findsOneWidget);
+      await scrollPageTo(tester, find.text(AwardContent.galleryTitle));
+      expect(find.text(AwardContent.galleryTitle), findsOneWidget);
+    });
+
+    testWidgets('leadership section lists the four leaders', (tester) async {
+      await _pumpHome(tester, _desktop);
+      for (final l in LeadershipContent.leaders) {
+        await scrollPageTo(tester, find.text(l.name));
+        expect(find.text(l.name), findsOneWidget, reason: l.name);
+      }
     });
   });
 
   group('calls to action', () {
-    testWidgets('hero buttons navigate to products and contact', (
+    testWidgets('hero banners are images only: no buttons or controls', (
       tester,
     ) async {
-      Finder activeSlide(String label) => find.descendant(
-        of: find.byKey(const Key('hero-slide-0')),
-        matching: find.text(label),
-      );
-
-      var h = await _pumpHome(tester, _desktop);
-      await tester.tap(activeSlide('Explore Products'));
-      await tester.pumpAndSettle();
-      expect(currentPath(h.router), '/products');
-
-      h = await _pumpHome(tester, _desktop);
-      await tester.tap(activeSlide('Request a Quote'));
-      await tester.pumpAndSettle();
-      expect(currentPath(h.router), '/contact');
+      await _pumpHome(tester, _desktop);
+      final hero = find.byKey(const Key('hero-carousel'));
+      for (final label in ['Explore Products', 'Request a Quote']) {
+        expect(
+          find.descendant(of: hero, matching: find.text(label)),
+          findsNothing,
+        );
+      }
+      for (final k in [
+        'hero-pause',
+        'hero-next',
+        'hero-prev',
+        'hero-counter',
+      ]) {
+        expect(find.byKey(Key(k)), findsNothing, reason: k);
+      }
     });
 
     testWidgets('featured product card opens its SEO-friendly URL', (
       tester,
     ) async {
       final h = await _pumpHome(tester, _desktop);
-      final card = find.text('Base Oil');
+      final card = find.text('Re-Refine Base Oil');
       await scrollPageTo(tester, card);
       await tester.tap(card);
       await tester.pumpAndSettle();

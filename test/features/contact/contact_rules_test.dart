@@ -7,12 +7,13 @@ import 'package:ranjana_group/features/legal/presentation/content/legal_content.
 
 void main() {
   group('contact channels', () {
-    test('company contact details are still placeholders', () {
+    test('company contact details come from CompanyInfo', () {
       final d = ContactDetails.fromCompanyInfo();
       expect(d.phone, CompanyInfo.businessPhone);
       expect(d.email, CompanyInfo.enquiryEmail);
-      expect(d.whatsapp, CompanyInfo.whatsappNumber);
-      expect(d.mapLocation, isNull);
+      // Shown formatted; links are built from the digits only.
+      expect(d.whatsapp, CompanyInfo.whatsappDisplay);
+      expect(d.mapLocation, CompanyInfo.mapsQuery);
     });
 
     test('no links are generated for missing values', () {

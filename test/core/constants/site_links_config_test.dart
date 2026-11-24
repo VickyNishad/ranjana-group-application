@@ -9,9 +9,9 @@ const _validDigits = '15550100123';
 
 void main() {
   group('configuration has no invented business data', () {
-    test('WhatsApp number is the CompanyInfo placeholder (null)', () {
+    test('WhatsApp number comes from CompanyInfo (supplied number)', () {
       expect(WhatsAppConfig.number, CompanyInfo.whatsappNumber);
-      expect(WhatsAppConfig.number, isNull);
+      expect(WhatsAppConfig.number, '917897789731');
     });
 
     test('all four platforms are configured, with no URLs yet', () {
@@ -83,7 +83,13 @@ void main() {
     test('no link is ever built for a missing or invalid number', () {
       expect(WhatsAppConfig.chatUri(null), isNull);
       expect(WhatsAppConfig.chatUri('12345'), isNull);
-      expect(WhatsAppConfig.chatUri(CompanyInfo.whatsappNumber), isNull);
+    });
+
+    test('the supplied number builds a wa.me link', () {
+      final uri = WhatsAppConfig.chatUri(CompanyInfo.whatsappNumber);
+      expect(uri, isNotNull);
+      expect(uri!.host, 'wa.me');
+      expect(uri.path, '/917897789731');
     });
   });
 

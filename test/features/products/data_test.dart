@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/core/constants/site_images.dart';
 import 'package:ranjana_group/core/errors/failure.dart';
 import 'package:ranjana_group/core/errors/result.dart';
-import 'package:ranjana_group/features/achievements/presentation/content/achievements_content.dart';
 import 'package:ranjana_group/features/products/data/datasources/catalogue_data_source.dart';
 import 'package:ranjana_group/features/products/data/models/product_models.dart';
 import 'package:ranjana_group/features/products/data/repositories/product_repository_impl.dart';
@@ -137,17 +136,10 @@ void main() {
     });
 
     test('exactly the three supplied categories, in order', () {
-      expect(products.map((p) => p.name), ['Base Oil', 'Lubricants', 'Grease']);
+      const names = ['Re-Refine Base Oil', 'Lubricant Oil', 'Grease'];
+      expect(products.map((p) => p.name), names);
       expect(products.map((p) => p.slug), ['base-oil', 'lubricants', 'grease']);
-      expect(categories.map((c) => c.name), [
-        'Base Oil',
-        'Lubricants',
-        'Grease',
-      ]);
-    });
-
-    test('achievement count matches the supplied categories', () {
-      expect(categories.length, AchievementsContent.productCategoriesCount);
+      expect(categories.map((c) => c.name), names);
     });
 
     test('no demo entries remain', () {
@@ -155,23 +147,26 @@ void main() {
       expect(products.any((p) => p.name.startsWith('Demo')), isFalse);
     });
 
-    test('details are pending — nothing technical is invented', () {
+    test('supplied description and applications; no invented specs', () {
       for (final p in products) {
-        expect(p.isContentPending, isTrue, reason: p.slug);
+        expect(p.isContentPending, isFalse, reason: p.slug);
+        expect(p.shortDescription, isNotEmpty, reason: p.slug);
+        expect(p.applications, isNotEmpty, reason: p.slug);
+        // Grades, specifications, packaging and documents are not supplied
+        // yet and are not invented.
         expect(p.grades, isEmpty, reason: p.slug);
         expect(p.specifications, isEmpty, reason: p.slug);
-        expect(p.applications, isEmpty, reason: p.slug);
         expect(p.packaging, isEmpty, reason: p.slug);
         expect(p.documents.every((d) => !d.isAvailable), isTrue);
-        expect(p.shortDescription, contains('to be supplied'));
       }
     });
 
-    test('images are registered sample photos (tagged SAMPLE in the UI)', () {
+    test('images are the registered real product photos (no SAMPLE tag)', () {
       for (final p in products) {
         final image = SiteImages.byAsset(p.imageUrl!);
         expect(image, isNotNull, reason: p.slug);
-        expect(image!.isSample, isTrue, reason: p.slug);
+        expect(image!.isSample, isFalse, reason: p.slug);
+        expect(p.imageUrl, startsWith('assets/images/products/'));
       }
     });
 

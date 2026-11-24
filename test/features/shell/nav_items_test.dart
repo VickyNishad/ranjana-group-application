@@ -19,9 +19,28 @@ void main() {
   });
 
   test('Company group is active when any child page is active', () {
-    final group = SiteNavigation.primary.whereType<NavGroup>().single;
+    final group = SiteNavigation.primary.whereType<NavGroup>().firstWhere(
+      (g) => g.label == 'Company',
+    );
     expect(group.isActive('/quality'), isTrue);
     expect(group.isActive('/products'), isFalse);
+  });
+
+  test('Join Us group holds Partner With Us and Career', () {
+    final group = SiteNavigation.primary.whereType<NavGroup>().firstWhere(
+      (g) => g.label == 'Join Us',
+    );
+    expect(group.children.map((l) => l.path), [
+      AppRoutes.partner.path,
+      AppRoutes.career.path,
+    ]);
+    expect(group.isActive('/career'), isTrue);
+  });
+
+  test('Home is the first desktop menu item', () {
+    final first = SiteNavigation.primary.first;
+    expect(first, isA<NavLink>());
+    expect((first as NavLink).path, AppRoutes.home.path);
   });
 
   test('every static page is reachable from the drawer or legal links', () {

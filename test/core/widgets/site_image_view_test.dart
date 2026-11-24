@@ -18,12 +18,12 @@ void main() {
       test('${image.asset} exists, has alt text and a credit entry', () {
         expect(File(image.asset).existsSync(), isTrue);
         expect(image.alt.trim(), isNotEmpty);
-        expect(
-          image.alt.toLowerCase(),
-          isNot(contains('ranjana')),
-          reason: 'stock photos must not be described as company facilities',
-        );
         if (image.isSample) {
+          expect(
+            image.alt.toLowerCase(),
+            isNot(contains('ranjana')),
+            reason: 'stock photos must not be described as company facilities',
+          );
           expect(credits, contains(image.asset.split('/').last));
         }
       });
@@ -37,6 +37,7 @@ void main() {
           .where((n) => n.endsWith('.jpg'));
       final registered = SiteImages.all
           .expand((i) => i.files)
+          .where((path) => path.contains('/sample/'))
           .map((path) => path.split('/').last);
       expect(files.toSet(), registered.toSet());
     });

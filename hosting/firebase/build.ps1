@@ -8,10 +8,10 @@ $hostingDir = $PSScriptRoot
 $root = Resolve-Path (Join-Path $hostingDir '..\..')
 Push-Location $root
 try {
-  # Start from an empty buildweb: an incremental build over output from a
+  # Start from an empty build\web: an incremental build over output from a
   # different configuration can skip web files (favicon, manifest, service
   # worker).
-  $buildWeb = Join-Path $root 'buildweb'
+  $buildWeb = Join-Path $root 'build\web'
   if (Test-Path $buildWeb) { Remove-Item -Recurse -Force $buildWeb -Confirm:$false }
   $flutterArgs = @('build', 'web', '--release', '--no-web-resources-cdn', '--csp')
   if ($env:SITE_URL) { $flutterArgs += "--dart-define=SITE_URL=$($env:SITE_URL)" }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/app/router/app_routes.dart';
-import 'package:ranjana_group/core/widgets/site_image_view.dart';
+import 'package:ranjana_group/core/constants/site_images.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/brand_wordmark.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/site_header.dart';
 
@@ -54,8 +54,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.getSemantics(find.text('Building value through responsible recycling.')),
-      isSemantics(label: 'Building value through responsible recycling.', isHeader: true),
+      tester.getSemantics(
+        find.text('Building value through responsible recycling.'),
+      ),
+      isSemantics(
+        label: 'Building value through responsible recycling.',
+        isHeader: true,
+      ),
     );
     semantics.dispose();
   });
@@ -66,22 +71,22 @@ void main() {
     await tester.pumpWidget(buildTestApp().app);
     await tester.pumpAndSettle();
 
-    // Active carousel slide background (slide 1).
+    // Active carousel banner (slide 1) is announced as an image with its
+    // description.
     expect(
       tester.getSemantics(
         find
             .descendant(
               of: find.byKey(const Key('hero-carousel')),
-              matching: find.byType(SiteImageView),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Image &&
+                    w.semanticLabel == SiteImages.carouselBanner1.alt,
+              ),
             )
             .first,
       ),
-      isSemantics(
-        label:
-            'Refinery distillation columns against a blue sky '
-            '(sample stock image)',
-        isImage: true,
-      ),
+      isSemantics(label: SiteImages.carouselBanner1.alt, isImage: true),
     );
     semantics.dispose();
   });

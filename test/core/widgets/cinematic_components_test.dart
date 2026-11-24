@@ -111,7 +111,7 @@ void main() {
               imageOnly: true,
               child: const SiteImageView(
                 semanticLabel: 'x',
-                image: SiteImages.steelTanks,
+                image: SiteImages.storageTanks,
               ),
             ),
           ),

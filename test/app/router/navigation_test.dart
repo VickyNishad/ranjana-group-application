@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/app/router/app_routes.dart';
+import 'package:ranjana_group/core/constants/company_info.dart';
+import 'package:ranjana_group/core/constants/site_images.dart';
 import 'package:ranjana_group/core/seo/seo_page.dart';
 import 'package:ranjana_group/core/widgets/page_header.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/brand_wordmark.dart';
@@ -46,8 +48,12 @@ void main() {
       setViewport(tester, _desktop);
       await tester.pumpWidget(buildTestApp().app);
       await tester.pumpAndSettle();
+      // The hero shows the first banner image.
       expect(
-        find.text('Transforming Used Oil Into Refined Value.'),
+        find.byWidgetPredicate(
+          (w) =>
+              w is Image && w.semanticLabel == SiteImages.carouselBanner1.alt,
+        ),
         findsOneWidget,
       );
       expect(_seo(tester).meta.documentTitle, startsWith('Ranjana Group — '));
@@ -59,8 +65,8 @@ void main() {
         buildTestApp(location: '/products/lubricants').app,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Lubricants'), findsWidgets);
-      expect(_seo(tester).meta.documentTitle, 'Lubricants | Ranjana Group');
+      expect(find.text('Lubricant Oil'), findsWidgets);
+      expect(_seo(tester).meta.documentTitle, 'Lubricant Oil | Ranjana Group');
     });
 
     testWidgets('news article URL resolves the slug', (tester) async {
@@ -334,10 +340,10 @@ void main() {
       await tester.pumpAndSettle();
       expectUnder('News');
 
-      // No primary link is active on the home page.
+      // On the home page the Home link is active.
       t.router.go('/');
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('nav-active-indicator')), findsNothing);
+      expectUnder('Home');
     });
 
     testWidgets('footer is reachable and lists legal links', (tester) async {
@@ -346,7 +352,9 @@ void main() {
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
       await scrollToEnd(tester);
-      expect(find.text('PLACEHOLDER — BUSINESS DATA REQUIRED'), findsWidgets);
+      // Real company details; no placeholders.
+      expect(find.text(CompanyInfo.gstin!), findsWidgets);
+      expect(find.text('PLACEHOLDER — BUSINESS DATA REQUIRED'), findsNothing);
       await tester.tap(find.widgetWithText(TextButton, 'Privacy Policy'));
       await tester.pumpAndSettle();
       expect(currentPath(t.router), '/privacy-policy');

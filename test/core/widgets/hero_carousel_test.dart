@@ -6,13 +6,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/app/theme/app_motion.dart';
 import 'package:ranjana_group/app/theme/app_theme.dart';
+import 'package:ranjana_group/core/constants/site_images.dart';
 import 'package:ranjana_group/core/responsive/responsive.dart';
 import 'package:ranjana_group/core/widgets/hero_carousel.dart';
-import 'package:ranjana_group/features/home/presentation/content/hero_slides.dart';
 
 import '../../helpers/responsive_harness.dart';
 
 const _interval = AppMotion.heroInterval;
+
+/// Text slides for testing the carousel component itself (headline, body,
+/// buttons and controls). The homepage currently uses image-only banners;
+/// those are covered in the homepage tests.
+final _slides = <HeroSlide>[
+  for (final (i, image) in const [
+    SiteImages.usedOilDrums,
+    SiteImages.storageTanks,
+    SiteImages.productionLine,
+    SiteImages.sustainability,
+  ].indexed)
+    HeroSlide(
+      headline: 'Test headline ${i + 1}',
+      highlight: 'headline',
+      body: 'Test body text for slide ${i + 1}.',
+      image: image,
+      primary: const SlideAction('Explore Products', '/products'),
+      secondary: const SlideAction('Get a Quote', '/contact'),
+    ),
+];
 
 /// Hosts the carousel with real routes so CTA navigation can be asserted.
 Future<GoRouter> _pump(
@@ -34,7 +54,7 @@ Future<GoRouter> _pump(
             children: [
               HeroCarousel(
                 key: const Key('carousel'),
-                slides: HeroSlides.slides,
+                slides: _slides,
                 topInset: topInset,
                 ambientMotion: ambientMotion,
               ),
@@ -97,9 +117,10 @@ void main() {
     await _pump(tester);
     expect(_state(tester).index, 0);
     expect(_state(tester).isAutoplaying, isTrue);
+    // Check right after each tick (settling animations between ticks
+    // would let the clock run past the next tick).
     for (final expected in [1, 2, 3, 0]) {
       await tester.pump(_interval);
-      await tester.pumpAndSettle();
       expect(_state(tester).index, expected);
     }
   });
@@ -157,7 +178,7 @@ void main() {
     expect(_state(tester).index, 1);
   });
 
-  testWidgets('hovering pauses autoplay; leaving resumes it', (tester) async {
+  testWidgets('keeps rotating while the mouse is over it', (tester) async {
     await _pump(tester);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
@@ -165,23 +186,19 @@ void main() {
 
     await mouse.moveTo(tester.getCenter(find.byKey(const Key('carousel'))));
     await tester.pump();
-    expect(_state(tester).isAutoplaying, isFalse);
-    await tester.pump(_interval * 2);
-    expect(_state(tester).index, 0);
-
-    await mouse.moveTo(const Offset(-10, -10)); // leave the carousel
-    await tester.pump();
     expect(_state(tester).isAutoplaying, isTrue);
+    await tester.pump(_interval);
+    expect(_state(tester).index, 1);
   });
 
-  testWidgets('keyboard: focus pauses; arrow keys navigate', (tester) async {
+  testWidgets('keyboard: arrow keys navigate; autoplay continues', (
+    tester,
+  ) async {
     await _pump(tester);
-    // Tab until a carousel control has focus.
-    for (var i = 0; i < 12 && _state(tester).isAutoplaying; i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-    }
-    expect(_state(tester).isAutoplaying, isFalse, reason: 'focus pauses');
+    // Move keyboard focus onto a control inside the carousel.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(_state(tester).isAutoplaying, isTrue);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
@@ -267,7 +284,7 @@ void main() {
     testWidgets('height does not change between slides', (tester) async {
       await _pump(tester);
       final heights = <double>[];
-      for (var i = 0; i < HeroSlides.slides.length; i++) {
+      for (var i = 0; i < _slides.length; i++) {
         heights.add(tester.getSize(find.byKey(const Key('carousel'))).height);
         await tester.tap(find.byKey(const Key('hero-next')));
         await tester.pumpAndSettle();
@@ -282,10 +299,12 @@ void main() {
           await _pump(tester, size: Size(width, height));
           expect(tester.takeException(), isNull);
           final h = tester.getSize(find.byKey(const Key('carousel'))).height;
-          final target = HeroCarousel.targetHeight(
-            Breakpoint.fromWidth(width),
-            height,
-          );
+          final bp = Breakpoint.fromWidth(width);
+          // Laptop and up, landscape: a 16:9 picture area (capped at the
+          // screen height). Smaller screens: the viewport-based target.
+          final target = bp >= Breakpoint.laptop && width / height >= 1.3
+              ? (width * 9 / 16).clamp(0.0, height)
+              : HeroCarousel.targetHeight(bp, height);
           // Never shorter than the target; taller only if content needs it.
           expect(h, greaterThanOrEqualTo(target - 0.5));
         });
@@ -302,11 +321,14 @@ void main() {
       );
     });
 
-    testWidgets('desktop: exactly the viewport height when content fits', (
+    testWidgets('desktop: a 16:9 picture area when content fits', (
       tester,
     ) async {
       await _pump(tester, size: const Size(1440, 900));
-      expect(tester.getSize(find.byKey(const Key('carousel'))).height, 900);
+      expect(
+        tester.getSize(find.byKey(const Key('carousel'))).height,
+        1440 * 9 / 16,
+      );
     });
 
     testWidgets('landscape phone: grows to fit its content, never clips', (

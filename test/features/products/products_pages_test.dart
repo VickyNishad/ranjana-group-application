@@ -5,6 +5,7 @@ import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/seo/seo_page.dart';
 import 'package:ranjana_group/features/products/presentation/providers/product_providers.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
+import 'package:ranjana_group/features/products/presentation/widgets/product_image.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/responsive_harness.dart';
@@ -57,17 +58,23 @@ Future<void> _open(
 
 void main() {
   group('products listing (Ranjana Group catalogue)', () {
-    testWidgets('shows the three categories with pending markers', (
+    testWidgets('shows the three categories with their supplied details', (
       tester,
     ) async {
       await _open(tester, '/products');
       expect(find.text('Showing 3 results'), findsOneWidget);
       expect(_cardCount(tester), 3);
-      for (final name in ['Base Oil', 'Lubricants', 'Grease']) {
+      for (final name in ['Re-Refine Base Oil', 'Lubricant Oil', 'Grease']) {
         expect(find.text(name), findsOneWidget);
       }
-      expect(find.text(ProductCard.pendingTag), findsNWidgets(3));
-      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
+      expect(find.text(ProductCard.pendingTag), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ProductCard),
+          matching: find.text(kBusinessDataPlaceholder),
+        ),
+        findsNothing,
+      );
       // The catalogue itself is real (not demo); demo tags may appear
       // elsewhere on the page (e.g. dummy contact details in the footer).
       expect(
@@ -113,18 +120,18 @@ void main() {
       await tester.pumpAndSettle();
 
       final field = find.byKey(const Key('product-search'));
-      await tester.enterText(field, 'lubri');
+      await tester.enterText(field, 'grease');
       await tester.pump();
       expect(find.text('Showing 1 result'), findsOneWidget);
       expect(currentUri(t.router).queryParameters['q'], isNull);
 
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
-      expect(currentUri(t.router).queryParameters['q'], 'lubri');
+      expect(currentUri(t.router).queryParameters['q'], 'grease');
       final editable = tester.widget<EditableText>(
         find.descendant(of: field, matching: find.byType(EditableText)),
       );
-      expect(editable.controller.text, 'lubri');
+      expect(editable.controller.text, 'grease');
       expect(editable.focusNode.hasFocus, isTrue);
     });
 
@@ -149,7 +156,8 @@ void main() {
       var t = buildTestApp(location: '/products');
       await tester.pumpWidget(t.app);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('View Details').first);
+      // The product image opens the details page.
+      await tester.tap(find.byType(ProductImage).first);
       await tester.pumpAndSettle();
       expect(currentPath(t.router), '/products/base-oil');
 
@@ -239,10 +247,13 @@ void main() {
       tester,
     ) async {
       await _open(tester, '/products/base-oil', size: _desktop);
-      expect(_seo(tester).meta.documentTitle, 'Base Oil | Ranjana Group');
+      expect(
+        _seo(tester).meta.documentTitle,
+        'Re-Refine Base Oil | Ranjana Group',
+      );
       expect(_seo(tester).meta.noIndex, isFalse);
-      expect(find.byKey(const Key('grades-pending')), findsOneWidget);
-      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
+      // Details are supplied: no "grades pending" placeholder.
+      expect(find.byKey(const Key('grades-pending')), findsNothing);
       for (final heading in [
         'Product description',
         'Technical specifications',
@@ -250,7 +261,7 @@ void main() {
         'Packaging options',
         'TDS & SDS documents',
         'Related products',
-        'Interested in Base Oil?',
+        'Interested in Re-Refine Base Oil?',
       ]) {
         await scrollPageTo(tester, find.text(heading));
         expect(find.text(heading), findsOneWidget, reason: heading);
@@ -269,14 +280,15 @@ void main() {
         ),
         findsOneWidget,
       );
+      // Applications are supplied; packaging is not and is not invented.
       await scrollPageTo(tester, find.text('Packaging options'));
-      expect(find.text('To be confirmed.'), findsNWidgets(2));
+      expect(find.text('To be confirmed.'), findsOneWidget);
     });
 
     testWidgets('breadcrumb does not repeat the category name', (tester) async {
       await _open(tester, '/products/lubricants', size: _desktop);
       // Breadcrumb (current page) + H1 only — no duplicate category crumb.
-      expect(find.text('Lubricants'), findsNWidgets(2));
+      expect(find.text('Lubricant Oil'), findsNWidgets(2));
       expect(find.text('PRODUCT CATEGORY'), findsOneWidget);
     });
 

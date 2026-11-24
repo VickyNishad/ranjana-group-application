@@ -59,17 +59,11 @@ abstract final class SiteImages {
 
   static const refinery = SiteImage(
     '$_dir/refinery-columns.jpg',
-    wideAsset: '$_dir/refinery-columns-wide.jpg',
-    ultraWideAsset: '$_dir/refinery-columns-xwide.jpg',
     alt: 'Refinery distillation columns against a blue sky',
   );
   static const storageTanks = SiteImage(
     '$_dir/storage-tanks.jpg',
     alt: 'Large white industrial storage tanks',
-  );
-  static const steelTanks = SiteImage(
-    '$_dir/steel-tanks.jpg',
-    alt: 'Stainless steel process tanks with railings',
   );
   static const usedOilDrums = SiteImage(
     '$_dir/used-drums.jpg',
@@ -84,12 +78,6 @@ abstract final class SiteImages {
   static const productionLine = SiteImage(
     '$_dir/production-line.jpg',
     alt: 'Automated production line machinery in a factory',
-  );
-  static const plantInterior = SiteImage(
-    '$_dir/plant-interior.jpg',
-    wideAsset: '$_dir/plant-interior-wide.jpg',
-    ultraWideAsset: '$_dir/plant-interior-xwide.jpg',
-    alt: 'Interior of a large industrial plant with overhead cranes',
   );
   static const sustainability = SiteImage(
     '$_dir/sustainability.jpg',
@@ -110,17 +98,6 @@ abstract final class SiteImages {
   static const grease = SiteImage(
     'assets/images/products/grease.jpg',
     alt: 'Ranjana grease samples in two tubs',
-    isSample: false,
-  );
-
-  /// Ranjana banner artwork: oil and grease samples beside a branded drum.
-  static const oilsBanner = SiteImage(
-    'assets/images/hero-oils.jpg',
-    wideAsset: 'assets/images/hero-oils-wide.jpg',
-    ultraWideAsset: 'assets/images/hero-oils-xwide.jpg',
-    alt:
-        'Beakers of base oil, tubs of grease and a blue Ranjana Group of '
-        'Industries drum in a re-refining plant, framed by golden oil',
     isSample: false,
   );
 
@@ -211,14 +188,11 @@ abstract final class SiteImages {
   );
 
   static const all = [
-    oilsBanner,
     refinery,
     storageTanks,
-    steelTanks,
     usedOilDrums,
     laboratory,
     productionLine,
-    plantInterior,
     sustainability,
     baseOil,
     lubricants,

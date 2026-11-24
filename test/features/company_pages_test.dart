@@ -52,16 +52,20 @@ void main() {
       final facts = {for (final f in AboutContent.keyFacts) f.label: f.value};
       expect(facts['Established'], CompanyInfo.yearEstablished);
       expect(facts['Legal entity'], CompanyInfo.legalEntityName);
-      expect(facts['Headquarters'], CompanyInfo.registeredAddress);
+      expect(facts['Headquarters'], 'Butibori, Nagpur, Maharashtra');
       expect(facts['Markets'], 'India & International'); // from the brief
     });
 
-    test('Manufacturing: no capacities or facility details', () {
+    test('Manufacturing: only the supplied plant location; no capacities', () {
       for (final f in [
         ...ManufacturingContent.overviewFigures,
         ...ManufacturingContent.storageFigures,
       ]) {
-        expect(f.value, isNull, reason: f.label);
+        if (f.label == 'Plant location') {
+          expect(f.value, 'MIDC Butibori, Nagpur');
+        } else {
+          expect(f.value, isNull, reason: f.label);
+        }
       }
       for (final a in ManufacturingContent.facilityAreas) {
         expect(a.detail, isNull, reason: a.label);
@@ -84,31 +88,29 @@ void main() {
       await _open(tester, '/about');
       await _expectSectionsInOrder(tester, [
         AboutContent.aboutTitle,
-        'Vision & mission',
-        AboutContent.historyTitle,
         AboutContent.expertiseTitle,
         'Work with Ranjana Group',
       ]);
     });
 
-    testWidgets('vision/mission and history show placeholders', (tester) async {
+    testWidgets('vision/mission and history are hidden until supplied', (
+      tester,
+    ) async {
       await _open(tester, '/about');
-      await scrollPageTo(tester, find.text('Our vision'));
-      expect(
-        find.textContaining('statement will be provided by Ranjana Group'),
-        findsNWidgets(2),
-      );
-      await scrollPageTo(tester, find.text(AboutContent.historyTitle));
-      expect(find.text(kBusinessDataPlaceholder), findsWidgets);
+      await scrollPageTo(tester, find.text('Work with Ranjana Group'));
+      expect(find.text('Vision & mission'), findsNothing);
+      expect(find.text(AboutContent.historyTitle), findsNothing);
+      expect(find.text(kBusinessDataPlaceholder), findsNothing);
     });
 
-    testWidgets('key facts: only the brief-supplied market is filled', (
+    testWidgets('key facts show the supplied values, no placeholders', (
       tester,
     ) async {
       await _open(tester, '/about');
       await scrollPageTo(tester, find.text('Markets'));
       expect(find.text('India & International'), findsOneWidget);
-      expect(find.text('—'), findsNWidgets(3));
+      expect(find.text(CompanyInfo.yearEstablished!), findsOneWidget);
+      expect(find.text('—'), findsNothing);
     });
 
     testWidgets('CTA goes to contact', (tester) async {
@@ -136,13 +138,21 @@ void main() {
       ]);
     });
 
-    testWidgets('process is marked as to be confirmed', (tester) async {
+    testWidgets('shows the five supplied process steps', (tester) async {
       await _open(tester, '/manufacturing');
       await scrollPageTo(tester, find.text(ManufacturingContent.processTitle));
-      expect(find.text('PROCESS TO BE CONFIRMED'), findsOneWidget);
-      for (final s in ManufacturingContent.processSteps.take(2)) {
-        expect(find.text(s.title), findsOneWidget);
+      expect(ManufacturingContent.processSteps.map((s) => s.title), [
+        'Collection',
+        'Dehydration',
+        'Distillation',
+        'Filtration',
+        'Blending',
+      ]);
+      for (final s in ManufacturingContent.processSteps) {
+        expect(find.text(s.title), findsOneWidget, reason: s.title);
       }
+      expect(find.text('PROCESS TO BE CONFIRMED'), findsNothing);
+      expect(find.text(kBusinessDataPlaceholder), findsNothing);
     });
   });
 
@@ -153,16 +163,17 @@ void main() {
         QualityContent.qaTitle,
         QualityContent.labTitle,
         QualityContent.qcTitle,
-        QualityContent.certTitle,
         'Need product documentation?',
       ]);
     });
 
-    testWidgets('certifications show an explicit empty state', (tester) async {
+    testWidgets('certifications are hidden until verified ones exist', (
+      tester,
+    ) async {
       await _open(tester, '/quality');
-      await scrollPageTo(tester, find.text(QualityContent.certTitle));
-      expect(find.byKey(const Key('certifications-empty')), findsOneWidget);
-      expect(find.text(QualityContent.certEmpty), findsOneWidget);
+      await scrollPageTo(tester, find.text('Need product documentation?'));
+      expect(find.text(QualityContent.certTitle), findsNothing);
+      expect(find.text(QualityContent.certEmpty), findsNothing);
     });
 
     testWidgets('verified certifications render when supplied', (tester) async {
@@ -198,23 +209,18 @@ void main() {
       await _expectSectionsInOrder(tester, [
         SustainabilityContent.introTitle,
         SustainabilityContent.pillarsTitle,
-        SustainabilityContent.impactTitle,
         SustainabilityContent.complianceTitle,
         'Partner with a re-refiner',
       ]);
     });
 
-    testWidgets('impact figures are placeholders, not numbers', (tester) async {
+    testWidgets('impact section is hidden until figures are verified', (
+      tester,
+    ) async {
       await _open(tester, '/sustainability');
-      await scrollPageTo(tester, find.text(SustainabilityContent.impactTitle));
-      await scrollPageTo(
-        tester,
-        find.text(SustainabilityContent.impactFigures.last.label),
-      );
-      expect(
-        find.text('—'),
-        findsNWidgets(SustainabilityContent.impactFigures.length),
-      );
+      await scrollPageTo(tester, find.text('Partner with a re-refiner'));
+      expect(find.text(SustainabilityContent.impactTitle), findsNothing);
+      expect(find.text('—'), findsNothing);
     });
   });
 }

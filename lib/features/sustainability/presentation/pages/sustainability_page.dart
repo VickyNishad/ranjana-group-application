@@ -68,22 +68,25 @@ class SustainabilityPage extends StatelessWidget {
             ],
           ),
         ),
-        const SiteSection(
-          tone: SectionTone.navy,
-          semanticLabel: 'Impact figures',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SectionHeading(
-                eyebrow: 'Impact',
-                title: SustainabilityContent.impactTitle,
-                intro: SustainabilityContent.impactIntro,
-              ),
-              SizedBox(height: AppSpacing.xl),
-              KeyFigures(figures: SustainabilityContent.impactFigures),
-            ],
+        // Shown once verified impact figures are supplied (no placeholder
+        // section on the live site).
+        if (SustainabilityContent.impactFigures.any((f) => f.value != null))
+          const SiteSection(
+            tone: SectionTone.navy,
+            semanticLabel: 'Impact figures',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionHeading(
+                  eyebrow: 'Impact',
+                  title: SustainabilityContent.impactTitle,
+                  intro: SustainabilityContent.impactIntro,
+                ),
+                SizedBox(height: AppSpacing.xl),
+                KeyFigures(figures: SustainabilityContent.impactFigures),
+              ],
+            ),
           ),
-        ),
         const SiteSection(
           semanticLabel: 'Environmental responsibility',
           child: SectionHeading(

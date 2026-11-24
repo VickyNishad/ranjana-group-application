@@ -2,23 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/core/constants/app_config.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
-import 'package:ranjana_group/core/constants/social_links.dart';
 import 'package:ranjana_group/core/state/site_links_providers.dart';
 import 'package:ranjana_group/core/widgets/social_media_links.dart';
-import 'package:ranjana_group/features/clients/presentation/providers/clients_provider.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/responsive_harness.dart';
+import '../../helpers/scroll_helpers.dart';
 
-/// Production (live site) behaviour with the current configuration:
-/// pending social icons and the WhatsApp button are visible but not
-/// clickable; dummy contact values are tagged DEMO DATA and never linked;
-/// unverified clients stay hidden.
+/// Production (live site) behaviour with the current configuration: real
+/// contact details are clickable links, the WhatsApp button is active,
+/// unverified social links are not shown, and the client logos are shown.
 void main() {
-  final production = [
-    previewBuildProvider.overrideWithValue(false),
-    clientsPreviewModeProvider.overrideWithValue(false),
-  ];
+  final production = [previewBuildProvider.overrideWithValue(false)];
 
   Future<void> pump(WidgetTester tester, {String location = '/'}) async {
     setViewport(tester, const Size(1280, 900));
@@ -32,45 +27,30 @@ void main() {
     expect(AppConfig.showPendingLinksInProduction, isTrue);
   });
 
-  testWidgets('footer shows the social icons, greyed and not clickable', (
+  testWidgets('footer shows no social icons while none are verified', (
     tester,
   ) async {
     await pump(tester);
     await scrollToEnd(tester);
-    for (final p in SocialPlatform.values) {
-      expect(
-        find.byKey(Key('social-${p.name}')),
-        findsWidgets,
-        reason: p.label,
-      );
-    }
-    expect(find.text(SocialMediaLinks.pendingNote), findsWidgets);
-    final buttons = tester.widgetList<IconButton>(
-      find.descendant(
-        of: find.byType(SocialMediaLinks),
-        matching: find.byType(IconButton),
-      ),
-    );
-    expect(buttons, isNotEmpty);
-    expect(buttons.every((b) => b.onPressed == null), isTrue);
+    expect(find.text(SocialMediaLinks.pendingNote), findsNothing);
+    expect(find.text('Follow us'), findsNothing);
   });
 
-  testWidgets('WhatsApp button is visible but disabled (no number yet)', (
+  testWidgets('WhatsApp button is active (real number supplied)', (
     tester,
   ) async {
     await pump(tester);
     expect(find.byKey(const Key('whatsapp-button')), findsOneWidget);
-    expect(find.byKey(const Key('whatsapp-placeholder-badge')), findsOneWidget);
+    expect(find.byKey(const Key('whatsapp-placeholder-badge')), findsNothing);
   });
 
-  testWidgets('unverified clients stay hidden on the live site', (
-    tester,
-  ) async {
+  testWidgets('client logos are shown on the live site', (tester) async {
     await pump(tester);
-    expect(find.byKey(const Key('clients-section')), findsNothing);
+    await scrollPageTo(tester, find.byKey(const Key('clients-section')));
+    expect(find.byKey(const Key('clients-section')), findsOneWidget);
   });
 
-  testWidgets('dummy email and phone are tagged DEMO DATA and not links', (
+  testWidgets('real email and phone are links, with no DEMO DATA tag', (
     tester,
   ) async {
     await pump(tester, location: '/contact');
@@ -78,24 +58,22 @@ void main() {
       CompanyInfo.enquiryEmail!,
       CompanyInfo.businessPhone!,
     ]) {
-      expect(CompanyInfo.isDemo(value), isTrue, reason: value);
+      expect(CompanyInfo.isDemo(value), isFalse, reason: value);
       final text = find.text(value);
       expect(text, findsWidgets, reason: value);
-      // Not wrapped in a tappable link.
       expect(
         find.ancestor(of: text.first, matching: find.byType(InkWell)),
-        findsNothing,
+        findsWidgets,
         reason: value,
       );
     }
-    expect(find.byKey(const Key('contact-demo-tag')), findsWidgets);
+    expect(find.byKey(const Key('contact-demo-tag')), findsNothing);
   });
 
-  test('dummy values cannot reach a real person or inbox', () {
-    // example.com is reserved (RFC 2606); Indian mobiles start with 6-9.
-    expect(CompanyInfo.enquiryEmail, endsWith('@example.com'));
-    final digits = CompanyInfo.businessPhone!.replaceAll(RegExp(r'\D'), '');
-    expect(digits.startsWith('91'), isTrue);
-    expect(int.parse(digits[2]), lessThan(6));
+  test('supplied contact details', () {
+    expect(CompanyInfo.enquiryEmail, 'info@rgoipl.com');
+    expect(CompanyInfo.businessPhone, '+91 87968 79876');
+    expect(CompanyInfo.whatsappNumber, '917897789731');
+    expect(CompanyInfo.demoValues, isEmpty);
   });
 }

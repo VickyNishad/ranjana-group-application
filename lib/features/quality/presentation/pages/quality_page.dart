@@ -87,8 +87,8 @@ class QualityPage extends StatelessWidget {
             ],
           ),
         ),
-        // Shown once verified certificates are supplied.
-        if (verifiedCertifications.isNotEmpty) const _CertificationsSection(),
+        // Renders nothing until verified certificates are supplied.
+        const _CertificationsSection(),
         CtaBand(
           title: 'Need product documentation?',
           body:
@@ -111,6 +111,7 @@ class _CertificationsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final certifications = ref.watch(certificationsProvider);
+    if (certifications.isEmpty) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
 
     return SiteSection(

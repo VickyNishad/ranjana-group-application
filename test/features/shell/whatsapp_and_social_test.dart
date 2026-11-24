@@ -12,6 +12,7 @@ import 'package:ranjana_group/core/responsive/responsive.dart';
 import 'package:ranjana_group/core/state/site_links_providers.dart';
 import 'package:ranjana_group/core/widgets/social_media_links.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/floating_actions_layer.dart';
+import 'package:ranjana_group/features/shell/presentation/widgets/site_footer.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/responsive_harness.dart';
@@ -296,23 +297,24 @@ void main() {
       expect(find.text('FOLLOW US'), findsNothing);
     });
 
-    testWidgets('preview without URLs: greyed, not clickable, "URL pending"', (
+    testWidgets('footer hides links without a verified URL (also in preview)', (
       tester,
     ) async {
       final opened = <String>[];
       await _pump(tester, overrides: _config(preview: true, opened: opened));
       await scrollToEnd(tester);
-      expect(find.text(SocialMediaLinks.pendingNote), findsOneWidget);
+      expect(find.text(SocialMediaLinks.pendingNote), findsNothing);
+      final footer = find.byType(SiteFooter);
       for (final p in SocialPlatform.values) {
-        final f = find.byKey(Key('social-${p.name}'));
-        expect(f, findsOneWidget, reason: p.label);
-        expect(tester.widget<IconButton>(f).onPressed, isNull);
-        expect(find.byTooltip('${p.label} — URL pending'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: footer,
+            matching: find.byKey(Key('social-${p.name}')),
+          ),
+          findsNothing,
+          reason: p.label,
+        );
       }
-      await tester.tap(
-        find.byKey(const Key('social-linkedIn')),
-        warnIfMissed: false,
-      );
       expect(opened, isEmpty);
     });
 
@@ -383,6 +385,19 @@ void main() {
       await tester.tap(find.byTooltip('Open menu'));
       await tester.pumpAndSettle();
       final drawer = find.byType(Drawer);
+      // The icons sit at the end of the (scrollable) menu.
+      await tester.scrollUntilVisible(
+        find.descendant(
+          of: drawer,
+          matching: find.byKey(
+            Key('social-${SocialPlatform.values.first.name}'),
+          ),
+        ),
+        100,
+        scrollable: find
+            .descendant(of: drawer, matching: find.byType(Scrollable))
+            .first,
+      );
       for (final p in SocialPlatform.values) {
         expect(
           find.descendant(
