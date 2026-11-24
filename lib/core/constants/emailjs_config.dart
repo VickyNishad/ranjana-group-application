@@ -26,14 +26,15 @@ abstract final class EmailJsConfig {
   /// EmailJS REST endpoint (https://www.emailjs.com/docs/rest-api/send/).
   static const endpoint = 'https://api.emailjs.com/api/v1.0/email/send';
 
-  /// Largest CV accepted, in bytes. EmailJS limits the total attachment
-  /// size per email by plan (Free: no attachments; Personal: 500 KB;
-  /// Professional: 2 MB), and the file is sent Base64-encoded (about a third
-  /// larger). 350 KB keeps a CV within the Personal plan. Raise it only if
-  /// the account's plan allows larger attachments, e.g.:
-  /// `--dart-define=EMAILJS_MAX_RESUME_KB=1400` for Professional.
+  /// Largest CV accepted, in bytes: 10 MB by default. EmailJS limits the
+  /// total attachment size per email by plan (Free: no attachments;
+  /// Personal: 500 KB; Professional: 2 MB; Business: 30 MB), and the file
+  /// is sent Base64-encoded (about a third larger: 10 MB becomes ~13.4 MB),
+  /// so 10 MB CVs need the Business plan. On a smaller plan, lower it, e.g.
+  /// `--dart-define=EMAILJS_MAX_RESUME_KB=350` for Personal or `1400` for
+  /// Professional, or larger CVs will be rejected by EmailJS.
   static const maxResumeBytes =
-      int.fromEnvironment('EMAILJS_MAX_RESUME_KB', defaultValue: 350) * 1024;
+      int.fromEnvironment('EMAILJS_MAX_RESUME_KB', defaultValue: 10240) * 1024;
 
   /// Whether all three IDs were supplied at build time.
   static bool get isConfigured =>

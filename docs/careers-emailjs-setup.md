@@ -23,10 +23,15 @@ request to 50 KB. Attachment limits per email are:
 | Professional | 2 MB |
 | Business | 30 MB |
 
-The site accepts PDF CVs of up to **350 KB** by default. Base64 encoding
-makes the file about a third larger, so 350 KB fits the Personal plan. On a
-larger plan, raise the limit with `EMAILJS_MAX_RESUME_KB` (for example
-`1400` for Professional).
+The site accepts PDF CVs of up to **10 MB**. Base64 encoding makes the file
+about a third larger (10 MB becomes about 13.4 MB), so **10 MB CVs need the
+Business plan** (30 MB). EmailJS also recommends not exceeding 10 MB per
+attachment, because some email services reject larger emails (Gmail accepts
+up to 25 MB).
+
+On a smaller plan, lower the limit with `EMAILJS_MAX_RESUME_KB` so applicants
+are told the real limit up front instead of their application failing:
+`350` for Personal, `1400` for Professional.
 
 ## 2. Add an email service
 

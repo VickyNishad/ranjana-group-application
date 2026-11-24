@@ -67,7 +67,8 @@ class EmailJsApplicationSender implements ApplicationSender {
           responseType: ResponseType.plain,
           // Inspect every status ourselves instead of throwing.
           validateStatus: (_) => true,
-          sendTimeout: const Duration(seconds: 60),
+          // A 10 MB CV is ~13 MB on the wire: allow slow connections.
+          sendTimeout: const Duration(minutes: 3),
           receiveTimeout: const Duration(seconds: 60),
         ),
       );

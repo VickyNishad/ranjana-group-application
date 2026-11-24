@@ -154,10 +154,10 @@ void main() {
       expect(v(_cv(1500)), isNull);
     });
 
-    test('default CV limit fits the EmailJS Personal plan', () {
-      // 350 KB raw -> about 467 KB as Base64, under the 500 KB attachment cap.
-      expect(EmailJsConfig.maxResumeBytes, 350 * 1024);
-      expect(EmailJsConfig.maxResumeBytes * 4 / 3, lessThan(500 * 1024));
+    test('default CV limit is 10 MB (fits the EmailJS Business plan)', () {
+      expect(EmailJsConfig.maxResumeBytes, 10 * 1024 * 1024);
+      // ~13.4 MB as Base64, under the Business plan's 30 MB attachment cap.
+      expect(EmailJsConfig.maxResumeBytes * 4 / 3, lessThan(30 * 1024 * 1024));
     });
 
     test('template params carry every field; CV only as a data URL', () {
