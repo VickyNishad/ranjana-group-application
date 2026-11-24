@@ -18,22 +18,6 @@ abstract final class EnquiryValidators {
     return null;
   }
 
-  /// National number: digits with optional spaces/hyphens/brackets,
-  /// 6–14 digits (E.164 allows at most 15 including the country code).
-  static String? mobile(String? value) {
-    final req = required(value, 'your mobile number');
-    if (req != null) return req;
-    final v = value!.trim();
-    if (!RegExp(r'^[\d\s\-()]+$').hasMatch(v)) {
-      return 'Use digits only (spaces and hyphens are fine).';
-    }
-    final digits = v.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 6 || digits.length > 14) {
-      return 'Please enter a valid mobile number (6–14 digits).';
-    }
-    return null;
-  }
-
   /// International or national phone number for the quick-enquiry form:
   /// optional leading +, digits with spaces/hyphens/brackets, 7–15 digits
   /// (the E.164 maximum).

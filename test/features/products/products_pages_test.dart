@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/seo/seo_page.dart';
+import 'package:ranjana_group/features/enquiry/domain/enquiry_request.dart';
 import 'package:ranjana_group/features/products/presentation/providers/product_providers.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_image.dart';
@@ -166,7 +167,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Request an Enquiry').first);
       await tester.pumpAndSettle();
-      expect(currentUri(t.router).toString(), '/contact?product=base-oil');
+      // Opens the enquiry form with that product preselected.
+      expect(find.byKey(const Key('enquiry-dialog')), findsOneWidget);
+      expect(_dialogProduct(tester), ProductInterest.rrbo);
     });
 
     testWidgets('error state offers retry that recovers', (tester) async {
@@ -352,7 +355,7 @@ void main() {
       expect(find.text('Document pending'), findsNWidgets(2));
     });
 
-    testWidgets('quote button carries the product slug', (tester) async {
+    testWidgets('quote button opens the form with the product', (tester) async {
       setViewport(tester, _desktop);
       final t = buildTestApp(location: '/products/lubricants');
       await tester.pumpWidget(t.app);
@@ -361,7 +364,9 @@ void main() {
         find.widgetWithText(FilledButton, 'Request a Quote').first,
       );
       await tester.pumpAndSettle();
-      expect(currentUri(t.router).toString(), '/contact?product=lubricants');
+      expect(_dialogType(tester), RequestType.quote);
+      expect(_dialogProduct(tester), ProductInterest.lubricants);
+      expect(currentPath(t.router), '/products/lubricants');
     });
 
     testWidgets('related products are the other categories', (tester) async {
@@ -403,3 +408,14 @@ void main() {
     });
   });
 }
+
+RequestType _dialogType(WidgetTester tester) => tester
+    .widget<SegmentedButton<RequestType>>(find.byKey(const Key('enquiry-type')))
+    .selected
+    .single;
+
+ProductInterest? _dialogProduct(WidgetTester tester) => tester
+    .widget<DropdownButtonFormField<ProductInterest>>(
+      find.byKey(const Key('enquiry-product')),
+    )
+    .initialValue;

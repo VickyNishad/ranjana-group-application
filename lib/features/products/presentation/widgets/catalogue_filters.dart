@@ -185,6 +185,8 @@ class CategoryFilter extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final picked = await showModalBottomSheet<(String?,)>(
       context: context,
+      // Above the floating WhatsApp / Enquiry buttons (like dialogs).
+      useRootNavigator: true,
       showDragHandle: true,
       useSafeArea: true,
       isScrollControlled: true,

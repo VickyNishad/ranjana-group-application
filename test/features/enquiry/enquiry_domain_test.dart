@@ -1,8 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ranjana_group/core/constants/countries.dart';
-import 'package:ranjana_group/core/errors/result.dart';
-import 'package:ranjana_group/features/enquiry/data/mock_enquiry_repository.dart';
-import 'package:ranjana_group/features/enquiry/domain/enquiry.dart';
 import 'package:ranjana_group/features/enquiry/domain/enquiry_validators.dart';
 
 void main() {
@@ -40,18 +36,31 @@ void main() {
     });
   });
 
-  group('mobile', () {
-    test('accepts national numbers with separators', () {
-      for (final v in ['9876543210', '98765 43210', '(022) 1234-5678']) {
-        expect(EnquiryValidators.mobile(v), isNull, reason: v);
+  group('contact number', () {
+    test('accepts international and national formats', () {
+      for (final v in [
+        '+91 98765 43210',
+        '+971-4-123-4567',
+        '(022) 1234 5678',
+        '9876543210',
+        '+1 (415) 555-0100',
+      ]) {
+        expect(EnquiryValidators.contactNumber(v), isNull, reason: v);
       }
     });
 
-    test('rejects letters, too short and too long', () {
-      expect(EnquiryValidators.mobile('98765abc'), isNotNull);
-      expect(EnquiryValidators.mobile('12345'), isNotNull);
-      expect(EnquiryValidators.mobile('123456789012345'), isNotNull);
-      expect(EnquiryValidators.mobile(''), isNotNull);
+    test('rejects empty, letters, misplaced + and wrong lengths', () {
+      for (final v in [
+        '',
+        '   ',
+        'call me',
+        '98765abc',
+        '91+98765',
+        '123456',
+        '1234567890123456',
+      ]) {
+        expect(EnquiryValidators.contactNumber(v), isNotNull, reason: v);
+      }
     });
   });
 
@@ -73,35 +82,5 @@ void main() {
   test('maxLength', () {
     expect(EnquiryValidators.maxLength('abc', 3, 'X'), isNull);
     expect(EnquiryValidators.maxLength('abcd', 3, 'X'), isNotNull);
-  });
-
-  test('international mobile combines dial code and number', () {
-    const e = Enquiry(
-      contactPerson: 'A',
-      companyName: 'B',
-      email: 'a@b.co',
-      country: Countries.india,
-      mobile: ' 98765 43210 ',
-      quantity: 1,
-      unit: 'Litres',
-      deliveryLocation: 'Mumbai',
-    );
-    expect(e.internationalMobile, '+91 98765 43210');
-  });
-
-  test('mock repository never claims delivery', () async {
-    const e = Enquiry(
-      contactPerson: 'A',
-      companyName: 'B',
-      email: 'a@b.co',
-      country: Countries.india,
-      mobile: '9876543210',
-      quantity: 1,
-      unit: 'Litres',
-      deliveryLocation: 'Mumbai',
-    );
-    final result = await const MockEnquiryRepository().submit(e);
-    expect((result as Ok<EnquirySubmission>).value.delivered, isFalse);
-    expect(result.value.reference, isNull);
   });
 }

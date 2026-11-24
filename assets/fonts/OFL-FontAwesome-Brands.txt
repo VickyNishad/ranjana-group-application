@@ -1,0 +1,8 @@
+Font Awesome Free 7 — Brands icon font (Font-Awesome-7-Brands-Regular-400.otf)
+by Fonticons, Inc. — https://fontawesome.com
+Copied from the font_awesome_flutter 11.0.0 package (MIT, Brian Egan and
+Michael Spiss) so that only the brand icons are shipped.
+
+Font Awesome Free license: https://fontawesome.com/license/free
+  Icons: CC BY 4.0 License (https://creativecommons.org/licenses/by/4.0/)
+  Fonts: SIL OFL 1.1 License (https://scripts.sil.org/OFL)

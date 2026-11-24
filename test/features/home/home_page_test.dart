@@ -177,15 +177,13 @@ void main() {
       }
     });
 
-    testWidgets('enquiry section links to the full quotation form', (
+    testWidgets('enquiry section holds the unified form (quote preselected)', (
       tester,
     ) async {
-      final h = await _pumpHome(tester, _desktop);
-      final link = find.text('Full quotation form');
-      await scrollPageTo(tester, link);
-      await tester.tap(link);
-      await tester.pumpAndSettle();
-      expect(currentPath(h.router), '/contact');
+      await _pumpHome(tester, _desktop);
+      await scrollPageTo(tester, find.byKey(const Key('home-enquiry-section')));
+      expect(find.text('Enquiry / Get a Quote'), findsWidgets);
+      expect(find.byKey(const Key('enquiry-quantity')), findsOneWidget);
     });
   });
 

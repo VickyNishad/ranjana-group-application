@@ -26,7 +26,6 @@ dependencies:
   web: ^1.1.1
   # Date formatting for News & Insights.
   intl: ^0.20.3
-  font_awesome_flutter: ^11.0.0
 
 dev_dependencies:
   flutter_test:
@@ -58,3 +57,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/Poppins-700.ttf
           weight: 700
+    # Brand icons only (WhatsApp, social), see lib/core/widgets/brand_icon.dart.
+    - family: FontAwesomeBrands
+      fonts:
+        - asset: assets/fonts/FontAwesome-Brands-400.otf

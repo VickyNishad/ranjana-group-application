@@ -17,6 +17,8 @@ import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../enquiry/domain/enquiry_request.dart';
+import '../../../enquiry/presentation/widgets/enquiry_dialog.dart';
 import '../../../shell/presentation/widgets/site_page.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/usecases/catalogue_rules.dart';
@@ -324,8 +326,10 @@ class _ProductHero extends ConsumerWidget {
                   runSpacing: AppSpacing.md,
                   children: [
                     FilledButton(
-                      onPressed: () => context.go(
-                        AppRoutes.contactPath(product: product.slug),
+                      onPressed: () => showEnquiryDialog(
+                        context,
+                        type: RequestType.quote,
+                        productSlug: product.slug,
                       ),
                       child: const Text('Request a Quote'),
                     ),

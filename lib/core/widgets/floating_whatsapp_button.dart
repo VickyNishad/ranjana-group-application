@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_motion.dart';
 import '../constants/whatsapp_config.dart';
+import 'brand_icon.dart';
 
 /// Round WhatsApp click-to-chat button. Positioning is NOT handled here —
 /// the shell's floating-actions layer pins it to the viewport.
@@ -70,8 +70,8 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton> {
         child: SizedBox.square(
           dimension: widget.size,
           child: Center(
-            child: FaIcon(
-              FontAwesomeIcons.whatsapp,
+            child: BrandIcon(
+              BrandIcons.whatsapp,
               size: widget.size * 0.5,
               color: active
                   ? AppColors.white

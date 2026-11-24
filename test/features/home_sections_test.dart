@@ -6,6 +6,7 @@ import 'package:ranjana_group/app/theme/app_theme.dart';
 import 'package:ranjana_group/core/responsive/responsive.dart';
 import 'package:ranjana_group/features/achievements/presentation/content/award_content.dart';
 import 'package:ranjana_group/features/achievements/presentation/widgets/achievements_section.dart';
+import 'package:ranjana_group/features/enquiry/domain/enquiry_request.dart';
 import 'package:ranjana_group/features/home/presentation/content/home_content.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_card.dart';
 import 'package:ranjana_group/features/products/presentation/widgets/product_image.dart';
@@ -139,7 +140,7 @@ void main() {
       expect(transformOf()!.getTranslation().y, -AppMotion.hoverLift);
     });
 
-    testWidgets('product image and Request an Enquiry navigate', (
+    testWidgets('product image navigates; enquiry opens the form', (
       tester,
     ) async {
       setViewport(tester, const Size(1280, 900));
@@ -167,7 +168,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(currentUri(t.router).toString(), '/contact?product=grease');
+      expect(find.byKey(const Key('enquiry-dialog')), findsOneWidget);
+      expect(_dialogType(tester), RequestType.general);
+      expect(_dialogProduct(tester), ProductInterest.grease);
     });
   });
 
@@ -215,3 +218,14 @@ void main() {
     });
   });
 }
+
+RequestType _dialogType(WidgetTester tester) => tester
+    .widget<SegmentedButton<RequestType>>(find.byKey(const Key('enquiry-type')))
+    .selected
+    .single;
+
+ProductInterest? _dialogProduct(WidgetTester tester) => tester
+    .widget<DropdownButtonFormField<ProductInterest>>(
+      find.byKey(const Key('enquiry-product')),
+    )
+    .initialValue;

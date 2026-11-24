@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../constants/social_links.dart';
 import '../state/site_links_providers.dart';
+import 'brand_icon.dart';
 
 /// Row of social media icon buttons for navy surfaces (footer, drawer,
 /// header). Renders nothing when there is nothing to show.
@@ -36,11 +36,11 @@ class SocialMediaLinks extends ConsumerWidget {
 
   static const pendingNote = 'URL pending — PLACEHOLDER';
 
-  static FaIconData iconFor(SocialPlatform p) => switch (p) {
-    SocialPlatform.facebook => FontAwesomeIcons.facebookF,
-    SocialPlatform.instagram => FontAwesomeIcons.instagram,
-    SocialPlatform.linkedIn => FontAwesomeIcons.linkedinIn,
-    SocialPlatform.youtube => FontAwesomeIcons.youtube,
+  static IconData iconFor(SocialPlatform p) => switch (p) {
+    SocialPlatform.facebook => BrandIcons.facebookF,
+    SocialPlatform.instagram => BrandIcons.instagram,
+    SocialPlatform.linkedIn => BrandIcons.linkedinIn,
+    SocialPlatform.youtube => BrandIcons.youtube,
   };
 
   @override
@@ -151,7 +151,7 @@ class _SocialButton extends StatelessWidget {
         }),
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
-      icon: FaIcon(SocialMediaLinks.iconFor(link.platform), size: 17),
+      icon: BrandIcon(SocialMediaLinks.iconFor(link.platform), size: 17),
     );
   }
 }

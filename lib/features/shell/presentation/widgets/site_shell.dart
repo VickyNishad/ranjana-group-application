@@ -153,6 +153,7 @@ class _SiteShellState extends State<SiteShell> {
                 child: Semantics(
                   sortKey: const OrdinalSortKey(1),
                   child: FloatingActionsLayer(
+                    location: widget.location,
                     // Own semantics container: the nested page route adds a
                     // BlockSemantics barrier that would otherwise hide the
                     // header from screen readers.

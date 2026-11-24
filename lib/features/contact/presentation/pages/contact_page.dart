@@ -9,16 +9,24 @@ import '../../../../core/widgets/page_header.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
-import '../../../enquiry/presentation/widgets/enquiry_form.dart';
+import '../../../enquiry/domain/enquiry_request.dart';
+import '../../../enquiry/presentation/widgets/unified_enquiry_form.dart';
 import '../../../shell/presentation/widgets/site_page.dart';
 import '../widgets/contact_channels.dart';
 import '../widgets/location_map_panel.dart';
 
 /// Contact & enquiry page. `/contact?product=<slug>` pre-selects a product.
 class ContactPage extends StatelessWidget {
-  const ContactPage({super.key, this.productSlug});
+  const ContactPage({
+    super.key,
+    this.productSlug,
+    this.requestType = RequestType.quote,
+  });
 
   final String? productSlug;
+
+  /// Preselected request type (`?type=general` or `?type=quote`).
+  final RequestType requestType;
 
   @override
   Widget build(BuildContext context) {
@@ -43,16 +51,10 @@ class ContactPage extends StatelessWidget {
             start: Container(
               padding: EdgeInsets.all(_panelPadding(context)),
               decoration: SectionTone.white.cardDecoration(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SectionHeading(
-                    eyebrow: 'Business Enquiry',
-                    title: 'Request a quote',
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  EnquiryForm(initialProductSlug: productSlug),
-                ],
+              child: UnifiedEnquiryForm(
+                formId: 'contact',
+                initialType: requestType,
+                initialProduct: ProductInterest.fromSlug(productSlug),
               ),
             ),
             end: const _ContactInfoCard(),

@@ -13,7 +13,10 @@ try {
   # worker).
   $buildWeb = Join-Path $root 'build\web'
   if (Test-Path $buildWeb) { Remove-Item -Recurse -Force $buildWeb -Confirm:$false }
-  $flutterArgs = @('build', 'web', '--release', '--no-web-resources-cdn', '--csp')
+  # --wasm: Chrome/Edge get the faster-starting WebAssembly build (measured:
+  # Lighthouse mobile blocking time 1252 ms -> 611 ms); other browsers fall
+  # back to the JavaScript build automatically.
+  $flutterArgs = @('build', 'web', '--release', '--no-web-resources-cdn', '--csp', '--wasm')
   if ($env:SITE_URL) { $flutterArgs += "--dart-define=SITE_URL=$($env:SITE_URL)" }
   # Never PREVIEW_UNVERIFIED here: production hides unverified content.
   # Native stderr (informational messages) must not abort the script in

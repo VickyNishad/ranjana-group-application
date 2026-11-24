@@ -94,7 +94,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('WhatsApp button visibility', () {
-    testWidgets('production without a number: not rendered on any page', (
+    testWidgets('production without a number: WhatsApp not rendered', (
       tester,
     ) async {
       for (final location in _locations) {
@@ -104,7 +104,8 @@ void main() {
           overrides: _config(preview: false),
         );
         expect(_button, findsNothing, reason: location);
-        expect(find.byKey(const Key('floating-actions')), findsNothing);
+        // The Enquiry / Get a Quote button still shows on its own.
+        expect(find.byKey(const Key('enquiry-button')), findsOneWidget);
       }
     });
 
@@ -261,7 +262,9 @@ void main() {
         FloatingActionsLayout.of(Breakpoint.laptop).reservedBottom(1),
         reserved,
       );
-      expect(shown - hidden, closeTo(reserved, 0.01));
+      // The Enquiry / Get a Quote button is always shown and WhatsApp shares
+      // its row, so the reserved space is the same with or without WhatsApp.
+      expect(shown - hidden, closeTo(0, 0.01));
     });
 
     testWidgets('the mobile menu opens above the button', (tester) async {

@@ -12,7 +12,7 @@ cd "$root"
 # different configuration can skip web/ files (favicon, manifest, service
 # worker).
 rm -rf "$root/build/web"
-args=(build web --release --no-web-resources-cdn --csp)
+args=(build web --release --no-web-resources-cdn --csp --wasm)
 if [[ -n "${SITE_URL:-}" ]]; then args+=("--dart-define=SITE_URL=$SITE_URL"); fi
 # Never PREVIEW_UNVERIFIED here: production hides unverified content.
 flutter "${args[@]}"

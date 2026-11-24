@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_effects.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/site_images.dart';
 import '../../../../core/responsive/responsive.dart';
-import '../../../../core/widgets/arrow_link.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/site_section.dart';
 import '../../../../core/widgets/split_layout.dart';
 import '../../../contact/presentation/widgets/contact_channels.dart';
-import '../../../enquiry/presentation/widgets/quick_enquiry_form.dart';
+import '../../../enquiry/domain/enquiry_request.dart';
+import '../../../enquiry/presentation/widgets/unified_enquiry_form.dart';
 
 /// Homepage "Request a Quote" section: intro + contact channels beside the
 /// quick enquiry form (stacked on phones/tablets).
@@ -29,24 +28,18 @@ class HomeEnquirySection extends StatelessWidget {
         startFlex: 5,
         endFlex: 6,
         crossAxisAlignment: CrossAxisAlignment.start,
-        start: Column(
+        start: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionHeading(
+            SectionHeading(
               eyebrow: 'Enquiry',
               title: 'Request a Quote',
               intro:
-                  'Send us a short message and our team will get back to you. '
-                  'For detailed bulk or export requirements, use the full '
-                  'quotation form.',
+                  'Send a general enquiry or request a quotation using the '
+                  'form, or reach our team directly.',
             ),
-            const SizedBox(height: AppSpacing.xs),
-            ArrowLink(
-              label: 'Full quotation form',
-              path: AppRoutes.contactPath(),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            const ContactChannelList(compact: true),
+            SizedBox(height: AppSpacing.lg),
+            ContactChannelList(compact: true),
           ],
         ),
         end: SectionToneScope(
@@ -63,7 +56,10 @@ class HomeEnquirySection extends StatelessWidget {
               ),
               boxShadow: AppEffects.cardShadowRaised,
             ),
-            child: const QuickEnquiryForm(),
+            child: const UnifiedEnquiryForm(
+              formId: 'home',
+              initialType: RequestType.quote,
+            ),
           ),
         ),
       ),

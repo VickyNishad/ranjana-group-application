@@ -91,7 +91,4 @@ abstract final class SiteNavigation {
     NavLink(AppRoutes.privacy),
     NavLink(AppRoutes.terms),
   ];
-
-  /// Primary call to action ("Get a Quote") target.
-  static const quoteRoute = AppRoutes.contact;
 }

@@ -11,6 +11,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/hover_zoom.dart';
+import '../../../enquiry/presentation/widgets/enquiry_dialog.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/usecases/catalogue_rules.dart';
 import '../providers/product_providers.dart';
@@ -207,9 +208,8 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     OutlinedButton(
-                      onPressed: () => context.go(
-                        AppRoutes.contactPath(product: product.slug),
-                      ),
+                      onPressed: () =>
+                          showEnquiryDialog(context, productSlug: product.slug),
                       style: AppButtons.small,
                       child: Text(
                         ProductCard.enquiryLabel,

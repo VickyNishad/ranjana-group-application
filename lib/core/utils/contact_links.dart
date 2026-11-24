@@ -5,11 +5,14 @@ abstract final class ContactLinks {
   static Uri tel(String phone) =>
       Uri(scheme: 'tel', path: _phoneDigits(phone, keepPlus: true));
 
-  /// `mailto:` link with an optional subject.
-  static Uri mailto(String email, {String? subject}) => Uri(
+  /// `mailto:` link with an optional subject and pre-filled body.
+  static Uri mailto(String email, {String? subject, String? body}) => Uri(
     scheme: 'mailto',
     path: email.trim(),
-    query: subject == null ? null : 'subject=${Uri.encodeComponent(subject)}',
+    query: [
+      if (subject != null) 'subject=${Uri.encodeComponent(subject)}',
+      if (body != null) 'body=${Uri.encodeComponent(body)}',
+    ].join('&').nullIfEmpty,
   );
 
   /// WhatsApp click-to-chat (`https://wa.me/<digits>`), optional prefilled text.
@@ -31,4 +34,8 @@ abstract final class ContactLinks {
     final digits = trimmed.replaceAll(RegExp(r'\D'), '');
     return keepPlus && trimmed.startsWith('+') ? '+$digits' : digits;
   }
+}
+
+extension on String {
+  String? get nullIfEmpty => isEmpty ? null : this;
 }

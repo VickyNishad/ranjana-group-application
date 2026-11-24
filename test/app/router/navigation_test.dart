@@ -5,6 +5,7 @@ import 'package:ranjana_group/core/constants/company_info.dart';
 import 'package:ranjana_group/core/constants/site_images.dart';
 import 'package:ranjana_group/core/seo/seo_page.dart';
 import 'package:ranjana_group/core/widgets/page_header.dart';
+import 'package:ranjana_group/features/enquiry/domain/enquiry_request.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/brand_wordmark.dart';
 import 'package:ranjana_group/features/shell/presentation/widgets/site_header.dart';
 
@@ -141,7 +142,7 @@ void main() {
       expect(find.byType(MenuItemButton), findsNothing); // menu closed
     });
 
-    testWidgets('Get a Quote goes to contact', (tester) async {
+    testWidgets('Get a Quote opens the enquiry form (quote)', (tester) async {
       setViewport(tester, _desktop);
       final t = buildTestApp(location: '/about');
       await tester.pumpWidget(t.app);
@@ -153,7 +154,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(currentPath(t.router), '/contact');
+      expect(find.byKey(const Key('enquiry-dialog')), findsOneWidget);
+      expect(_dialogType(tester), RequestType.quote);
+      expect(currentPath(t.router), '/about');
     });
 
     testWidgets('logo returns home', (tester) async {
@@ -224,7 +227,7 @@ void main() {
       expect(find.byType(Drawer), findsNothing);
     });
 
-    testWidgets('drawer Get a Quote navigates to contact', (tester) async {
+    testWidgets('drawer Get a Quote opens the enquiry form', (tester) async {
       setViewport(tester, _mobile);
       final t = buildTestApp();
       await tester.pumpWidget(t.app);
@@ -238,7 +241,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(currentPath(t.router), '/contact');
+      expect(find.byKey(const Key('enquiry-dialog')), findsOneWidget);
+      expect(_dialogType(tester), RequestType.quote);
     });
 
     testWidgets('tablet shows Get a Quote next to menu button', (tester) async {
@@ -361,3 +365,9 @@ void main() {
     });
   });
 }
+
+RequestType _dialogType(WidgetTester tester) => tester
+    .widget<SegmentedButton<RequestType>>(find.byKey(const Key('enquiry-type')))
+    .selected
+    .single;
+

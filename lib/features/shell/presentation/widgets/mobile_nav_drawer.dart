@@ -5,6 +5,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/social_media_links.dart';
+import '../../../enquiry/domain/enquiry_request.dart';
+import '../../../enquiry/presentation/widgets/enquiry_dialog.dart';
 import '../nav_items.dart';
 import 'brand_wordmark.dart';
 
@@ -83,7 +85,11 @@ class MobileNavDrawer extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
-              onPressed: () => goTo(SiteNavigation.quoteRoute.path),
+              onPressed: () {
+                final page = Navigator.of(context).context;
+                Navigator.of(context).pop(); // close drawer
+                showEnquiryDialog(page, type: RequestType.quote);
+              },
               child: const Text('Get a Quote'),
             ),
             const SizedBox(height: AppSpacing.lg),

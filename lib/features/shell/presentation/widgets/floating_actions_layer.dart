@@ -6,6 +6,8 @@ import '../../../../core/constants/whatsapp_config.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/state/site_links_providers.dart';
 import '../../../../core/widgets/floating_whatsapp_button.dart';
+import '../../../enquiry/domain/enquiry_request.dart';
+import '../../../enquiry/presentation/widgets/enquiry_dialog.dart';
 
 /// Central sizes and spacing for every floating, viewport-pinned control
 /// (WhatsApp today; Back to Top / cookie controls later). New floating
@@ -67,9 +69,26 @@ class FloatingActionsScope extends InheritedWidget {
 /// are unaffected by the header condensing (they are anchored to the
 /// bottom edge). Mobile safe-area insets are respected.
 class FloatingActionsLayer extends ConsumerWidget {
-  const FloatingActionsLayer({super.key, required this.child});
+  const FloatingActionsLayer({
+    super.key,
+    required this.child,
+    this.location = '/',
+  });
 
   final Widget child;
+
+  /// Current page path; on a product page the enquiry form opens as a
+  /// quote request with that product preselected.
+  final String location;
+
+  /// Product slug from a `/products/<slug>` path, else null.
+  static String? productSlugOf(String location) {
+    final m = RegExp(r'^/products/([a-z0-9-]+)$').firstMatch(location);
+    return m?.group(1);
+  }
+
+  /// Below this width the two buttons stack vertically.
+  static const double stackBelowWidth = 360;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,13 +96,43 @@ class FloatingActionsLayer extends ConsumerWidget {
     final whatsApp = ref.watch(whatsAppButtonProvider);
     final open = ref.watch(externalUrlOpenerProvider);
 
+    final whatsAppButton = whatsApp.mode == WhatsAppButtonMode.hidden
+        ? null
+        : FloatingWhatsAppButton(
+            mode: whatsApp.mode,
+            uri: whatsApp.uri,
+            size: layout.buttonSize,
+            onOpen: open,
+          );
+    final slug = productSlugOf(location);
+    final enquiryButton = _EnquiryButton(
+      height: layout.buttonSize,
+      onPressed: () => showEnquiryDialog(
+        context,
+        type: slug == null ? RequestType.general : RequestType.quote,
+        productSlug: slug,
+      ),
+    );
+    final stacked =
+        MediaQuery.sizeOf(context).width < FloatingActionsLayer.stackBelowWidth;
+
+    // The enquiry button sits beside the WhatsApp button (stacked on very
+    // narrow screens). Each row counts as one control for the footer gap.
     final actions = <Widget>[
-      if (whatsApp.mode != WhatsAppButtonMode.hidden)
-        FloatingWhatsAppButton(
-          mode: whatsApp.mode,
-          uri: whatsApp.uri,
-          size: layout.buttonSize,
-          onOpen: open,
+      if (whatsAppButton == null)
+        enquiryButton
+      else if (stacked) ...[
+        enquiryButton,
+        whatsAppButton,
+      ] else
+        Row(
+          key: const Key('floating-actions-row'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            enquiryButton,
+            const SizedBox(width: FloatingActionsLayout.spacing),
+            whatsAppButton,
+          ],
         ),
     ];
     final safe = MediaQuery.viewPaddingOf(context);
@@ -113,6 +162,39 @@ class FloatingActionsLayer extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// "Enquiry / Get a Quote" pill shown beside the WhatsApp button.
+class _EnquiryButton extends StatelessWidget {
+  const _EnquiryButton({required this.height, required this.onPressed});
+
+  final double height;
+  final VoidCallback onPressed;
+
+  static const label = 'Enquiry / Get a Quote';
+
+  @override
+  Widget build(BuildContext context) {
+    // Same outer footprint as the round button so the two line up.
+    return Padding(
+      padding: const EdgeInsets.all(FloatingWhatsAppButton.ringWidth),
+      child: SizedBox(
+        height: height,
+        child: FilledButton.icon(
+          key: const Key('enquiry-button'),
+          onPressed: onPressed,
+          icon: const Icon(Icons.request_quote_outlined, size: 20),
+          label: const Text(label),
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            shape: const StadiumBorder(),
+            elevation: 4,
+            shadowColor: Colors.black54,
+          ),
+        ),
+      ),
     );
   }
 }

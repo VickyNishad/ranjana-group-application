@@ -7,6 +7,7 @@ import '../../core/seo/seo_page.dart';
 import '../../features/about/presentation/pages/about_page.dart';
 import '../../features/careers/presentation/pages/career_page.dart';
 import '../../features/contact/presentation/pages/contact_page.dart';
+import '../../features/enquiry/domain/enquiry_request.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/industries/presentation/pages/industries_page.dart';
 import '../../features/legal/presentation/pages/privacy_policy_page.dart';
@@ -75,7 +76,12 @@ GoRouter createAppRouter({String initialLocation = '/'}) {
           ),
           _route(
             AppRoutes.contact,
-            (s) => ContactPage(productSlug: s.uri.queryParameters['product']),
+            (s) => ContactPage(
+              productSlug: s.uri.queryParameters['product'],
+              requestType: s.uri.queryParameters['type'] == 'general'
+                  ? RequestType.general
+                  : RequestType.quote,
+            ),
           ),
           _route(AppRoutes.partner, (_) => const PartnerPage()),
           _route(AppRoutes.career, (_) => const CareerPage()),

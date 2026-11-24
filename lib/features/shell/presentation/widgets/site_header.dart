@@ -9,6 +9,8 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/responsive/responsive.dart';
 import '../../../../core/widgets/glass_surface.dart';
 import '../../../../core/widgets/social_media_links.dart';
+import '../../../enquiry/domain/enquiry_request.dart';
+import '../../../enquiry/presentation/widgets/enquiry_dialog.dart';
 import '../nav_items.dart';
 import 'brand_wordmark.dart';
 
@@ -347,7 +349,7 @@ class _QuoteButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilledButton(
-      onPressed: () => context.go(SiteNavigation.quoteRoute.path),
+      onPressed: () => showEnquiryDialog(context, type: RequestType.quote),
       style: AppButtons.compact,
       child: const Text('Get a Quote'),
     );

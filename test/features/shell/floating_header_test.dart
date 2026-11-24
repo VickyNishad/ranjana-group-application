@@ -73,7 +73,7 @@ void main() {
   ) async {
     await _pump(tester, '/contact', const Size(1280, 900));
     final field = find.descendant(
-      of: find.widgetWithText(LabeledField, 'Company name *'),
+      of: find.widgetWithText(LabeledField, 'Company Name (optional)'),
       matching: find.byType(TextFormField),
     );
     await scrollPageTo(tester, field);
