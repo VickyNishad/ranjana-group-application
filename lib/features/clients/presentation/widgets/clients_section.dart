@@ -36,6 +36,7 @@ class ClientsSection extends StatelessWidget {
             children: [
               for (final logo in ClientsContent.logos)
                 _LogoTile(logo: logo, size: tile),
+              _MoreClientsTile(size: tile),
             ],
           ),
         ],
@@ -83,6 +84,48 @@ class _LogoTileState extends State<_LogoTile> {
             filterQuality: FilterQuality.high,
             isAntiAlias: true,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "10+ Others" tile after the logos, the same size as a logo tile.
+class _MoreClientsTile extends StatelessWidget {
+  const _MoreClientsTile({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      label: '${ClientsContent.moreCount} ${ClientsContent.moreLabel}',
+      excludeSemantics: true,
+      child: Container(
+        key: const Key('clients-more'),
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              ClientsContent.moreCount,
+              style: text.displaySmall?.copyWith(
+                color: AppColors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              ClientsContent.moreLabel,
+              style: text.titleMedium?.copyWith(color: AppColors.highlight),
+            ),
+          ],
         ),
       ),
     );

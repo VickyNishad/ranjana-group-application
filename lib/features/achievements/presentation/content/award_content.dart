@@ -17,6 +17,7 @@ abstract final class AwardContent {
   /// Recipient and date as printed on the certificate.
   static const facts = <({String label, String value})>[
     (label: 'Awarded to', value: 'Mr. Jaisingh Krushnaraoji Chavhan'),
+    (label: 'Organisation', value: 'Ranjana Industries'),
     (label: 'Presented by', value: 'Smt. Droupadi Murmu, President of India'),
     (
       label: 'Issued by',
@@ -29,7 +30,7 @@ abstract final class AwardContent {
   static const certificateImage = 'assets/images/awards/award-certificate.jpg';
 
   /// Other award ceremonies (from the same presentation).
-  static const galleryTitle = 'Award Gallery';
+  static const galleryTitle = 'Ranjana Industries Award Gallery';
   static final gallery = [
     for (var i = 1; i <= 9; i++) 'assets/images/awards/award-gallery-$i.jpg',
   ];

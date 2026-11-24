@@ -240,9 +240,11 @@ class _AwardGallery extends StatelessWidget {
               size: 22,
             ),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              AwardContent.galleryTitle,
-              style: text.titleLarge?.copyWith(color: AppColors.white),
+            Flexible(
+              child: Text(
+                AwardContent.galleryTitle,
+                style: text.titleLarge?.copyWith(color: AppColors.white),
+              ),
             ),
           ],
         ),

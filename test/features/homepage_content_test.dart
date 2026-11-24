@@ -13,6 +13,7 @@ void main() {
       expect(AwardContent.description, contains('Droupadi Murmu'));
       expect(AwardContent.facts.map((f) => f.label), [
         'Awarded to',
+        'Organisation',
         'Presented by',
         'Issued by',
         'Date',

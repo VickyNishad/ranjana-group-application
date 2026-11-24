@@ -18,7 +18,6 @@ abstract final class LeadershipContent {
           'vision, key decisions and long-term growth of Ranjana Group of '
           'Industries.',
       qualification: 'MBA',
-      honour: 'National Award recipient – Sarvshrestha Divyangjan, 2022',
     ),
     Leader(
       name: 'VijaySingh Chavhan',
@@ -44,6 +43,7 @@ abstract final class LeadershipContent {
       bio:
           'Oversees day-to-day plant activities, production coordination, '
           'workforce management and execution of operational activities.',
+      qualification: 'B.E.',
     ),
   ];
 }

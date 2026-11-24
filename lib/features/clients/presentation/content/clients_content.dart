@@ -17,6 +17,10 @@ abstract final class ClientsContent {
     ClientLogo('IndianOil', 'assets/images/clients/indianoil.png'),
   ];
 
+  /// Tile shown after the logos.
+  static const moreCount = '10+';
+  static const moreLabel = 'Others';
+
   static const eyebrow = 'Major Clients';
   static const title = 'Our clients';
 }
