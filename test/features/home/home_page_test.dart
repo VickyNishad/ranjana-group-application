@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/app/router/app_routes.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
+import 'package:ranjana_group/core/widgets/hero_carousel.dart';
 import 'package:ranjana_group/core/widgets/reveal.dart';
 import 'package:ranjana_group/features/achievements/presentation/content/award_content.dart';
 import 'package:ranjana_group/features/achievements/presentation/widgets/achievements_section.dart';
@@ -216,6 +219,48 @@ void main() {
         expect(rect.width, size.width);
       });
     }
+
+    group('hero banner fit (real fonts)', () {
+      setUpAll(loadAppFonts);
+      for (final size in const [
+        Size(1366, 768),
+        Size(1440, 900),
+        Size(1920, 1080),
+        Size(1380, 660),
+        Size(1024, 768),
+        Size(768, 1024),
+        Size(390, 844),
+      ]) {
+        testWidgets('hero is full width with a limited crop '
+            '(${size.width.toInt()}x${size.height.toInt()})', (tester) async {
+          await _pumpHome(tester, size);
+          final hero = find.byKey(const Key('hero-carousel'));
+          final heroRect = tester.getRect(hero);
+          expect(heroRect.top, 0);
+          final banner = tester.getRect(
+            find.descendant(of: hero, matching: find.byType(Image)).last,
+          );
+          // Edge to edge, never distorted.
+          expect(banner.left, closeTo(0, 0.5));
+          expect(banner.width, closeTo(size.width, 0.5));
+          expect(banner.width / banner.height, closeTo(2400 / 1340, 0.01));
+          // Crop: the bottom share is 30 % of the total (Alignment(0, 0.4)).
+          final bottomCrop = math.max(0.0, banner.bottom - heroRect.bottom);
+          final totalCrop = bottomCrop / 0.3;
+          expect(
+            totalCrop,
+            lessThanOrEqualTo(banner.height * HeroCarousel.bannerMaxCrop + 1),
+          );
+          // Fits the viewport unless that would need a bigger crop.
+          if (heroRect.bottom > size.height + 0.5) {
+            expect(
+              totalCrop,
+              closeTo(banner.height * HeroCarousel.bannerMaxCrop, 1),
+            );
+          }
+        });
+      }
+    });
 
     testWidgets('process steps are a row on desktop, a timeline on mobile', (
       tester,

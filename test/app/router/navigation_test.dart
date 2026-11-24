@@ -34,7 +34,11 @@ void main() {
         await tester.pumpWidget(t.app);
         await tester.pumpAndSettle();
 
-        expect(_pageTitle(route.title), findsOneWidget);
+        // The Career page's H1 is its recruitment headline.
+        final heading = route == AppRoutes.career
+            ? 'Build your career with us'
+            : route.title;
+        expect(_pageTitle(heading), findsOneWidget);
         expect(
           _seo(tester).meta.documentTitle,
           '${route.title} | Ranjana Group',
@@ -370,4 +374,3 @@ RequestType _dialogType(WidgetTester tester) => tester
     .widget<SegmentedButton<RequestType>>(find.byKey(const Key('enquiry-type')))
     .selected
     .single;
-

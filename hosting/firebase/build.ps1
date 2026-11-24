@@ -18,6 +18,11 @@ try {
   # back to the JavaScript build automatically.
   $flutterArgs = @('build', 'web', '--release', '--no-web-resources-cdn', '--csp', '--wasm')
   if ($env:SITE_URL) { $flutterArgs += "--dart-define=SITE_URL=$($env:SITE_URL)" }
+  # Careers form email (EmailJS): public IDs only, see docs/careers-emailjs-setup.md.
+  foreach ($name in 'EMAILJS_SERVICE_ID', 'EMAILJS_TEMPLATE_ID', 'EMAILJS_PUBLIC_KEY', 'EMAILJS_MAX_RESUME_KB') {
+    $value = [Environment]::GetEnvironmentVariable($name)
+    if ($value) { $flutterArgs += "--dart-define=$name=$value" }
+  }
   # Never PREVIEW_UNVERIFIED here: production hides unverified content.
   # Native stderr (informational messages) must not abort the script in
   # Windows PowerShell 5.1; success is judged by the exit code.

@@ -186,6 +186,35 @@ class HeroCarousel extends StatefulWidget {
   /// taller (large text, landscape phones) — it is never clipped.
   static const double maxHeight = 1600;
 
+  /// Banner carousels (text is part of the artwork) are always full width.
+  /// When the window is too short for the whole banner, at most this share
+  /// of its height is cropped; beyond that the hero grows taller than the
+  /// viewport instead, so no banner text is cut. 14 % keeps every current
+  /// banner's text and product boxes (between about 13 % and 94 % of the
+  /// height) visible with [bannerFocus].
+  static const double bannerMaxCrop = 0.14;
+
+  /// Where a cropped banner is anchored: about 70 % of the crop comes off
+  /// the top (sky, ceiling, swoosh) and 30 % off the bottom wave.
+  static const Alignment bannerFocus = Alignment(0, 0.4);
+
+  /// Height of a banner hero: header inset plus the visible artwork, which
+  /// is the whole banner when it fits, else the space left below the header
+  /// but never less than (1 - [bannerMaxCrop]) of the banner.
+  static double bannerHeight({
+    required double screenWidth,
+    required double screenHeight,
+    required double topInset,
+    required double artRatio,
+  }) {
+    final art = screenWidth * artRatio;
+    final available = screenHeight - topInset;
+    final visible = art <= available
+        ? art
+        : math.max(available, art * (1 - bannerMaxCrop));
+    return topInset + visible;
+  }
+
   /// Target height for a viewport of [screenHeight] at breakpoint [bp].
   /// Show the counter, progress bars, pause and arrow buttons.
   final bool showControls;
@@ -401,8 +430,14 @@ class HeroCarouselState extends State<HeroCarousel>
     // Banner-image carousel: exactly the artwork's shape below the header
     // on every screen. Otherwise laptop and up get a 16:9 picture area.
     final minH = allImageOnly
-        // Full width, artwork height, but never taller than the screen.
-        ? math.min(screenH, widget.topInset + screenW * artRatio)
+        // Full width; fits the viewport below the header with at most a
+        // small crop (see bannerHeight).
+        ? HeroCarousel.bannerHeight(
+            screenWidth: screenW,
+            screenHeight: screenH,
+            topInset: widget.topInset,
+            artRatio: artRatio,
+          )
         : bp >= Breakpoint.laptop && screenW / screenH >= 1.3
         ? math.min(screenH, widget.topInset + screenW * 9 / 16)
         : HeroCarousel.targetHeight(bp, screenH);
@@ -545,9 +580,11 @@ class _Background extends StatelessWidget {
             child: ColoredBox(
               color: AppColors.primaryDark,
               child: FittedBox(
-                // Full width always; on short windows only a thin strip is
-                // trimmed top and bottom (never the sides).
+                // Always full width, edge to edge. On short windows the
+                // hero height (bannerHeight) limits the crop to
+                // bannerMaxCrop, taken mostly off the top (bannerFocus).
                 fit: BoxFit.cover,
+                alignment: HeroCarousel.bannerFocus,
                 child: SizedBox(
                   width: c.width,
                   height: c.height,

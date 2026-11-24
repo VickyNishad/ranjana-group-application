@@ -2,11 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ranjana_group/app/router/app_routes.dart';
 
 void main() {
-  test('all 13 sitemap pages plus 2 detail routes are registered', () {
+  test('all 13 sitemap pages plus 3 detail routes are registered', () {
     // Includes Partner With Us and Career.
-    expect(AppRoutes.all.length, 15);
-    expect(AppRoutes.all, containsAll([AppRoutes.partner, AppRoutes.career]));
-    expect(AppRoutes.all.where((r) => r.isDynamic).length, 2);
+    expect(AppRoutes.all.length, 16);
+    expect(
+      AppRoutes.all,
+      containsAll([AppRoutes.partner, AppRoutes.career, AppRoutes.careerJob]),
+    );
+    expect(AppRoutes.all.where((r) => r.isDynamic).length, 3);
   });
 
   test('paths are unique, absolute, lowercase and slug-style', () {

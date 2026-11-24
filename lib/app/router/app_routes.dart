@@ -152,6 +152,16 @@ abstract final class AppRoutes {
         'quality, sales and operations.',
   );
 
+  static const careerJob = AppRoute(
+    path: '/career/:slug',
+    label: 'Job Opening',
+    title: 'Job Opening',
+    description:
+        'Job details, responsibilities and requirements, and how to apply '
+        'online to Ranjana Group.',
+    indexable: false, // openings change; they are listed on the Career page
+  );
+
   static const privacy = AppRoute(
     path: '/privacy-policy',
     label: 'Privacy Policy',
@@ -182,6 +192,7 @@ abstract final class AppRoutes {
     contact,
     partner,
     career,
+    careerJob,
     privacy,
     terms,
   ];
@@ -204,6 +215,9 @@ abstract final class AppRoutes {
           path: contact.path,
           queryParameters: {'product': product},
         ).toString();
+
+  /// Builds `/career/<slug>` (job opening details).
+  static String careerJobPath(String slug) => '/career/$slug';
 
   /// Builds `/news/<slug>`.
   static String newsArticlePath(String slug) => '/news/$slug';

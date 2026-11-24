@@ -20,6 +20,7 @@ class PageHeader extends StatelessWidget {
     this.eyebrow,
     this.intro,
     this.image,
+    this.actions = const [],
   });
 
   final String title;
@@ -28,6 +29,10 @@ class PageHeader extends StatelessWidget {
 
   /// Background photo (sample images are tagged SAMPLE IMAGE).
   final SiteImage? image;
+
+  /// Optional call-to-action buttons below the intro (they wrap on narrow
+  /// screens).
+  final List<Widget> actions;
 
   /// Minimum banner height below the header, per breakpoint.
   static const minContentHeight = ResponsiveValue<double>(
@@ -85,6 +90,14 @@ class PageHeader extends StatelessWidget {
                   color: AppColors.onPrimaryMuted,
                 ),
               ),
+            ),
+          ],
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: actions,
             ),
           ],
         ],
