@@ -79,8 +79,8 @@ class IndustriesPage extends StatelessWidget {
               ],
             ),
             end: const SiteImageView(
-              semanticLabel: 'Refined oil products in industrial use',
-              image: SiteImages.productionLine,
+              semanticLabel: 'Ranjana Group laboratory',
+              image: SiteImages.productApplicationsLab,
               icon: Icons.settings_suggest_outlined,
             ),
           ),

@@ -187,6 +187,13 @@ abstract final class SiteImages {
     isSample: false,
   );
 
+  /// Ranjana Group laboratory (Industries page, product applications).
+  static const productApplicationsLab = SiteImage(
+    'assets/images/about/product-applications-lab.jpg',
+    alt: 'Technicians testing products in the Ranjana Group laboratory',
+    isSample: false,
+  );
+
   static const all = [
     refinery,
     storageTanks,
