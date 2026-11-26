@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -249,18 +251,39 @@ class _AwardGallery extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
+        // Justified rows: each row fills the full width, and every photo
+        // keeps its own aspect ratio, so nothing is cropped.
         LayoutBuilder(
           builder: (context, c) {
-            final tileW = (c.maxWidth - gap * (columns - 1)) / columns;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
+            const ratios = AwardContent.galleryAspectRatios;
+            return Column(
               children: [
-                for (var i = 0; i < photos.length; i++)
-                  SizedBox(
-                    width: tileW,
-                    height: tileW * 0.68,
-                    child: _GalleryTile(index: i, photos: photos),
+                for (var start = 0; start < photos.length; start += columns)
+                  Padding(
+                    padding: EdgeInsets.only(top: start == 0 ? 0 : gap),
+                    child: Builder(
+                      builder: (context) {
+                        final end = math.min(start + columns, photos.length);
+                        final rowRatio = [
+                          for (var i = start; i < end; i++) ratios[i],
+                        ].reduce((a, b) => a + b);
+                        final height =
+                            (c.maxWidth - gap * (end - start - 1) - 0.5) /
+                            rowRatio;
+                        return Row(
+                          children: [
+                            for (var i = start; i < end; i++) ...[
+                              if (i > start) SizedBox(width: gap),
+                              SizedBox(
+                                width: height * ratios[i],
+                                height: height,
+                                child: _GalleryTile(index: i, photos: photos),
+                              ),
+                            ],
+                          ],
+                        );
+                      },
+                    ),
                   ),
               ],
             );

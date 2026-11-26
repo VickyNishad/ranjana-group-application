@@ -34,4 +34,18 @@ abstract final class AwardContent {
   static final gallery = [
     for (var i = 1; i <= 9; i++) 'assets/images/awards/award-gallery-$i.jpg',
   ];
+
+  /// Width / height of each gallery photo (same order as [gallery]), so
+  /// every photo is shown whole, without cropping.
+  static const galleryAspectRatios = <double>[
+    1100 / 720,
+    937 / 1033,
+    1100 / 740,
+    1100 / 741,
+    956 / 612,
+    1100 / 659,
+    1067 / 786,
+    996 / 713,
+    1100 / 656,
+  ];
 }
