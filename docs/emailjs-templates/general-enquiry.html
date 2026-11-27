@@ -1,0 +1,98 @@
+<!--
+  EmailJS template: "General Enquiry" (template_gmblfab, service_imutji8)
+
+  Paste this into EmailJS → Email Templates → General Enquiry → Content
+  (switch the editor to "Code" / HTML mode first).
+
+  Template settings:
+    To Email : vickynishad07@gmail.com
+    Reply To : {{from_email}}
+    Subject  : New General Enquiry | {{from_name}} | Ranjana Group
+
+  Variables sent by the website (General Enquiry form):
+    from_name, company_name, from_email, mobile_number, product_name, message
+  An empty Company arrives as "Not provided".
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New General Enquiry</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f6f9; font-family:Arial, sans-serif; color:#152b4a;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f6f9;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:650px; background-color:#ffffff; border-radius:10px; overflow:hidden; border:1px solid #dce4ed;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#0b1f3a; padding:26px 30px;">
+              <div style="font-size:22px; font-weight:bold; letter-spacing:2px; color:#ffffff;">RANJANA GROUP</div>
+              <div style="font-size:16px; color:#ff7900; margin-top:10px;">New General Enquiry</div>
+            </td>
+          </tr>
+
+          <!-- Intro -->
+          <tr>
+            <td style="padding:28px 30px 8px 30px; font-size:15px; line-height:1.6;">
+              <p style="margin:0 0 12px 0;">Hello Team,</p>
+              <p style="margin:0;">A new enquiry has been submitted through your website. Please review the customer details below and get in touch.</p>
+            </td>
+          </tr>
+
+          <!-- Customer Information -->
+          <tr>
+            <td style="padding:20px 30px 0 30px;">
+              <div style="font-size:13px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:#ff7900; border-bottom:2px solid #ff7900; padding-bottom:6px; margin-bottom:8px;">Customer Information</div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px; line-height:1.5;">
+                <tr>
+                  <td width="32%" style="padding:10px 8px 10px 0; color:#5b6b80; border-bottom:1px solid #eef2f6; vertical-align:top;">Full Name</td>
+                  <td style="padding:10px 0; font-weight:bold; border-bottom:1px solid #eef2f6;">{{from_name}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 8px 10px 0; color:#5b6b80; border-bottom:1px solid #eef2f6; vertical-align:top;">Company</td>
+                  <td style="padding:10px 0; border-bottom:1px solid #eef2f6;">{{company_name}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 8px 10px 0; color:#5b6b80; border-bottom:1px solid #eef2f6; vertical-align:top;">Email</td>
+                  <td style="padding:10px 0; border-bottom:1px solid #eef2f6;"><a href="mailto:{{from_email}}" style="color:#123f70;">{{from_email}}</a></td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 8px 10px 0; color:#5b6b80; border-bottom:1px solid #eef2f6; vertical-align:top;">Mobile</td>
+                  <td style="padding:10px 0; border-bottom:1px solid #eef2f6;">{{mobile_number}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 8px 10px 0; color:#5b6b80; border-bottom:1px solid #eef2f6; vertical-align:top;">Product</td>
+                  <td style="padding:10px 0; font-weight:bold; border-bottom:1px solid #eef2f6;">{{product_name}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 8px 10px 0; color:#5b6b80; vertical-align:top;">Message</td>
+                  <td style="padding:10px 0; white-space:pre-line;">{{message}}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Reply button -->
+          <tr>
+            <td align="center" style="padding:30px;">
+              <a href="mailto:{{from_email}}"
+                 style="display:inline-block; background-color:#ff7900; color:#ffffff; text-decoration:none; font-weight:bold; font-size:15px; padding:13px 30px; border-radius:6px;">Reply to Enquiry</a>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#f4f6f9; padding:16px 30px; font-size:12px; line-height:1.5; color:#8a96a8; text-align:center; border-top:1px solid #e6ebf1;">
+              This enquiry was submitted through the Ranjana Group website.
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

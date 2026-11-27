@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +9,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ranjana_group/core/constants/company_info.dart';
+import 'package:ranjana_group/core/constants/emailjs_config.dart';
 import 'package:ranjana_group/core/state/site_links_providers.dart';
+import 'package:ranjana_group/features/enquiry/data/enquiry_email_sender.dart';
 import 'package:ranjana_group/features/enquiry/domain/enquiry_request.dart';
 import 'package:ranjana_group/features/enquiry/presentation/enquiry_form_controller.dart';
 import 'package:ranjana_group/features/enquiry/presentation/widgets/unified_enquiry_form.dart';
@@ -30,10 +34,51 @@ class _Opener {
   }
 }
 
+/// Answers Dio requests without a network.
+class _Adapter implements HttpClientAdapter {
+  _Adapter(this.respond);
+  final ResponseBody Function(RequestOptions) respond;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => respond(options);
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// Records EmailJS sends instead of making network requests.
+class _Sender implements EnquiryEmailSender {
+  _Sender({this.error});
+  final Object? error;
+  final sent = <({EnquiryRequest request, String templateId})>[];
+  Completer<void>? pending;
+
+  @override
+  Future<void> send(EnquiryRequest request, {required String templateId}) {
+    sent.add((request: request, templateId: templateId));
+    if (pending != null) return pending!.future;
+    if (error != null) return Future.error(error!);
+    return Future.value();
+  }
+}
+
+/// No EmailJS templates: every request falls back to the email app.
+const _emailAppOnly = <RequestType, String?>{
+  RequestType.general: null,
+  RequestType.quote: null,
+};
+
 /// Hosts one form (no app shell) so form behaviour is tested in isolation.
+/// [templates] overrides the configured EmailJS templates.
 Future<void> _pumpForm(
   WidgetTester tester, {
   required _Opener opener,
+  _Sender? sender,
+  Map<RequestType, String?>? templates,
   RequestType type = RequestType.general,
   ProductInterest? product,
   Size size = const Size(800, 2000),
@@ -41,7 +86,12 @@ Future<void> _pumpForm(
   setViewport(tester, size);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [externalUrlOpenerProvider.overrideWithValue(opener.call)],
+      overrides: [
+        externalUrlOpenerProvider.overrideWithValue(opener.call),
+        enquiryEmailSenderProvider.overrideWithValue(sender ?? _Sender()),
+        if (templates != null)
+          enquiryTemplateIdsProvider.overrideWithValue(templates),
+      ],
       child: MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
@@ -227,13 +277,14 @@ void main() {
       expect(find.textContaining('Use digits only'), findsOneWidget);
     });
 
-    testWidgets('valid quote opens the email app with every detail', (
+    testWidgets('quote without a template falls back to the email app', (
       tester,
     ) async {
       final opener = _Opener();
       await _pumpForm(
         tester,
         opener: opener,
+        templates: const {RequestType.general: null, RequestType.quote: null},
         type: RequestType.quote,
         product: ProductInterest.grease,
       );
@@ -257,7 +308,12 @@ void main() {
 
     testWidgets('general enquiry requires a message', (tester) async {
       final opener = _Opener();
-      await _pumpForm(tester, opener: opener, product: ProductInterest.rrbo);
+      await _pumpForm(
+        tester,
+        opener: opener,
+        templates: _emailAppOnly,
+        product: ProductInterest.rrbo,
+      );
       await _fillCommon(tester);
       await _submit(tester);
       await tester.pumpAndSettle();
@@ -273,7 +329,12 @@ void main() {
       tester,
     ) async {
       final opener = _Opener()..pending = Completer<bool>();
-      await _pumpForm(tester, opener: opener, product: ProductInterest.other);
+      await _pumpForm(
+        tester,
+        opener: opener,
+        templates: _emailAppOnly,
+        product: ProductInterest.other,
+      );
       await _fillCommon(tester);
       await _enter(tester, 'enquiry-message', 'Hello');
       await _submit(tester);
@@ -294,7 +355,12 @@ void main() {
       tester,
     ) async {
       final opener = _Opener(result: false);
-      await _pumpForm(tester, opener: opener, product: ProductInterest.other);
+      await _pumpForm(
+        tester,
+        opener: opener,
+        templates: _emailAppOnly,
+        product: ProductInterest.other,
+      );
       await _fillCommon(tester);
       await _enter(tester, 'enquiry-message', 'Hello');
       await _submit(tester);
@@ -344,8 +410,308 @@ void main() {
       await _enter(tester, 'enquiry-delivery', 'Pune');
       await _submit(tester);
       await tester.pumpAndSettle();
-      expect(find.text(UnifiedEnquiryForm.openedTitle), findsOneWidget);
+      expect(find.text(UnifiedEnquiryForm.sentTitle), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('EmailJS', () {
+    test('configured IDs are exactly the ones supplied', () {
+      expect(EmailJsConfig.serviceId, 'service_imutji8');
+      expect(EmailJsConfig.publicKey, 'KiYLzHpKx76rKb9gs');
+      expect(EmailJsConfig.quoteTemplateId, 'template_opolzjl');
+      // Separate templates: General Enquiry never uses the quote one.
+      expect(EmailJsConfig.generalEnquiryTemplateId, 'template_gmblfab');
+    });
+
+    test('templates per request type', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final ids = c.read(enquiryTemplateIdsProvider);
+      expect(ids[RequestType.quote], 'template_opolzjl');
+      expect(ids[RequestType.general], 'template_gmblfab');
+    });
+
+    test('quote template variables map every form field', () {
+      const r = EnquiryRequest(
+        type: RequestType.quote,
+        fullName: ' Asha Patil ',
+        companyName: 'Patil Traders',
+        email: 'asha@example.com',
+        mobile: '+91 98765 43210',
+        product: ProductInterest.grease,
+        message: 'Need monthly supply',
+        quantity: '500',
+        unit: QuantityUnit.mt,
+        deliveryLocation: 'Mumbai',
+      );
+      expect(enquiryTemplateParams(r), {
+        'from_name': 'Asha Patil',
+        'company_name': 'Patil Traders',
+        'from_email': 'asha@example.com',
+        'mobile_number': '+91 98765 43210',
+        'product_name': 'Grease',
+        'message': 'Need monthly supply',
+        'quantity': '500',
+        'unit': 'MT',
+        'delivery_location': 'Mumbai',
+      });
+    });
+
+    test('general template variables: no quote fields, no blanks', () {
+      const r = EnquiryRequest(
+        type: RequestType.general,
+        fullName: 'Asha',
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        product: ProductInterest.other,
+        message: 'Hello',
+        companyName: '  ',
+      );
+      expect(enquiryTemplateParams(r), {
+        'from_name': 'Asha',
+        'company_name': notProvided,
+        'from_email': 'asha@example.com',
+        'mobile_number': '9876543210',
+        'product_name': 'Other',
+        'message': 'Hello',
+      });
+    });
+
+    Future<void> fillQuote(WidgetTester tester) async {
+      await _fillCommon(tester);
+      await _enter(tester, 'enquiry-quantity', '500');
+      await _choose(tester, 'enquiry-unit', 'MT');
+      await _enter(tester, 'enquiry-delivery', 'Mumbai');
+    }
+
+    testWidgets('quote is sent with template_opolzjl; success after confirm', (
+      tester,
+    ) async {
+      final opener = _Opener();
+      final sender = _Sender()..pending = Completer<void>();
+      await _pumpForm(
+        tester,
+        opener: opener,
+        sender: sender,
+        type: RequestType.quote,
+        product: ProductInterest.grease,
+      );
+      expect(
+        find.text('Your request will be sent directly to our team.'),
+        findsOneWidget,
+      );
+      await fillQuote(tester);
+      await _submit(tester);
+
+      // In flight: button disabled, no success yet, extra taps ignored.
+      expect(
+        tester
+            .widget<ButtonStyleButton>(find.byKey(const Key('enquiry-submit')))
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.byKey(const Key('enquiry-submit')));
+      await tester.pump();
+      expect(sender.sent, hasLength(1));
+      expect(find.text(UnifiedEnquiryForm.sentTitle), findsNothing);
+
+      sender.pending!.complete();
+      await tester.pumpAndSettle();
+      expect(sender.sent.single.templateId, 'template_opolzjl');
+      expect(sender.sent.single.request.quantity, '500');
+      expect(sender.sent.single.request.deliveryLocation, 'Mumbai');
+      expect(find.text(UnifiedEnquiryForm.sentTitle), findsOneWidget);
+      expect(opener.urls, isEmpty);
+    });
+
+    testWidgets('general enquiry is sent with template_gmblfab (not quote)', (
+      tester,
+    ) async {
+      final opener = _Opener();
+      final sender = _Sender();
+      await _pumpForm(
+        tester,
+        opener: opener,
+        sender: sender,
+        product: ProductInterest.rrbo,
+      );
+      await _fillCommon(tester);
+      await _enter(tester, 'enquiry-message', 'Prices please');
+      await _submit(tester);
+      await tester.pumpAndSettle();
+      expect(sender.sent.single.templateId, 'template_gmblfab');
+      expect(sender.sent.single.request.type, RequestType.general);
+      expect(opener.urls, isEmpty);
+      expect(find.text(UnifiedEnquiryForm.sentTitle), findsOneWidget);
+    });
+
+    testWidgets('general enquiry without a template opens the email app', (
+      tester,
+    ) async {
+      final opener = _Opener();
+      final sender = _Sender();
+      await _pumpForm(
+        tester,
+        opener: opener,
+        sender: sender,
+        templates: const {
+          RequestType.general: null,
+          RequestType.quote: 'template_opolzjl',
+        },
+        product: ProductInterest.rrbo,
+      );
+      await _fillCommon(tester);
+      await _enter(tester, 'enquiry-message', 'Prices please');
+      await _submit(tester);
+      await tester.pumpAndSettle();
+      expect(sender.sent, isEmpty);
+      expect(opener.urls, hasLength(1));
+    });
+
+    testWidgets('general enquiry uses its own template once configured', (
+      tester,
+    ) async {
+      final sender = _Sender();
+      await _pumpForm(
+        tester,
+        opener: _Opener(),
+        sender: sender,
+        templates: const {
+          RequestType.general: 'template_general_test',
+          RequestType.quote: 'template_opolzjl',
+        },
+        product: ProductInterest.rrbo,
+      );
+      await _fillCommon(tester);
+      await _enter(tester, 'enquiry-message', 'Prices please');
+      await _submit(tester);
+      await tester.pumpAndSettle();
+      expect(sender.sent.single.templateId, 'template_general_test');
+      expect(find.text(UnifiedEnquiryForm.sentTitle), findsOneWidget);
+    });
+
+    for (final network in [true, false]) {
+      testWidgets('failed send (network: $network): error, no success, '
+          'details kept, retry works', (tester) async {
+        final sender = _Sender(error: EnquirySendException(network: network));
+        await _pumpForm(
+          tester,
+          opener: _Opener(),
+          sender: sender,
+          type: RequestType.quote,
+          product: ProductInterest.grease,
+        );
+        await fillQuote(tester);
+        await _submit(tester);
+        await tester.pumpAndSettle();
+
+        expect(find.text(UnifiedEnquiryForm.sentTitle), findsNothing);
+        expect(find.byKey(const Key('enquiry-send-error')), findsOneWidget);
+        expect(
+          find.text(
+            network
+                ? UnifiedEnquiryForm.sendFailedNetwork
+                : UnifiedEnquiryForm.sendFailedRejected,
+          ),
+          findsOneWidget,
+        );
+        final name = tester.widget<EditableText>(
+          find.descendant(
+            of: find.byKey(const Key('enquiry-name')),
+            matching: find.byType(EditableText),
+          ),
+        );
+        expect(name.controller.text, 'Test Buyer');
+
+        await _submit(tester);
+        await tester.pumpAndSettle();
+        expect(sender.sent, hasLength(2));
+      });
+    }
+
+    testWidgets('unexpected errors never show success', (tester) async {
+      await _pumpForm(
+        tester,
+        opener: _Opener(),
+        sender: _Sender(error: StateError('boom')),
+        type: RequestType.quote,
+        product: ProductInterest.grease,
+      );
+      await fillQuote(tester);
+      await _submit(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(UnifiedEnquiryForm.sentTitle), findsNothing);
+      expect(find.byKey(const Key('enquiry-send-error')), findsOneWidget);
+    });
+
+    group('EmailJsEnquirySender', () {
+      const request = EnquiryRequest(
+        type: RequestType.quote,
+        fullName: 'Asha',
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        product: ProductInterest.lubricants,
+        quantity: '2',
+        unit: QuantityUnit.kg,
+        deliveryLocation: 'Pune',
+      );
+
+      Dio dioReturning(int status, String body, {List<RequestOptions>? log}) =>
+          Dio()
+            ..httpClientAdapter = _Adapter((o) {
+              log?.add(o);
+              return ResponseBody.fromString(body, status);
+            });
+
+      test('posts service, template, key and params to EmailJS', () async {
+        final log = <RequestOptions>[];
+        await EmailJsEnquirySender(
+          dioReturning(200, 'OK', log: log),
+        ).send(request, templateId: 'template_opolzjl');
+        final o = log.single;
+        expect(o.uri.toString(), EmailJsConfig.endpoint);
+        final data = o.data as Map<String, dynamic>;
+        expect(data['service_id'], 'service_imutji8');
+        expect(data['template_id'], 'template_opolzjl');
+        expect(data['user_id'], 'KiYLzHpKx76rKb9gs');
+        expect(data['template_params'], enquiryTemplateParams(request));
+      });
+
+      test('non-200 is a rejection', () async {
+        expect(
+          EmailJsEnquirySender(
+            dioReturning(400, 'The template ID is invalid'),
+          ).send(request, templateId: 'x'),
+          throwsA(
+            isA<EnquirySendException>().having(
+              (e) => e.network,
+              'network',
+              false,
+            ),
+          ),
+        );
+      });
+
+      test('connection failure is a network error', () async {
+        final dio = Dio()
+          ..httpClientAdapter = _Adapter(
+            (o) => throw DioException.connectionError(
+              requestOptions: o,
+              reason: 'offline',
+            ),
+          );
+        expect(
+          EmailJsEnquirySender(dio).send(request, templateId: 'x'),
+          throwsA(
+            isA<EnquirySendException>().having(
+              (e) => e.network,
+              'network',
+              true,
+            ),
+          ),
+        );
+      });
     });
   });
 
@@ -498,14 +864,18 @@ void main() {
       expect(find.byKey(const Key('enquiry-dialog')), findsNothing);
     });
 
-    testWidgets('dialog submission opens the email app; Close dismisses', (
+    testWidgets('dialog quote is sent through EmailJS; Close dismisses', (
       tester,
     ) async {
       final opener = _Opener();
+      final sender = _Sender();
       await open(
         tester,
         '/products/grease',
-        overrides: [externalUrlOpenerProvider.overrideWithValue(opener.call)],
+        overrides: [
+          externalUrlOpenerProvider.overrideWithValue(opener.call),
+          enquiryEmailSenderProvider.overrideWithValue(sender),
+        ],
       );
       await openFloating(tester);
       await _fillCommon(tester);
@@ -514,8 +884,9 @@ void main() {
       await _enter(tester, 'enquiry-delivery', 'Nagpur');
       await _submit(tester);
       await tester.pumpAndSettle();
-      expect(opener.urls.single, startsWith('mailto:info@rgoipl.com'));
-      expect(find.text(UnifiedEnquiryForm.openedTitle), findsOneWidget);
+      expect(opener.urls, isEmpty);
+      expect(sender.sent.single.templateId, 'template_opolzjl');
+      expect(find.text(UnifiedEnquiryForm.sentTitle), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Close'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('enquiry-dialog')), findsNothing);

@@ -8,6 +8,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/company_info.dart';
 import '../../../../core/widgets/callout.dart';
 import '../../../../core/widgets/labeled_field.dart';
+import '../../data/enquiry_email_sender.dart';
 import '../../domain/enquiry_request.dart';
 import '../../domain/enquiry_validators.dart';
 import '../enquiry_form_controller.dart';
@@ -18,7 +19,7 @@ import '../enquiry_form_controller.dart';
 /// A request-type selector switches between a General Enquiry (common
 /// fields only) and Request a Quote (adds quantity, unit and delivery
 /// location). Submitting opens the visitor's email app with a ready-to-send
-/// message — see [EnquiryFormController].
+/// message, or sends it through EmailJS — see [EnquiryFormController].
 class UnifiedEnquiryForm extends ConsumerStatefulWidget {
   const UnifiedEnquiryForm({
     super.key,
@@ -44,6 +45,13 @@ class UnifiedEnquiryForm extends ConsumerStatefulWidget {
       'shortly.';
   static const openedTitle = 'Your email app has opened';
   static const failedTitle = 'Your email app could not be opened';
+  static const sentTitle = 'Thank you! Your request has been sent';
+  static const sendFailedNetwork =
+      'We could not send your request. Please check your internet '
+      'connection and try again.';
+  static const sendFailedRejected =
+      'Sorry, your request could not be sent right now. Please try again, '
+      'or email us directly at ${CompanyInfo.enquiryEmail}.';
 
   @override
   ConsumerState<UnifiedEnquiryForm> createState() => _UnifiedEnquiryFormState();
@@ -133,14 +141,20 @@ class _UnifiedEnquiryFormState extends ConsumerState<UnifiedEnquiryForm> {
           ]
         : const <Widget>[];
 
-    if (state is EnquiryFormEmailOpened || state is EnquiryFormFailed) {
+    final result = switch (state) {
+      EnquiryFormSent() => _Result.sent,
+      EnquiryFormEmailOpened() => _Result.opened,
+      EnquiryFormFailed() => _Result.failed,
+      _ => null,
+    };
+    if (result != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
           ...heading,
           _ResultView(
-            opened: state is EnquiryFormEmailOpened,
+            result: result,
             onNew: _startOver,
             onClose: widget.onClose,
           ),
@@ -149,6 +163,7 @@ class _UnifiedEnquiryFormState extends ConsumerState<UnifiedEnquiryForm> {
     }
 
     final submitting = state is EnquiryFormSubmitting;
+    final templates = ref.watch(enquiryTemplateIdsProvider);
     return Form(
       key: _formKey,
       autovalidateMode: _autovalidate,
@@ -303,6 +318,34 @@ class _UnifiedEnquiryFormState extends ConsumerState<UnifiedEnquiryForm> {
                     EnquiryValidators.maxLength(v, 2000, 'Message'),
               ),
               const SizedBox(height: AppSpacing.md),
+              if (state case EnquiryFormSendFailed(:final network)) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: Callout(
+                    key: const Key('enquiry-send-error'),
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    radius: AppSpacing.radiusMd,
+                    background: AppColors.error.withValues(alpha: 0.06),
+                    accent: AppColors.error,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.error_outline, color: AppColors.error),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            network
+                                ? UnifiedEnquiryForm.sendFailedNetwork
+                                : UnifiedEnquiryForm.sendFailedRejected,
+                            style: text.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(
@@ -320,8 +363,11 @@ class _UnifiedEnquiryFormState extends ConsumerState<UnifiedEnquiryForm> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Your email app will open with this message ready to send to '
-                '${CompanyInfo.enquiryEmail}.',
+                templates[_type] != null
+                    ? 'Your request will be sent directly to our team.'
+                    : 'Your email app will open with this message ready to '
+                          'send to ${CompanyInfo.enquiryEmail}.',
+                key: const Key('enquiry-footnote'),
                 style: text.bodySmall?.copyWith(color: AppColors.textMuted),
               ),
             ],
@@ -411,16 +457,19 @@ class _TypeSelector extends StatelessWidget {
   }
 }
 
-/// Honest outcome: the email app opened (visitor still presses Send), or it
-/// could not be opened (with the address to write to directly).
+enum _Result { sent, opened, failed }
+
+/// Honest outcome: sent through EmailJS (confirmed), the email app opened
+/// (visitor still presses Send), or it could not be opened (with the
+/// address to write to directly).
 class _ResultView extends StatelessWidget {
   const _ResultView({
-    required this.opened,
+    required this.result,
     required this.onNew,
     required this.onClose,
   });
 
-  final bool opened;
+  final _Result result;
   final VoidCallback onNew;
   final VoidCallback? onClose;
 
@@ -428,6 +477,28 @@ class _ResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     const email = CompanyInfo.enquiryEmail;
+    final ok = result != _Result.failed;
+    final (title, body, icon) = switch (result) {
+      _Result.sent => (
+        UnifiedEnquiryForm.sentTitle,
+        'Our team has received your request and will get back to you '
+            'shortly.',
+        Icons.check_circle_outline,
+      ),
+      _Result.opened => (
+        UnifiedEnquiryForm.openedTitle,
+        'Your request is ready in your email app, addressed to $email. '
+            'Please press Send there to complete it. If nothing opened, '
+            'email us directly at $email.',
+        Icons.mark_email_read_outlined,
+      ),
+      _Result.failed => (
+        UnifiedEnquiryForm.failedTitle,
+        'Please email your requirements directly to $email, or message us '
+            'on WhatsApp. We will get back to you shortly.',
+        Icons.error_outline,
+      ),
+    };
     return Semantics(
       liveRegion: true,
       container: true,
@@ -439,38 +510,23 @@ class _ResultView extends StatelessWidget {
           Callout(
             padding: const EdgeInsets.all(AppSpacing.lg),
             radius: AppSpacing.radiusMd,
-            background: opened
+            background: ok
                 ? AppColors.success.withValues(alpha: 0.06)
                 : AppColors.error.withValues(alpha: 0.06),
-            accent: opened ? AppColors.success : AppColors.error,
+            accent: ok ? AppColors.success : AppColors.error,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  opened ? Icons.mark_email_read_outlined : Icons.error_outline,
-                  color: opened ? AppColors.success : AppColors.error,
-                ),
+                Icon(icon, color: ok ? AppColors.success : AppColors.error),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        opened
-                            ? UnifiedEnquiryForm.openedTitle
-                            : UnifiedEnquiryForm.failedTitle,
-                        style: text.titleMedium,
-                      ),
+                      Text(title, style: text.titleMedium),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        opened
-                            ? 'Your request is ready in your email app, '
-                                  'addressed to $email. Please press Send '
-                                  'there to complete it. If nothing opened, '
-                                  'email us directly at $email.'
-                            : 'Please email your requirements directly to '
-                                  '$email, or message us on WhatsApp. We will '
-                                  'get back to you shortly.',
+                        body,
                         style: text.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
                         ),

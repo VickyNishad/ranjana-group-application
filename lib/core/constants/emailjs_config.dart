@@ -1,11 +1,12 @@
-/// EmailJS settings for the careers application form, supplied at build
-/// time so no account IDs are committed:
+/// EmailJS settings for the enquiry form and the careers application form.
+/// The service, Public Key and Request a Quote template supplied by Ranjana
+/// Group are the defaults below; any of them can be overridden at build
+/// time, and the missing templates supplied the same way:
 ///
 /// ```
 /// flutter build web --release \
-///   --dart-define=EMAILJS_SERVICE_ID=service_xxxxxxx \
-///   --dart-define=EMAILJS_TEMPLATE_ID=template_xxxxxxx \
-///   --dart-define=EMAILJS_PUBLIC_KEY=xxxxxxxxxxxxxxxxx
+///   --dart-define=EMAILJS_ENQUIRY_TEMPLATE_ID=template_xxxxxxx \
+///   --dart-define=EMAILJS_TEMPLATE_ID=template_xxxxxxx   # careers
 /// ```
 ///
 /// (hosting/firebase/build.ps1 and build.sh pass these through from
@@ -19,9 +20,35 @@
 /// template ("To Email"), not in this code. Full dashboard setup:
 /// docs/careers-emailjs-setup.md.
 abstract final class EmailJsConfig {
-  static const serviceId = String.fromEnvironment('EMAILJS_SERVICE_ID');
+  /// Ranjana Group EmailJS service (supplied Nov 2026); a build define of
+  /// the same name overrides it.
+  static const serviceId = String.fromEnvironment(
+    'EMAILJS_SERVICE_ID',
+    defaultValue: 'service_imutji8',
+  );
+
+  /// Careers application template (not supplied yet).
   static const templateId = String.fromEnvironment('EMAILJS_TEMPLATE_ID');
-  static const publicKey = String.fromEnvironment('EMAILJS_PUBLIC_KEY');
+
+  /// Public Key (browser-safe by design; supplied Nov 2026).
+  static const publicKey = String.fromEnvironment(
+    'EMAILJS_PUBLIC_KEY',
+    defaultValue: 'KiYLzHpKx76rKb9gs',
+  );
+
+  /// Enquiry form, "Request a Quote" template (supplied Nov 2026).
+  static const quoteTemplateId = String.fromEnvironment(
+    'EMAILJS_QUOTE_TEMPLATE_ID',
+    defaultValue: 'template_opolzjl',
+  );
+
+  /// Enquiry form, "General Enquiry" template (supplied Nov 2026). If it
+  /// is ever emptied, General Enquiries fall back to opening the visitor's
+  /// email app.
+  static const generalEnquiryTemplateId = String.fromEnvironment(
+    'EMAILJS_ENQUIRY_TEMPLATE_ID',
+    defaultValue: 'template_gmblfab',
+  );
 
   /// EmailJS REST endpoint (https://www.emailjs.com/docs/rest-api/send/).
   static const endpoint = 'https://api.emailjs.com/api/v1.0/email/send';
