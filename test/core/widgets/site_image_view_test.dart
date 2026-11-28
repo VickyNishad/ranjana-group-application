@@ -34,7 +34,7 @@ void main() {
           .listSync()
           .whereType<File>()
           .map((f) => f.uri.pathSegments.last)
-          .where((n) => n.endsWith('.jpg'));
+          .where((n) => n.endsWith('.webp'));
       final registered = SiteImages.all
           .expand((i) => i.files)
           .where((path) => path.contains('/sample/'))

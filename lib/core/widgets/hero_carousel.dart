@@ -592,7 +592,12 @@ class _Background extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       Image.asset(
-                        slide.image.asset,
+                        // Same variant as _precacheNext: phones get the
+                        // smaller file.
+                        slide.image.assetFor(
+                          MediaQuery.sizeOf(context).width *
+                              MediaQuery.devicePixelRatioOf(context),
+                        ),
                         fit: BoxFit.fill,
                         filterQuality: FilterQuality.high,
                         semanticLabel: slide.image.alt,

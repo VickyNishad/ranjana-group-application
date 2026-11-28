@@ -58,74 +58,74 @@ abstract final class SiteImages {
   static const _dir = 'assets/images/sample';
 
   static const refinery = SiteImage(
-    '$_dir/refinery-columns.jpg',
+    '$_dir/refinery-columns.webp',
     alt: 'Refinery distillation columns against a blue sky',
   );
   static const storageTanks = SiteImage(
-    '$_dir/storage-tanks.jpg',
+    '$_dir/storage-tanks.webp',
     alt: 'Large white industrial storage tanks',
   );
   static const usedOilDrums = SiteImage(
-    '$_dir/used-drums.jpg',
-    wideAsset: '$_dir/used-drums-wide.jpg',
-    ultraWideAsset: '$_dir/used-drums-xwide.jpg',
+    '$_dir/used-drums.webp',
+    wideAsset: '$_dir/used-drums-wide.webp',
+    ultraWideAsset: '$_dir/used-drums-xwide.webp',
     alt: 'Stacked used oil drums',
   );
   static const laboratory = SiteImage(
-    '$_dir/laboratory.jpg',
+    '$_dir/laboratory.webp',
     alt: 'Laboratory technician holding a test tube sample',
   );
   static const productionLine = SiteImage(
-    '$_dir/production-line.jpg',
+    '$_dir/production-line.webp',
     alt: 'Automated production line machinery in a factory',
   );
   static const sustainability = SiteImage(
-    '$_dir/sustainability.jpg',
+    '$_dir/sustainability.webp',
     alt: 'Hands holding a young plant in soil',
   );
 
   // ---- Product category images (sample stock photos) ----------------------
   static const baseOil = SiteImage(
-    'assets/images/products/base-oil.jpg',
+    'assets/images/products/base-oil.webp',
     alt: 'Ranjana base oil samples in two glass beakers',
     isSample: false,
   );
   static const lubricants = SiteImage(
-    'assets/images/products/lubricant-oil.jpg',
+    'assets/images/products/lubricant-oil.webp',
     alt: 'Ranjana lubricant oil sample in a glass beaker',
     isSample: false,
   );
   static const grease = SiteImage(
-    'assets/images/products/grease.jpg',
+    'assets/images/products/grease.webp',
     alt: 'Ranjana grease samples in two tubs',
     isSample: false,
   );
 
   // ---- Who We Are: real Ranjana Group site photos -------------------------
   static const whoWeAre1 = SiteImage(
-    'assets/images/about/who_we_are_1.jpg',
+    'assets/images/about/who_we_are_1.webp',
     alt: 'Ranjana Group plant yard with storage tanks and production sheds',
     isSample: false,
   );
   static const whoWeAre2 = SiteImage(
-    'assets/images/about/who_we_are_2.jpg',
+    'assets/images/about/who_we_are_2.webp',
     alt: 'Oil tanker trucks parked at the Ranjana Group facility',
     isSample: false,
   );
   static const whoWeAre3 = SiteImage(
-    'assets/images/about/who_we_are_3.jpg',
+    'assets/images/about/who_we_are_3.webp',
     alt: 'Re-refining reactors and walkways inside the Ranjana Group plant',
     isSample: false,
   );
   static const whoWeAre4 = SiteImage(
-    'assets/images/about/who_we_are_4.jpg',
+    'assets/images/about/who_we_are_4.webp',
     alt: 'Process piping and heat exchangers on the Ranjana Group plant floor',
     isSample: false,
   );
 
   /// Oil testing laboratory scene (carousel slide 3).
   static const laboratoryHero = SiteImage(
-    'assets/images/hero-laboratory.jpg',
+    'assets/images/hero-laboratory.webp',
     alt:
         'Technicians testing oil samples in a laboratory, with beakers of '
         'base oil and bowls of grease in front',
@@ -134,16 +134,18 @@ abstract final class SiteImages {
 
   /// Ranjana Group re-refining plant interior (carousel slide 4), 16:9.
   static const plantHero = SiteImage(
-    'assets/images/hero-plant.jpg',
+    'assets/images/hero-plant.webp',
     alt:
         'Re-refining process equipment, piping and oil drums inside the '
         'Ranjana Group plant',
     isSample: false,
   );
 
-  /// Homepage carousel banners (finished artwork with built-in text).
+  /// Homepage carousel banners (finished artwork with built-in text). Phones
+  /// load the 1280 px version; wider screens the full 2400 px artwork.
   static const carouselBanner1 = SiteImage(
-    'assets/images/carousel-1.jpg',
+    'assets/images/carousel-1-mobile.webp',
+    wideAsset: 'assets/images/carousel-1.webp',
     alt:
         "India's leading manufacturer of Re-Refined Base Oil (RRBO), "
         'high-performance lubricants and grease: Ranjana Group drum, oil '
@@ -151,7 +153,8 @@ abstract final class SiteImages {
     isSample: false,
   );
   static const carouselBanner2 = SiteImage(
-    'assets/images/carousel-2.jpg',
+    'assets/images/carousel-2-mobile.webp',
+    wideAsset: 'assets/images/carousel-2.webp',
     alt:
         'Giving used oil a new purpose: Ranjana Group recycling and refining '
         'process, sustainability approach and products',
@@ -159,7 +162,8 @@ abstract final class SiteImages {
   );
 
   static const carouselBanner3 = SiteImage(
-    'assets/images/carousel-3.jpg',
+    'assets/images/carousel-3-mobile.webp',
+    wideAsset: 'assets/images/carousel-3.webp',
     alt:
         'Quality assured at every stage: Ranjana Group in-house laboratory '
         'and quality testing',
@@ -168,28 +172,28 @@ abstract final class SiteImages {
 
   /// Ranjana Group storage tank farm (About page banner).
   static const aboutBanner = SiteImage(
-    'assets/images/about/about-banner.jpg',
+    'assets/images/about/about-banner.webp',
     alt: 'Storage tanks and oil drums at the Ranjana Group plant',
     isSample: false,
   );
 
   /// Ranjana Group in-house laboratory (Quality page banner).
   static const qualityBanner = SiteImage(
-    'assets/images/about/quality-banner.jpg',
+    'assets/images/about/quality-banner.webp',
     alt: 'Technicians at work in the Ranjana Group in-house laboratory',
     isSample: false,
   );
 
   /// Ranjana Group facility interior (Manufacturing page, infrastructure).
   static const productionInfrastructure = SiteImage(
-    'assets/images/about/production-infrastructure.jpg',
+    'assets/images/about/production-infrastructure.webp',
     alt: 'Inside the Ranjana Group facility: testing benches and equipment',
     isSample: false,
   );
 
   /// Ranjana Group laboratory (Industries page, product applications).
   static const productApplicationsLab = SiteImage(
-    'assets/images/about/product-applications-lab.jpg',
+    'assets/images/about/product-applications-lab.webp',
     alt: 'Technicians testing products in the Ranjana Group laboratory',
     isSample: false,
   );

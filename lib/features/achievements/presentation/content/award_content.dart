@@ -26,13 +26,13 @@ abstract final class AwardContent {
     (label: 'Date', value: '3 December 2022, New Delhi'),
   ];
 
-  static const ceremonyImage = 'assets/images/awards/award-ceremony.jpg';
-  static const certificateImage = 'assets/images/awards/award-certificate.jpg';
+  static const ceremonyImage = 'assets/images/awards/award-ceremony.webp';
+  static const certificateImage = 'assets/images/awards/award-certificate.webp';
 
   /// Other award ceremonies (from the same presentation).
   static const galleryTitle = 'Ranjana Industries Award Gallery';
   static final gallery = [
-    for (var i = 1; i <= 9; i++) 'assets/images/awards/award-gallery-$i.jpg',
+    for (var i = 1; i <= 9; i++) 'assets/images/awards/award-gallery-$i.webp',
   ];
 
   /// Width / height of each gallery photo (same order as [gallery]), so

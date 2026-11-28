@@ -13,7 +13,7 @@ class BrandWordmark extends StatelessWidget {
 
   /// Official logo artwork (150×200 source; replace with an SVG or a
   /// ≥1000 px PNG for sharper rendering at large sizes).
-  static const logoAsset = 'assets/images/brand/logo.jpg';
+  static const logoAsset = 'assets/images/brand/logo.webp';
 
   /// Slightly smaller variant for the condensed header.
   final bool compact;

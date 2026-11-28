@@ -13,14 +13,14 @@ show no third-party brand names or logos.
 
 | File | Unsplash photo | Used for |
 |------|----------------|----------|
-| refinery-columns.jpg | https://unsplash.com/photos/76yzygeNLT0 | Hero, manufacturing overview |
-| storage-tanks.jpg | https://unsplash.com/photos/0cuSWPG8CL8 | Storage / infrastructure |
-| used-drums.jpg | https://unsplash.com/photos/yKs_eEXZEzg | Used oil re-refining, hero carousel |
-| laboratory.jpg | https://unsplash.com/photos/UJHANmlaHwc | Quality / laboratory |
-| production-line.jpg | https://unsplash.com/photos/pWUyHVJgLhg | Production infrastructure |
-| sustainability.jpg | https://unsplash.com/photos/x8ZStukS2PM | Sustainability |
-| used-drums-wide.jpg | https://unsplash.com/photos/yKs_eEXZEzg | Hero carousel (1920 px variant) |
-| used-drums-xwide.jpg | https://unsplash.com/photos/yKs_eEXZEzg | Hero carousel (2560 px variant) |
+| refinery-columns.webp | https://unsplash.com/photos/76yzygeNLT0 | Hero, manufacturing overview |
+| storage-tanks.webp | https://unsplash.com/photos/0cuSWPG8CL8 | Storage / infrastructure |
+| used-drums.webp | https://unsplash.com/photos/yKs_eEXZEzg | Used oil re-refining, hero carousel |
+| laboratory.webp | https://unsplash.com/photos/UJHANmlaHwc | Quality / laboratory |
+| production-line.webp | https://unsplash.com/photos/pWUyHVJgLhg | Production infrastructure |
+| sustainability.webp | https://unsplash.com/photos/x8ZStukS2PM | Sustainability |
+| used-drums-wide.webp | https://unsplash.com/photos/yKs_eEXZEzg | Hero carousel (1920 px variant) |
+| used-drums-xwide.webp | https://unsplash.com/photos/yKs_eEXZEzg | Hero carousel (2560 px variant) |
 
 Downloaded 2026-11-14 at 1280 px width (1920 px for "-wide" and, on 2026-11-15, 2560 px for "-xwide" carousel
 variants), JPEG quality 65. Rejected during review for showing third-party

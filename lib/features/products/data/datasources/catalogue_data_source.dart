@@ -63,7 +63,7 @@ class CatalogueProductDataSource implements ProductDataSource {
     _category(
       slug: 'base-oil',
       name: 'Re-Refine Base Oil',
-      image: 'assets/images/products/base-oil.jpg',
+      image: 'assets/images/products/base-oil.webp',
       description:
           'High-quality base oil produced by re-refining used oil, for '
           'blending lubricants and industrial applications.',
@@ -72,7 +72,7 @@ class CatalogueProductDataSource implements ProductDataSource {
     _category(
       slug: 'lubricants',
       name: 'Lubricant Oil',
-      image: 'assets/images/products/lubricant-oil.jpg',
+      image: 'assets/images/products/lubricant-oil.webp',
       description:
           'Lubricant oil made from re-refined base oil for reliable '
           'performance and longer equipment life.',
@@ -81,7 +81,7 @@ class CatalogueProductDataSource implements ProductDataSource {
     _category(
       slug: 'grease',
       name: 'Grease',
-      image: 'assets/images/products/grease.jpg',
+      image: 'assets/images/products/grease.webp',
       description:
           'Industrial grease for dependable lubrication of bearings, gears '
           'and heavy machinery.',
