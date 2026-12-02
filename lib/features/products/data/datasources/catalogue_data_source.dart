@@ -27,7 +27,7 @@ class CatalogueProductDataSource implements ProductDataSource {
   Future<List<Map<String, dynamic>>> fetchProducts() async => _products;
 
   static const _categories = <Map<String, dynamic>>[
-    {'slug': 'base-oil', 'name': 'Re-Refine Base Oil'},
+    {'slug': 'base-oil', 'name': 'Re-Refined Base Oil'},
     {'slug': 'lubricants', 'name': 'Lubricant Oil'},
     {'slug': 'grease', 'name': 'Grease'},
   ];
@@ -62,7 +62,7 @@ class CatalogueProductDataSource implements ProductDataSource {
   static final _products = <Map<String, dynamic>>[
     _category(
       slug: 'base-oil',
-      name: 'Re-Refine Base Oil',
+      name: 'Re-Refined Base Oil',
       image: 'assets/images/products/base-oil.webp',
       description:
           'High-quality base oil produced by re-refining used oil, for '
